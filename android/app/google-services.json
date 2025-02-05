@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "167498364436",
+    "project_id": "yes-sir-d552e",
+    "storage_bucket": "yes-sir-d552e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:167498364436:android:f17ee6f3a14b78f5fa1901",
+        "android_client_info": {
+          "package_name": "com.yes_sir.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA82jiLJP0fTj91cod2IPHdRxqBBzS0x3w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
