@@ -171,37 +171,38 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
-                // SizedBox(height: screenHeight * 0.012),
+
+                SizedBox(height: screenHeight * 0.012),
                 //
-                // ///Categories
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     Text(
-                //       AppLocalizations.of(context).translate('categories'),
-                //       style: GoogleFonts.lato(
-                //         textStyle: TextStyle(
-                //           fontWeight: FontWeight.w900,
-                //           fontSize: screenWidth * 0.045,
-                //         ),
-                //       ),
-                //     ),
-                //     Transform.rotate(
-                //       angle: 22,
-                //       child: IconButton(
-                //         onPressed: () {
-                //           navigateAndFinish(context, const CategoriesPage());
-                //         },
-                //         icon: const Icon(Icons.arrow_back_ios),
-                //       ),
-                //     ),
-                //   ],
-                // ),
-                // SizedBox(height: screenHeight * 0.01),
-                // const CategoriesList(
-                //   scrollDirection: Axis.vertical,
-                // ),
-                // SizedBox(height: screenHeight * 0.02),
+                ///Categories
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context).translate('categories'),
+                      style: GoogleFonts.lato(
+                        textStyle: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: screenWidth * 0.045,
+                        ),
+                      ),
+                    ),
+                    Transform.rotate(
+                      angle: 22,
+                      child: IconButton(
+                        onPressed: () {
+                          navigateAndFinish(context, const CategoriesPage());
+                        },
+                        icon: const Icon(Icons.arrow_back_ios),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                const CategoriesList(
+                  scrollDirection: Axis.vertical,
+                ),
+                SizedBox(height: screenHeight * 0.02),
                 // Align(
                 //   alignment: Alignment.centerLeft,
                 //   child: Text(

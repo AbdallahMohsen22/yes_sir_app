@@ -53,7 +53,7 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
             ),
           );
         } else if (state is GetSubCategoriesSuccess) {
-          final subCategories = state.subCategories.data!.subCategories;
+          final subCategories = state.subCategories.data!.categories;
           final catID = state.subCategories.data!.id;
           if (subCategories!.isEmpty) {
             return const Scaffold(
@@ -91,7 +91,7 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
                       ),
                       child: Text(
                         textAlign: TextAlign.center,
-                        subCategories[index].title!,
+                        subCategories[index].title_ar!,
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -115,7 +115,7 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
                 const Center(
                   child: Text(
                     textAlign: TextAlign.center,
-                    "There was an error please tryagain later or check your internet connection ❗",
+                    "Please try again later❗",
                     style: TextStyle(
                         color: Color(0xffF54D40),
                         fontSize: 18,

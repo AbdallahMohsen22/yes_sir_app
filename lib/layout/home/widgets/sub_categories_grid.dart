@@ -71,6 +71,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isPortrait = MediaQuery.of(context).orientation == Orientation.portrait;
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenSize = MediaQuery.of(context).size;
@@ -129,28 +131,28 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                 ),
               );
             } else if (state is GetSubCategoriesSuccess) {
-              final subCategories = state.subCategories.data!.subCategories;
-              final products = state.subCategories.data!.products;
+              final subCategories = state.subCategories.data!.categories;
+              final services = state.subCategories.data!.services;
               final catID = state.subCategories.data!.id;
 
               if (subCategories!.isEmpty) {
                 return Scaffold(
-                  floatingActionButton: const MovableFloatingButton(),
                   appBar: AppBar(),
                   body: const Center(
-                    child: Text('No subcategories available at the moment'),
+                    child: Text('No categories available at the moment'),
                   ),
                 );
               }
 
               return SafeArea(
                 child: Scaffold(
-                  floatingActionButton: const MovableFloatingButton(),
-                  body: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: gridPadding),
-                    child: Column(
-                      children: [
-                        Row(
+                  body: Column(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: kMainColor
+                        ),
+                        child: Row(
                           children: [
                             IconButton(
                               onPressed: () {
@@ -174,31 +176,33 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                             const Spacer(),
                           ],
                         ),
-                        SizedBox(height: maxHeight * 0.02),
-                        /// Sub Categories Section
-                        Expanded(
-                          // flex: 4,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
+                      ),
+                      SizedBox(height: maxHeight * 0.02),
+                      /// Sub Categories Section
+                      Expanded(
+                        // flex: 4,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: gridPadding),
+                          child: GridView.builder(
+                            scrollDirection: Axis.vertical,
                             physics: const BouncingScrollPhysics(),
                             itemCount: subCategories.length,
-                            // gridDelegate:
-                            //     SliverGridDelegateWithFixedCrossAxisCount(
-                            //   crossAxisCount: crossAxisCount,
-                            //   childAspectRatio: 1,
-                            //   crossAxisSpacing: gridPadding,
-                            //   mainAxisSpacing: gridPadding,
-                            // ),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              childAspectRatio: isPortrait ? 0.6 : 0.8,
+                              crossAxisCount: isPortrait ? 3 : 6,
+                              mainAxisSpacing: size.height * 0.001,
+                              crossAxisSpacing: size.width * 0.01,
+                            ),
                             itemBuilder: (context, index) {
                               return InkWell(
                                 onTap: () {
-                                  navigateTo(
-                                    context,
-                                    ProductsScreen(
-                                      subNumber: subCategories[index].id.toString(),
-                                      catID: catID!,
-                                    ),
-                                  );
+                                  // navigateTo(
+                                  //   context,
+                                  //   ProductsScreen(
+                                  //     subNumber: subCategories[index].id.toString(),
+                                  //     catID: catID!,
+                                  //   ),
+                                  // );
                                 },
                                 child: Container(
                                   alignment: Alignment.center,
@@ -244,7 +248,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                 color: Colors.blueAccent,
                                               ),
                                               errorWidget: (context, url, error) => Icon(
-                                                Icons.person,
+                                                Icons.error,
                                                 size: maxWidth * 0.12,
                                                 color: Colors.grey,
                                               ),
@@ -256,8 +260,9 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         ),
                                         SizedBox(height: maxHeight * 0.01),
                                         Text(
-                                          subCategories[index].myTitle!,
+                                          subCategories[index].title_ar!,
                                           textAlign: TextAlign.center,
+                                          maxLines: 1,
                                           style: TextStyle(
                                             //color: Colors.white,
                                             fontSize: subtitleFontSize,
@@ -272,166 +277,166 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                             },
                           ),
                         ),
+                      ),
 
-                        SizedBox(height: maxHeight * 0.02),
+                      SizedBox(height: maxHeight * 0.02),
 
-                        /// Products Section
-                        if (products != null && products!.isNotEmpty)
-                          Expanded(
-                            flex: 3,
-                            child: Consumer<QuantityProvider>(
-                              builder: (context, quantityProvider, child) {
-                                return GridView.builder(
-                                  itemCount: products!.length,
-                                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: crossAxisCountProducts,
-                                    childAspectRatio: childAspectRatio,
-                                    crossAxisSpacing: screenSize.width * 0.02,
-                                    mainAxisSpacing: screenSize.width * 0.02,
-                                  ),
-                                  itemBuilder: (context, index) {
-                                    final product = products![index];
-                                    String productId = product.id.toString();
-
-                                    return InkWell(
-                                      onTap: () {
-                                        navigateTo(
-                                          context,
-                                          ProductScreen(productID: product.id!.toString()),
-                                        );
-                                      },
-                                      child: Container(
-                                        margin: EdgeInsets.all(containerPadding),
-                                        padding: EdgeInsets.all(containerPadding),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(16),
-                                          border: Border.all(
-                                            width: 1,
-                                            color: Colors.grey.shade300,
-                                          ),
-                                        ),
-                                        child: Column(
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  Expanded(
-                                                    child: Text(
-                                                      product.myTitle ?? "No Title",
-                                                      textAlign: TextAlign.center,
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: TextStyle(
-                                                        fontSize: fontSize * 1.2,
-                                                        fontWeight: FontWeight.w600,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              const Expanded(child: SizedBox()),
-                                              Expanded(
-                                                flex: 5,
-                                                child: CachedNetworkImage(
-                                                  imageUrl: product.photo ??
-                                                      '',
-                                                  placeholder: (context, url) => Shimmer.fromColors(
-                                                    baseColor: Colors.grey[300]!,
-                                                    highlightColor: Colors.grey[100]!,
-                                                    child: Container(),
-                                                  ),
-                                                  errorWidget: (context, url, error) =>
-                                                  const Icon(Icons.error),
-                                                ),
-                                              ),
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Text(
-                                                    "\$ ${product.price?.toString() ?? 'No Price'}",
-                                                    style: TextStyle(
-                                                      color: Colors.amber,
-                                                      fontSize: fontSize * 1.1,
-                                                    ),
-                                                  ),
-                                                  Row(
-                                                    children: [
-                                                      Text(
-                                                        product.rate?.toString() ?? "No Rate",
-                                                        overflow: TextOverflow.ellipsis,
-                                                        style: TextStyle(fontSize: fontSize),
-                                                      ),
-                                                      Icon(
-                                                        Icons.star,
-                                                        color: Colors.amber,
-                                                        size: iconSize,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                              SizedBox(height: screenSize.height * 0.01),
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      quantityProvider.decreaseQuantity(productId);
-                                                    },
-                                                    child: Container(
-                                                      width: screenSize.width * 0.08,
-                                                      height: screenSize.width * 0.08,
-                                                      decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(20),
-                                                        color: kMainColor,
-                                                      ),
-                                                      child: Icon(
-                                                        Icons.remove,
-                                                        size: iconSize,
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    quantityProvider
-                                                        .getQuantity(productId)
-                                                        .toString(),
-                                                    style: TextStyle(
-                                                      fontSize: fontSize,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                  GestureDetector(
-                                                    onTap: () {
-                                                      quantityProvider.increaseQuantity(productId);
-                                                    },
-                                                    child: Container(
-                                                      width: screenSize.width * 0.08,
-                                                      height: screenSize.width * 0.08,
-                                                      decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(20),
-                                                        color: kMainColor,
-                                                      ),
-                                                      child: Icon(
-                                                        Icons.add,
-                                                        size: iconSize,
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              SizedBox(height: screenSize.height * 0.01),
-                                              //buildAddToCartButton(context, product),
-                                            ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                        ),
-                      ],
-                    ),
+                      // /// Products Section
+                      // if (products != null && products!.isNotEmpty)
+                      //   Expanded(
+                      //     flex: 3,
+                      //     child: Consumer<QuantityProvider>(
+                      //       builder: (context, quantityProvider, child) {
+                      //         return GridView.builder(
+                      //           itemCount: products!.length,
+                      //           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      //             crossAxisCount: crossAxisCountProducts,
+                      //             childAspectRatio: childAspectRatio,
+                      //             crossAxisSpacing: screenSize.width * 0.02,
+                      //             mainAxisSpacing: screenSize.width * 0.02,
+                      //           ),
+                      //           itemBuilder: (context, index) {
+                      //             final product = products![index];
+                      //             String productId = product.id.toString();
+                      //
+                      //             return InkWell(
+                      //               onTap: () {
+                      //                 navigateTo(
+                      //                   context,
+                      //                   ProductScreen(productID: product.id!.toString()),
+                      //                 );
+                      //               },
+                      //               child: Container(
+                      //                 margin: EdgeInsets.all(containerPadding),
+                      //                 padding: EdgeInsets.all(containerPadding),
+                      //                 decoration: BoxDecoration(
+                      //                   borderRadius: BorderRadius.circular(16),
+                      //                   border: Border.all(
+                      //                     width: 1,
+                      //                     color: Colors.grey.shade300,
+                      //                   ),
+                      //                 ),
+                      //                 child: Column(
+                      //                     children: [
+                      //                       Row(
+                      //                         children: [
+                      //                           Expanded(
+                      //                             child: Text(
+                      //                               product.title_en ?? "No Title",
+                      //                               textAlign: TextAlign.center,
+                      //                               overflow: TextOverflow.ellipsis,
+                      //                               style: TextStyle(
+                      //                                 fontSize: fontSize * 1.2,
+                      //                                 fontWeight: FontWeight.w600,
+                      //                               ),
+                      //                             ),
+                      //                           ),
+                      //                         ],
+                      //                       ),
+                      //                       const Expanded(child: SizedBox()),
+                      //                       Expanded(
+                      //                         flex: 5,
+                      //                         child: CachedNetworkImage(
+                      //                           imageUrl: product.photo ??
+                      //                               '',
+                      //                           placeholder: (context, url) => Shimmer.fromColors(
+                      //                             baseColor: Colors.grey[300]!,
+                      //                             highlightColor: Colors.grey[100]!,
+                      //                             child: Container(),
+                      //                           ),
+                      //                           errorWidget: (context, url, error) =>
+                      //                           const Icon(Icons.error),
+                      //                         ),
+                      //                       ),
+                      //                       // Row(
+                      //                       //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //                       //   children: [
+                      //                       //     Text(
+                      //                       //       "\$ ${product.price?.toString() ?? 'No Price'}",
+                      //                       //       style: TextStyle(
+                      //                       //         color: Colors.amber,
+                      //                       //         fontSize: fontSize * 1.1,
+                      //                       //       ),
+                      //                       //     ),
+                      //                       //     Row(
+                      //                       //       children: [
+                      //                       //         Text(
+                      //                       //           product.rate?.toString() ?? "No Rate",
+                      //                       //           overflow: TextOverflow.ellipsis,
+                      //                       //           style: TextStyle(fontSize: fontSize),
+                      //                       //         ),
+                      //                       //         Icon(
+                      //                       //           Icons.star,
+                      //                       //           color: Colors.amber,
+                      //                       //           size: iconSize,
+                      //                       //         ),
+                      //                       //       ],
+                      //                       //     ),
+                      //                       //   ],
+                      //                       // ),
+                      //                       SizedBox(height: screenSize.height * 0.01),
+                      //                       Row(
+                      //                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //                         children: [
+                      //                           GestureDetector(
+                      //                             onTap: () {
+                      //                               quantityProvider.decreaseQuantity(productId);
+                      //                             },
+                      //                             child: Container(
+                      //                               width: screenSize.width * 0.08,
+                      //                               height: screenSize.width * 0.08,
+                      //                               decoration: BoxDecoration(
+                      //                                 borderRadius: BorderRadius.circular(20),
+                      //                                 color: kMainColor,
+                      //                               ),
+                      //                               child: Icon(
+                      //                                 Icons.remove,
+                      //                                 size: iconSize,
+                      //                                 color: Colors.white,
+                      //                               ),
+                      //                             ),
+                      //                           ),
+                      //                           Text(
+                      //                             quantityProvider
+                      //                                 .getQuantity(productId)
+                      //                                 .toString(),
+                      //                             style: TextStyle(
+                      //                               fontSize: fontSize,
+                      //                               fontWeight: FontWeight.bold,
+                      //                             ),
+                      //                           ),
+                      //                           GestureDetector(
+                      //                             onTap: () {
+                      //                               quantityProvider.increaseQuantity(productId);
+                      //                             },
+                      //                             child: Container(
+                      //                               width: screenSize.width * 0.08,
+                      //                               height: screenSize.width * 0.08,
+                      //                               decoration: BoxDecoration(
+                      //                                 borderRadius: BorderRadius.circular(20),
+                      //                                 color: kMainColor,
+                      //                               ),
+                      //                               child: Icon(
+                      //                                 Icons.add,
+                      //                                 size: iconSize,
+                      //                                 color: Colors.white,
+                      //                               ),
+                      //                             ),
+                      //                           ),
+                      //                         ],
+                      //                       ),
+                      //                       SizedBox(height: screenSize.height * 0.01),
+                      //                       //buildAddToCartButton(context, product),
+                      //                     ],
+                      //             ),
+                      //           ),
+                      //         );
+                      //       },
+                      //     );
+                      //   },
+                      // ),
+                      // ),
+                    ],
                   ),
                 ),
               );
@@ -440,18 +445,18 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset(
-                      "assets/images/no-signal.png",
-                      height: maxHeight * 0.15,
+                    Image.asset("assets/images/no-signal.png", height: 100),
+                    const SizedBox(
+                      height: 16,
                     ),
-                    SizedBox(height: maxHeight * 0.02),
-                    Text(
-                      "There was an error please tryagain later or check your internet connection ❗",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: const Color(0xffF54D40),
-                        fontSize: subtitleFontSize,
-                        fontWeight: FontWeight.w500,
+                    const Center(
+                      child: Text(
+                        textAlign: TextAlign.center,
+                        "Please try again later❗",
+                        style: TextStyle(
+                            color: Color(0xffF54D40),
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500),
                       ),
                     ),
                   ],

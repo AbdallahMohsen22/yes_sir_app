@@ -27,8 +27,7 @@ class _CategoriesListState extends State<CategoriesList> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final isPortrait =
-        MediaQuery.of(context).orientation == Orientation.portrait;
+    final isPortrait = MediaQuery.of(context).orientation == Orientation.portrait;
 
     return BlocBuilder<GetCategoriesCubit, GetCategoriesState>(
       builder: (context, state) {
@@ -113,7 +112,7 @@ class _CategoriesListState extends State<CategoriesList> {
                     MaterialPageRoute(
                       builder: (context) => SubCategoriesGrid(
                         subNumber: category.id!,
-                        subName: category.title!,
+                        subName: category.title_en!,
                       ),
                     ),
                   );
@@ -133,7 +132,7 @@ class _CategoriesListState extends State<CategoriesList> {
                         },
                       ),
                       Text(
-                        category.title!,
+                        category.title_ar!,
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,

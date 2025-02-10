@@ -68,8 +68,10 @@ void main() async {
   await Hive.openBox('cartBox');
   sharedPreferences = await SharedPreferences.getInstance();
   token = sharedPreferences!.getString("token");
+  String? deviceToken = sharedPreferences!.getString("device_token");
   if(kDebugMode){
     log("token===>>$token");
+    log("deviceToken===>>$deviceToken");
   }
 
   final firebaseNotifications = FirebaseNotifications();

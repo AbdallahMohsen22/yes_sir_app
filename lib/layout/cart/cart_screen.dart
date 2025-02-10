@@ -264,8 +264,8 @@ class _CartScreenState extends State<CartScreen> {
     final screenHeight = screenSize.height;
     final screenWidth = screenSize.width;
     return Scaffold(
-      //floatingActionButton: defaultFloatingButton(context),
       appBar: AppBar(
+        backgroundColor: kMainColor,
         centerTitle: false,
         title: Text(
           AppLocalizations.of(context).translate('cart'),
@@ -275,19 +275,19 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ),
         ),
-        actions: [
-          TextButton(
-              onPressed: () {
-                navigateTo(context, const OrdersScreen());
-              },
-              child: Text(
-                AppLocalizations.of(context).translate('previos orders'),
-                style: TextStyle(
-                    fontSize: MediaQuery.of(context).size.width * 0.045,
-                    fontWeight: FontWeight.bold,
-                    color: kMainColor),
-              ))
-        ],
+        // actions: [
+        //   TextButton(
+        //       onPressed: () {
+        //         navigateTo(context, const OrdersScreen());
+        //       },
+        //       child: Text(
+        //         AppLocalizations.of(context).translate('previos orders'),
+        //         style: TextStyle(
+        //             fontSize: MediaQuery.of(context).size.width * 0.045,
+        //             fontWeight: FontWeight.bold,
+        //             color: kMainColor),
+        //       ))
+        // ],
       ),
       body: token != null ?
       BlocConsumer<CartCubit, CartState>(

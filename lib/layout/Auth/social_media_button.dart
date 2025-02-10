@@ -29,7 +29,7 @@ class SocialMediaButton extends StatelessWidget {
         // height: 50.h,
         decoration: BoxDecoration(
           border: Border.all(color: borderColor),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(50),
           color: Colors.white,
         ),
         child: Row(
@@ -39,9 +39,6 @@ class SocialMediaButton extends StatelessWidget {
               icon,
               color: iconColor,
               size: iconSize,
-            ),
-            const SizedBox(
-              width: 10,
             ),
             Text(
               text,

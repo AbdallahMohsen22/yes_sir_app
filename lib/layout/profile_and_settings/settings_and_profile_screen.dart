@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,8 +48,8 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        //floatingActionButton: defaultFloatingButton(context),
         appBar: AppBar(
+          backgroundColor: kMainColor,
           title: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -57,6 +58,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                 textStyle: const TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 25,
+                  fontFamily: 'SF UI Font',
                 ),
               ),
             ),
@@ -70,18 +72,20 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
               return LayoutBuilder(
                 builder: (context, constraints) {
                   return SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        _buildProfileHeader(
-                          name: profile.name,
-                          email: profile.email,
-                          phone: profile.phone,
-                          photo: profile.photo,
-                          maxWidth: constraints.maxWidth,
-                        ),
-                        _buildSettingsGrid(constraints.maxWidth),
-                        _buildBottomOptions(constraints.maxWidth),
-                      ],
+                    child: Padding(
+                      padding:  EdgeInsets.symmetric(vertical: 20.h,horizontal: 5.h),
+                      child: Column(
+                        children: [
+                          // _buildProfileHeader(
+                          //   name: profile.name,
+                          //   email: profile.email,
+                          //   phone: profile.phone,
+                          //   photo: profile.photo,
+                          //   maxWidth: constraints.maxWidth,
+                          // ),
+                          _buildSettingsList(constraints.maxWidth),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -101,8 +105,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                           photo: "",
                           maxWidth: constraints.maxWidth,
                         ),
-                        _buildSettingsGrid(constraints.maxWidth),
-                        _buildBottomOptions(constraints.maxWidth),
+                        _buildSettingsList(constraints.maxWidth),
                       ],
                     ),
                   );
@@ -198,7 +201,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                         ],
                       ),
                       child: Icon(
-                        Icons.edit,
+                        Icons.camera_alt,
                         color: Colors.white,
                         size: editButtonSize * 0.6,
                       ),
@@ -233,82 +236,68 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
     );
   }
 
-  Widget _buildSettingsGrid(double maxWidth) {
-    int crossAxisCount = maxWidth > 600 ? 4 : 3;
-    double padding = maxWidth * 0.04;
-
-    return Container(
-      margin: EdgeInsets.all(padding),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        color: kSecondaryColor,
-      ),
-      child: GridView.count(
-        shrinkWrap: true,
-        crossAxisCount: crossAxisCount,
-        padding: EdgeInsets.all(padding),
-        mainAxisSpacing: padding * 0.6,
-        crossAxisSpacing: padding * 0.6,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          _buildGridItem(
-            context,
-            icon: Icons.person,
-            label: AppLocalizations.of(context).translate("my profile"),
-            targetPage: const MyProfileScreen(),
-            maxWidth: maxWidth,
-          ),
-          _buildGridItem(
-            context,
-            icon: Icons.shopping_basket,
-            label: AppLocalizations.of(context).translate("my orders"),
-            targetPage: const OrdersScreen(),
-            maxWidth: maxWidth,
-          ),
-          _buildGridItem(
-            context,
-            icon: Icons.location_on,
-            label: AppLocalizations.of(context).translate("my addresses"),
-            targetPage: const AddresessScreen(),
-            maxWidth: maxWidth,
-          ),
-          _buildGridItem(
-            context,
-            icon: Icons.settings,
-            label: AppLocalizations.of(context).translate("settings"),
-            targetPage: const SettingsScreen(),
-            maxWidth: maxWidth,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomOptions(double maxWidth) {
+  Widget _buildSettingsList(double maxWidth) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: maxWidth * 0.04),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
         children: [
-          _buildOptionButton(
-            label: AppLocalizations.of(context).translate("support center"),
-            color: Colors.green,
-            icon: Icons.support_agent,
+          _buildSettingItem(
+            icon: Icons.person,
+            label: AppLocalizations.of(context).translate("my profile"),
             onTap: () {
-              navigateTo(context, const ChatScreen());
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const MyProfileScreen()),
+              );
             },
-            maxWidth: maxWidth,
           ),
-          isSignInDone!
-              ? _buildOptionButton(
-            label: AppLocalizations.of(context).translate("signout"),
-            color: Colors.green,
+          _buildSettingItem(
+            icon: Icons.shopping_basket_outlined,
+            label: AppLocalizations.of(context).translate("my orders"),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const OrdersScreen()),
+              );
+            },
+          ),
+          _buildSettingItem(
+            icon: Icons.location_on,
+            label: AppLocalizations.of(context).translate("my addresses"),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AddresessScreen()),
+              );
+            },
+          ),
+          _buildSettingItem(
+            icon: Icons.settings,
+            label: AppLocalizations.of(context).translate("settings"),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SettingsScreen()),
+              );
+            },
+          ),
+          _buildSettingItem(
+            icon: Icons.chat_bubble,
+            label: AppLocalizations.of(context).translate("support center"),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ChatScreen()),
+              );
+            },
+          ),
+          _buildSettingItem(
             icon: Icons.logout,
+            label: AppLocalizations.of(context).translate("signout"),
             onTap: () async {
               try {
                 await logoutService();
-                SharedPreferences prefs =
-                await SharedPreferences.getInstance();
+                SharedPreferences prefs = await SharedPreferences.getInstance();
                 await prefs.remove('token');
                 await prefs.setBool('IsSignInDone', false);
                 await prefs.remove('name');
@@ -317,131 +306,50 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                 context.read<CartCubit>().clearCart();
 
                 navigateAndFinish(context, const ShopLoginScreen());
-                token= prefs.getString('token');
+                token = prefs.getString('token');
                 log("token removed. Sign out success");
                 log("token===>> $token");
               } catch (e) {}
             },
-            maxWidth: maxWidth,
-          )
-              : _buildOptionButton(
-            label: AppLocalizations.of(context).translate("signin"),
-            color: Colors.green,
-            icon: Icons.logout,
-            onTap: () async {
-              try {
-                SharedPreferences prefs =
-                await SharedPreferences.getInstance();
-                await prefs.setBool("IsSignInDone", true);
-
-                navigateAndFinish(context, const ShopLoginScreen());
-              } catch (e) {}
-            },
-            maxWidth: maxWidth,
-          )
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildGridItem(
-      BuildContext context, {
-        required IconData icon,
-        required String label,
-        required Widget targetPage,
-        required double maxWidth,
-      }) {
-    double iconSize = maxWidth * 0.2; // Relative icon size
-    double fontSize = maxWidth * 0.05; // Relative font size
-    double padding = maxWidth * 0.01; // Padding for the card
-
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => targetPage),
-        );
-      },
-      child: Card(
-        child: Padding(
-          padding: EdgeInsets.all(padding),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                flex: 3, // Allocate more space for the icon
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  child: Icon(
-                    icon,
-                    color: Colors.green,
-                  ),
-                ),
-              ),
-              SizedBox(height: maxWidth * 0.02), // Spacing between icon and label
-              Flexible(
-                flex: 5, // Allocate less space for the label
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  child: Text(
-                    label,
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-
-
-  Widget _buildOptionButton({
-    required String label,
-    required Color color,
+  Widget _buildSettingItem({
     required IconData icon,
+    required String label,
     required VoidCallback onTap,
-    required double maxWidth,
   }) {
-    double height = maxWidth * 0.2;
-    double iconSize = maxWidth * 0.075;
-    double fontSize = maxWidth * 0.035;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: height,
-          margin: EdgeInsets.symmetric(horizontal: maxWidth * 0.02),
-          decoration: BoxDecoration(
-            color: kSecondaryColor,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: iconSize),
-              SizedBox(height: maxWidth * 0.02),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: color,
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: kSecondaryColor,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: Colors.black),
+            const SizedBox(width: 16),
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'SF UI Font',
                 ),
               ),
-            ],
-          ),
+            ),
+            const Spacer(),
+            const Icon(Icons.arrow_forward_ios, color: Colors.black, size: 20),
+          ],
         ),
       ),
     );

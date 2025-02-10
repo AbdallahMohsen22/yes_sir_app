@@ -46,10 +46,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     final screenHeight = screenSize.height;
     final screenWidth = screenSize.width;
 
-    return BlocBuilder<ProfileCubit, ProfileState>(builder: (context, state) {
+    return BlocBuilder<ProfileCubit, ProfileState>
+      (builder: (context, state) {
       if (state is ProfileFaluire) {
         return Scaffold(
           appBar: AppBar(
+            backgroundColor: kMainColor,
             title: Text(
               AppLocalizations.of(context).translate("my profile"),
               style: const TextStyle(
@@ -153,7 +155,6 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         emailController.text = profile.email ?? "";
 
         return Scaffold(
-          floatingActionButton: const MovableFloatingButton(),
           appBar: AppBar(
             leading: IconButton(
                 onPressed: () {
@@ -402,7 +403,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: const Color(0xff14691D),
+          color: kMainColor,
         ),
         padding: const EdgeInsets.all(16.0),
         child: Column(

@@ -150,7 +150,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                   const Center(
                     child: Text(
                       textAlign: TextAlign.center,
-                      "There was an error please tryagain later or check your internet connection ❗",
+                      "Please try again later❗",
                       style: TextStyle(
                           color: Color(0xffF54D40),
                           fontSize: 18,

@@ -58,8 +58,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final screenSize = MediaQuery.of(context).size;
 
     return Scaffold(
-      floatingActionButton: const MovableFloatingButton(),
       appBar: AppBar(
+        backgroundColor: kMainColor,
         title: Text(
           AppLocalizations.of(context).translate("settings"),
           style: GoogleFonts.lato(
@@ -102,33 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                   ) : Container(),
-                  InkWell(
-                    onTap: () {
-                      navigateTo(context, const privacyPolicy());
-                    },
-                    child: ListTile(
-                      trailing: Icon(Icons.chevron_right,
-                          size: screenSize.width * 0.05),
-                      title: Text(
-                        AppLocalizations.of(context)
-                            .translate("privacy settings"),
-                        style: TextStyle(fontSize: 18.sp),
-                      ),
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      navigateTo(context, const privacyPolicy());
-                    },
-                    child: ListTile(
-                      trailing: Icon(Icons.chevron_right,
-                          size: screenSize.width * 0.05),
-                      title: Text(
-                        AppLocalizations.of(context).translate("stores"),
-                        style: TextStyle(fontSize: 19.sp),
-                      ),
-                    ),
-                  ),
+
                 ],
               ),
             ),
@@ -143,32 +117,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ListTile(
                     trailing: const FittedBox(
                       child: Row(
-                        children: [LanguageSwitcher()],
-                      ),
-                    ),
-                    title: Text(
-                      AppLocalizations.of(context).translate("language"),
-                      style: TextStyle(fontSize: 19.sp),
-                    ),
-                  ),
-                  ListTile(
-                    trailing: FittedBox(
-                      child: Row(
                         children: [
-                          Text(
-                            'Egypt',
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 19.sp,
-                            ),
-                          ),
-                          Icon(Icons.chevron_right,
-                              size: screenSize.width * 0.05)
+                          LanguageSwitcher()
                         ],
                       ),
                     ),
                     title: Text(
-                      AppLocalizations.of(context).translate("country"),
+                      AppLocalizations.of(context).translate("language"),
                       style: TextStyle(fontSize: 19.sp),
                     ),
                   ),
@@ -383,35 +338,136 @@ class LanguageSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
 
-    return PopupMenuButton<String>(
-      onSelected: (value) {
-        context.read<LangCubit>().changeLanguage(value);
+    return IconButton(
+      icon: Icon(Icons.translate_outlined, size: screenSize.width * 0.06),
+      onPressed: () => _showLanguageDialog(context),
+    );
+  }
+
+  void _showLanguageDialog(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          insetPadding: EdgeInsets.all(16), // Add some padding around the dialog
+          child: Container(
+            width: screenSize.width * 0.9, // 90% of screen width
+            height: screenSize.height * 0.5, // 50% of screen height
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(16, 30, 16, 30),
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: Color(0xFFFCEBEB),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: AlignmentDirectional(0, 0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(0),
+                      child: Icon(
+                        Icons.translate_outlined,
+                        size: 52,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    AppLocalizations.of(context).translate("select_language"),
+                    textAlign: TextAlign.center,
+                    //minFontSize: 22,
+                    style: TextStyle(
+                      fontFamily: 'SF UI Font',
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                      fontSize: 24,
+                      letterSpacing: 0.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.max,
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () async {
+                            String langCode = "en";
+                            SharedPreferences prefs =
+                            await SharedPreferences.getInstance();
+                            await prefs.setString("langCode", langCode);
+                            context.read<LangCubit>().changeLanguage(langCode);
+                            Phoenix.rebirth(context);
+                            Navigator.pop(context);
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
+                            backgroundColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: BorderSide(
+                                color: Theme.of(context).primaryColor,
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'English',
+                            style: TextStyle(
+                              fontFamily: 'SF UI Font',
+                              color: Theme.of(context).primaryColor,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () async {
+                            String langCode = "ar";
+                            SharedPreferences prefs =
+                            await SharedPreferences.getInstance();
+                            await prefs.setString("langCode", langCode);
+                            context.read<LangCubit>().changeLanguage(langCode);
+                            Phoenix.rebirth(context);
+                            Navigator.pop(context);
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
+                            backgroundColor: Theme.of(context).primaryColor,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: Text(
+                            'العربية',
+                            style: TextStyle(
+                              fontFamily: 'SF UI Font',
+                              color: Theme.of(context).cardColor,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
       },
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          onTap: () async {
-            String langCode = "en";
-            SharedPreferences prefs = await SharedPreferences.getInstance();
-            prefs.setString("langCode", langCode);
-            Phoenix.rebirth(context);
-          },
-          value: 'en',
-          child: Text('English',
-              style: TextStyle(fontSize: screenSize.width * 0.035)),
-        ),
-        PopupMenuItem(
-          onTap: () async {
-            String langCode = "ar";
-            SharedPreferences prefs = await SharedPreferences.getInstance();
-            prefs.setString("langCode", langCode);
-            Phoenix.rebirth(context);
-          },
-          value: 'ar',
-          child: Text('العربية',
-              style: TextStyle(fontSize: screenSize.width * 0.035)),
-        ),
-      ],
-      icon: Icon(Icons.language, size: screenSize.width * 0.05),
     );
   }
 }

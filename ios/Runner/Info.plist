@@ -3,6 +3,10 @@
 <plist version="1.0">
 <key>NSAppTransportSecurity</key>
 <dict>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>We need your location to provide better services.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>We need your location to provide better services.</string>
     <key>NSAllowsArbitraryLoads</key>
     <true/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

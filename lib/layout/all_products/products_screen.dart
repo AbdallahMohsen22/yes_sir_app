@@ -363,16 +363,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset("assets/images/no-signal.png",
-                      height: constraints.maxHeight * 0.15),
-                  SizedBox(height: constraints.maxHeight * 0.02),
-                  Text(
-                    "There was an error please tryagain later or check your internet connection ❗",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        color: const Color(0xffF54D40),
-                        fontSize: constraints.maxWidth * 0.045,
-                        fontWeight: FontWeight.w500),
+                  Image.asset("assets/images/no-signal.png", height: 100),
+                  const SizedBox(
+                    height: 16,
+                  ),
+                  const Center(
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      "Please try again later❗",
+                      style: TextStyle(
+                          color: Color(0xffF54D40),
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500),
+                    ),
                   ),
                 ],
               ),

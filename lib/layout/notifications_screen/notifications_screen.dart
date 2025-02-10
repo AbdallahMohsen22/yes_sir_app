@@ -3,6 +3,7 @@ import 'package:yes_sir/layout/notifications_screen/widgets/noti_item.dart';
 
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
+import '../root_view.dart';
 
 
 class NotificationsScreen extends StatelessWidget {
@@ -15,12 +16,12 @@ class NotificationsScreen extends StatelessWidget {
 
     return SafeArea(
         child: Scaffold(
-          floatingActionButton: const MovableFloatingButton(),
           appBar: AppBar(
+            backgroundColor: kMainColor,
             centerTitle: true,
             leading: IconButton(
                 onPressed: () {
-                  Navigator.pop(context);
+                  navigateTo(context, const RootView());
                 },
                 icon: const Icon(Icons.arrow_back_ios)),
             title: Text(

@@ -58,6 +58,7 @@ dependencies:
   google_sign_in: ^6.2.2
   firebase_auth: ^5.4.1
   flutter_facebook_auth: ^6.0.4
+  geolocator: ^13.0.2
 
 dev_dependencies:
   flutter_lints: ^3.0.0
@@ -76,8 +77,9 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/assets/splash.gif
     - assets/images/
+    - assets/images/
+    - assets/assets/splash.gif
     - assets/images/home_icons/
     - assets/lang/ar.json
     - assets/lang/en.json

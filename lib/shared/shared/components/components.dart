@@ -120,7 +120,7 @@ Widget defaultButton(
       width: width,
       height: height ?? 70.0,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius ?? 15),
+        borderRadius: BorderRadius.circular(radius ?? 16),
         color: kMainColor,
       ),
       child: MaterialButton(

@@ -50,7 +50,7 @@ class AuthCubit extends Cubit<AuthState> {
       final responseBody = jsonDecode(response.body);
 
       if (responseBody['errors'] != null) {
-        String errorMessage = '';
+        String errorMessage = 'The email or phone has already been taken';
 
         // Check for email error
         if (responseBody['errors']['email'] != null) {
@@ -68,7 +68,8 @@ class AuthCubit extends Cubit<AuthState> {
         }
 
         // Emit failure state with the error message
-        emit(AuthFailure(errorMessage));
+        emit(AuthFailure(responseBody['message']));
+        log("Failed to register user. Please try again.");
       } else {
         // Handle unexpected error response
         emit(AuthFailure("Failed to register user. Please try again."));
@@ -96,11 +97,11 @@ class AuthCubit extends Cubit<AuthState> {
       body: jsonEncode(user.toJson()),
     );
 
-    if (response.statusCode == 201) {
+    if (response.statusCode == 200) {
       // Success case
       final responseBody = jsonDecode(response.body);
 
-      if (responseBody['message'] == "Worker registered successfully") {
+      if (responseBody['code'] == 201) {
         // Extract user data and token
         final workerData = responseBody['worker'];
         final token = responseBody['token'];
@@ -119,7 +120,7 @@ class AuthCubit extends Cubit<AuthState> {
       final responseBody = jsonDecode(response.body);
 
       if (responseBody['errors'] != null) {
-        String errorMessage = '';
+        String errorMessage = 'The email or phone has already been taken';
 
         // Check for email error
         if (responseBody['errors']['email'] != null) {
@@ -137,7 +138,8 @@ class AuthCubit extends Cubit<AuthState> {
         }
 
         // Emit failure state with the error message
-        emit(AuthFailure(errorMessage));
+        emit(AuthFailure(responseBody['msg']));
+        log("Failed to register user. Please try again.");
       } else {
         // Handle unexpected error response
         emit(AuthFailure("Failed to register user. Please try again."));
@@ -233,6 +235,55 @@ class AuthCubit extends Cubit<AuthState> {
         } else {
           log("Invalid response: ${responseBody["message"] ?? "No data"}");
           emit(AuthFailure(responseBody["message"] ?? "Email or Password is incorrect"));
+        }
+      } else {
+        log("HTTP Error: ${response.body}");
+        emit(AuthFailure("Login failed"));
+      }
+    } catch (e, stackTrace) {
+      log("Exception: $e");
+      log("StackTrace: $stackTrace");
+      emit(AuthFailure("Something went wrong. Please try again."));
+    }
+  }
+  Future<void> loginWorker(UserModel user, BuildContext context) async {
+    emit(AuthLoading());
+    try {
+      log("Call API===>>>>>>");
+      final url = Uri.parse("$BASE_URL$LOGIN_worker");
+      final response = await http.post(
+        url,
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+        },
+        body: jsonEncode(user.toJson()),
+      );
+
+      log("Response: ${response.body}");
+      if (response.statusCode == 200) {
+        final responseBody = jsonDecode(response.body);
+        log("Response Body: $responseBody");
+
+        if (responseBody["status"] == true && responseBody["data"] != null) {
+          _token = responseBody["data"]["token"];
+          name = responseBody["data"]["name"];
+          email = responseBody["data"]["email"];
+          phone = responseBody["data"]["phone"];
+
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          await prefs.setString("name", name ?? "");
+          await prefs.setString("email", email ?? "");
+          await prefs.setString("phone", phone ?? "");
+          await prefs.setString("token", _token ?? "");
+          await prefs.setBool("IsSignInDone", true);
+
+          token = prefs.getString("token");
+          log("Token Saved: $token");
+          emit(AuthSuccess("Login successful"));
+        } else {
+          log("Invalid response: ${responseBody["message"] ?? "No data"}");
+          emit(AuthFailure(responseBody["msg"] ?? "Email or Password is incorrect"));
         }
       } else {
         log("HTTP Error: ${response.body}");

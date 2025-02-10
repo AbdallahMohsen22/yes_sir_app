@@ -1,17 +1,21 @@
-// ignore_for_file: must_be_immutable
-
 import 'dart:developer';
-
+import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../cubits/auth_cubit/auth_cubit.dart';
 import '../../models/user_model.dart';
-import '../../models/virefy_phone_model.dart';
+import '../../shared/shared/app_colors.dart';
 import '../../shared/shared/app_localization.dart';
+import '../../shared/shared/assets.dart';
 import '../../shared/shared/components/components.dart';
+import '../../shared/shared/shared_constants.dart';
 import 'login.dart';
 
 class ShopRegisterScreen extends StatefulWidget {
@@ -26,14 +30,80 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   final GlobalKey<FormState> _clientFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _workerFormKey = GlobalKey<FormState>();
 
-  TextEditingController nameController = TextEditingController();
-  TextEditingController emailController = TextEditingController();
-  TextEditingController passwordController = TextEditingController();
-  TextEditingController confirmPasswordController = TextEditingController();
-  TextEditingController phoneController = TextEditingController();
+  TextEditingController clientNameController = TextEditingController();
+  TextEditingController clientEmailController = TextEditingController();
+  TextEditingController clientPasswordController = TextEditingController();
+  TextEditingController clientConfirmPasswordController = TextEditingController();
+  TextEditingController clientPhoneController = TextEditingController();
+  TextEditingController workerNameController = TextEditingController();
+  TextEditingController workerEmailController = TextEditingController();
+  TextEditingController workerPasswordController = TextEditingController();
+  TextEditingController workerConfirmPasswordController = TextEditingController();
+  TextEditingController workerPhoneController = TextEditingController();
+  TextEditingController workerIdController = TextEditingController();
 
   bool? ischecked = false;
+  String? deviceToken;
 
+  // Add latitude and longitude variables
+  String? _latitude;
+  String? _longitude;
+
+  // Function to get the current position
+  Future<void> _getCurrentLocation() async {
+    // Check if location services are enabled
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+
+      Constants.showToast(msg:'Location services are disabled. Please enable them',
+          gravity: ToastGravity.BOTTOM,
+          color: AppColors.red);
+      return;
+    }
+
+    // Check location permissions
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+
+        Constants.showToast(msg:'Location permissions are denied.',
+            gravity: ToastGravity.BOTTOM,
+            color: AppColors.red);
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+
+      Constants.showToast(msg:'Location permissions are permanently denied.',
+          gravity: ToastGravity.BOTTOM,
+          color: AppColors.red);
+
+      return;
+    }
+
+    // Fetch the current position
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      setState(() {
+        _latitude = position.latitude.toString();
+        _longitude = position.longitude.toString();
+      });
+
+      Constants.showToast(msg:'تم الحصول علي موقعك',
+          gravity: ToastGravity.BOTTOM,
+          color: AppColors.green);
+    } catch (e) {
+
+      Constants.showToast(msg:'Failed to fetch location: $e',
+          gravity: ToastGravity.BOTTOM,
+          color: AppColors.red);
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -76,43 +146,43 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
               bottom: TabBar(
                 tabs: [
                   Tab(
+                    icon:Image.asset(
+                      AppAssets.user,
+                      width: 30.w,
+                      height: 30.h,
+                    ),
                     text: AppLocalizations.of(context)
-                        .translate("register as client"),
+                        .translate("login as client"),
                   ),
                   Tab(
+                    icon:SvgPicture.asset(
+                      AppAssets.worker,
+                      width: 30.w,
+                      height: 30.h,
+                    ),
                     text: AppLocalizations.of(context)
-                        .translate("register as worker"),
+                        .translate("login as worker"),
                   ),
                 ],
                 indicatorColor: Colors.white,
                 labelColor: Colors.white,
-                unselectedLabelColor: Colors.grey[300],
+                labelStyle: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20.sp,
+                ),
+                unselectedLabelColor: Colors.black,
+                dividerColor: kMainColor,
               ),
             ),
             backgroundColor: kMainColor,
             body: TabBarView(
               children: [
-                // Register as Client
+                /// Register as Client
                 SingleChildScrollView(
                   child: Form(
                     key: _clientFormKey,
                     child: Column(
                       children: [
-                        // FittedBox(
-                        //   fit: BoxFit.fill,
-                        //   child: Text(
-                        //     'Yes Sir',
-                        //     style: GoogleFonts.poppins(
-                        //       textStyle: TextStyle(
-                        //         color: Colors.white,
-                        //         letterSpacing: .5,
-                        //         fontSize: 45.sp,
-                        //         fontWeight: FontWeight.w900,
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
-                        const SizedBox(height: 5),
                         Container(
                           width: double.infinity,
                           height: 1000,
@@ -146,21 +216,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 15),
-                                FittedBox(
-                                  fit: BoxFit.fill,
-                                  child: Text(
-                                    AppLocalizations.of(context)
-                                        .translate("welcome message"),
-                                    style: GoogleFonts.lato(
-                                      textStyle: const TextStyle(
-                                        color: Color(0xFF7D8FAB),
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                ),
                                 const SizedBox(height: 30),
+
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(10),
@@ -168,7 +225,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
-                                    controller: nameController,
+                                    controller: clientNameController,
                                     type: TextInputType.name,
                                     validate: (String? value) {
                                       if (value!.isEmpty) {
@@ -188,7 +245,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
-                                    controller: emailController,
+                                    controller: clientEmailController,
                                     type: TextInputType.emailAddress,
                                     validate: (String? value) {
                                       if (value!.isEmpty) {
@@ -213,7 +270,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
-                                    controller: phoneController,
+                                    controller: clientPhoneController,
                                     type: TextInputType.phone,
                                     validate: (value) {
                                       if (value == null || value.isEmpty) {
@@ -237,7 +294,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
                                     isPassword: true,
-                                    controller: passwordController,
+                                    controller: clientPasswordController,
                                     type: TextInputType.visiblePassword,
                                     suffix: Icons.visibility_off,
                                     validate: (String? value) {
@@ -259,7 +316,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
                                     isPassword: true,
-                                    controller: confirmPasswordController,
+                                    controller: clientConfirmPasswordController,
                                     type: TextInputType.visiblePassword,
                                     suffix: Icons.visibility_off,
                                     validate: (String? value) {
@@ -272,12 +329,57 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     prefix: Icons.lock_outline,
                                   ),
                                 ),
-                                const SizedBox(height: 30),
+                                const SizedBox(height: 10),
+                                // Add a button to fetch location
+                                ElevatedButton.icon(
+                                  style: ButtonStyle(
+                                    backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
+                                    padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                    ),
+                                  ),
+                                  onPressed: _getCurrentLocation,
+                                  label: Text(
+                                    AppLocalizations.of(context)
+                                        .translate("get current location"),
+                                  ),
+                                  icon: const Icon(Icons.location_on),
+                                ),
+                                const SizedBox(height: 15),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Checkbox(
+                                      value: ischecked,
+                                      activeColor: kMainColor,
+                                      onChanged: (newbool) {
+                                        setState(() {
+                                          ischecked = newbool;
+                                        });
+                                      },
+                                    ),
+
+                                    FittedBox(
+                                      fit: BoxFit.fitWidth,
+                                      child: Text(
+                                        AppLocalizations.of(context)
+                                            .translate("accept terms"),
+                                        style: GoogleFonts.lato(
+                                          textStyle: const TextStyle(
+                                            color: Color(0xFF7D8FAB),
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 20),
                                 defaultButton(
                                   function: () async {
                                     if (_clientFormKey.currentState!.validate()) {
-                                      if (passwordController.text !=
-                                          confirmPasswordController.text) {
+                                      if (clientPasswordController.text !=
+                                          clientConfirmPasswordController.text) {
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           SnackBar(
                                             content: Text(
@@ -302,16 +404,18 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         );
                                         return;
                                       }
-
+                                      SharedPreferences stringPrefs = await SharedPreferences.getInstance();
+                                      deviceToken = stringPrefs.getString("device_token");
                                       UserModel user = UserModel(
-                                        name: nameController.text,
-                                        phone: phoneController.text,
-                                        password: passwordController.text,
-                                        email: emailController.text,
+                                        name: clientNameController.text,
+                                        phone: clientPhoneController.text,
+                                        password: clientPasswordController.text,
+                                        email: clientEmailController.text,
+                                        deviceToken: deviceToken,
                                         cityId: "1",
                                         clientId: "1", // Differentiate between client and worker
-                                        latitude: "0.33",
-                                        longitude: "0.32",
+                                        latitude: _latitude,
+                                        longitude: _longitude,
                                       );
 
                                       await BlocProvider.of<AuthCubit>(context)
@@ -320,73 +424,41 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   },
                                   text: AppLocalizations.of(context).translate("register"),
                                 ),
-                                const SizedBox(height: 10),
+
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Checkbox(
-                                      value: ischecked,
-                                      activeColor: kMainColor,
-                                      onChanged: (newbool) {
-                                        setState(() {
-                                          ischecked = newbool;
-                                        });
-                                      },
-                                    ),
                                     FittedBox(
-                                      fit: BoxFit.fitWidth,
+                                      fit: BoxFit.fill,
                                       child: Text(
                                         AppLocalizations.of(context)
-                                            .translate("accept terms"),
-                                        style: GoogleFonts.lato(
-                                          textStyle: const TextStyle(
-                                            color: Color(0xFF7D8FAB),
-                                            fontSize: 16,
+                                            .translate("already have acc"),
+                                        style: const TextStyle(
+                                          color: Color(0xFF7D8FAB),
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                    ),
+
+                                    TextButton(
+                                      onPressed: () {
+                                        navigateTo(context, const ShopLoginScreen());
+                                      },
+                                      child: FittedBox(
+                                        fit: BoxFit.fill,
+                                        child: Text(
+                                          AppLocalizations.of(context).translate("sign in"),
+                                          style: GoogleFonts.poppins(
+                                            textStyle: const TextStyle(
+                                              color: kMainColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w900,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ],
-                                ),
-                                const SizedBox(height: 10),
-                                FittedBox(
-                                  fit: BoxFit.fill,
-                                  child: Text(
-                                    AppLocalizations.of(context)
-                                        .translate("already have acc"),
-                                    style: const TextStyle(
-                                      color: Color(0xFF7D8FAB),
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                Container(
-                                  height: 60,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey),
-                                    borderRadius: BorderRadius.circular(
-                                        CupertinoContextMenu.kOpenBorderRadius),
-                                  ),
-                                  child: TextButton(
-                                    onPressed: () {
-                                      navigateTo(context, const ShopLoginScreen());
-                                    },
-                                    child: FittedBox(
-                                      fit: BoxFit.fill,
-                                      child: Text(
-                                        AppLocalizations.of(context).translate("sign in"),
-                                        style: GoogleFonts.poppins(
-                                          textStyle: const TextStyle(
-                                            color: kMainColor,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
                                 ),
                               ],
                             ),
@@ -396,27 +468,12 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                     ),
                   ),
                 ),
-                // Register as Worker
+                /// Register as Worker
                 SingleChildScrollView(
                   child: Form(
                     key: _workerFormKey,
                     child: Column(
                       children: [
-                        // FittedBox(
-                        //   fit: BoxFit.fill,
-                        //   child: Text(
-                        //     'Yes Sir',
-                        //     style: GoogleFonts.poppins(
-                        //       textStyle: TextStyle(
-                        //         color: Colors.white,
-                        //         letterSpacing: .5,
-                        //         fontSize: 45.sp,
-                        //         fontWeight: FontWeight.w900,
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
-                        const SizedBox(height: 5),
                         Container(
                           width: double.infinity,
                           height: 1000,
@@ -450,21 +507,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 15),
-                                FittedBox(
-                                  fit: BoxFit.fill,
-                                  child: Text(
-                                    AppLocalizations.of(context)
-                                        .translate("welcome message"),
-                                    style: GoogleFonts.lato(
-                                      textStyle: const TextStyle(
-                                        color: Color(0xFF7D8FAB),
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                ),
                                 const SizedBox(height: 30),
+
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(10),
@@ -472,7 +516,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
-                                    controller: nameController,
+                                    controller: workerNameController,
                                     type: TextInputType.name,
                                     validate: (String? value) {
                                       if (value!.isEmpty) {
@@ -492,7 +536,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
-                                    controller: emailController,
+                                    controller: workerEmailController,
                                     type: TextInputType.emailAddress,
                                     validate: (String? value) {
                                       if (value!.isEmpty) {
@@ -517,7 +561,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
-                                    controller: phoneController,
+                                    controller: workerPhoneController,
                                     type: TextInputType.phone,
                                     validate: (value) {
                                       if (value == null || value.isEmpty) {
@@ -532,6 +576,27 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     prefix: Icons.phone,
                                   ),
                                 ),
+
+                                const SizedBox(height: 15),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    color: const Color(0xFFE8EFF3),
+                                  ),
+                                  child: defaultFormField(
+                                    fillColor: const Color(0xFFE8EFF3),
+                                    controller: workerIdController,
+                                    type: TextInputType.number,
+                                    validate: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Please enter your id number';
+                                      }
+                                      return null;
+                                    },
+                                    label: AppLocalizations.of(context).translate("id_number"),
+                                    prefix: FontAwesomeIcons.idCard,
+                                  ),
+                                ),
                                 const SizedBox(height: 15),
                                 Container(
                                   decoration: BoxDecoration(
@@ -541,7 +606,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
                                     isPassword: true,
-                                    controller: passwordController,
+                                    controller: workerPasswordController,
                                     type: TextInputType.visiblePassword,
                                     suffix: Icons.visibility_off,
                                     validate: (String? value) {
@@ -563,7 +628,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   child: defaultFormField(
                                     fillColor: const Color(0xFFE8EFF3),
                                     isPassword: true,
-                                    controller: confirmPasswordController,
+                                    controller: workerConfirmPasswordController,
                                     type: TextInputType.visiblePassword,
                                     suffix: Icons.visibility_off,
                                     validate: (String? value) {
@@ -576,55 +641,23 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     prefix: Icons.lock_outline,
                                   ),
                                 ),
-                                const SizedBox(height: 30),
-                                defaultButton(
-                                  function: () async {
-                                    if (_workerFormKey.currentState!.validate()) {
-                                      if (passwordController.text !=
-                                          confirmPasswordController.text) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate("passwords_do_not_match"),
-                                            ),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        return;
-                                      }
 
-                                      if (ischecked != true) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate("accept_terms_and_conditions"),
-                                            ),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        return;
-                                      }
-
-                                      UserModel user = UserModel(
-                                        name: nameController.text,
-                                        phone: phoneController.text,
-                                        password: passwordController.text,
-                                        email: emailController.text,
-                                        cityId: "1",
-                                        clientId: "2", // Differentiate between client and worker
-                                        latitude: "0.33",
-                                        longitude: "0.32",
-                                      );
-
-                                      await BlocProvider.of<AuthCubit>(context)
-                                          .registerWorker(user);
-                                    }
-                                  },
-                                  text: AppLocalizations.of(context).translate("register"),
-                                ),
                                 const SizedBox(height: 10),
+                                ElevatedButton.icon(
+                                  style: ButtonStyle(
+                                    backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
+                                    padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                    ),
+                                  ),
+                                  onPressed: _getCurrentLocation,
+                                  label: Text(
+                                    AppLocalizations.of(context)
+                                        .translate("get current location"),
+                                  ),
+                                  icon: const Icon(Icons.location_on),
+                                ),
+                                const SizedBox(height: 15),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
@@ -652,45 +685,95 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
-                                FittedBox(
-                                  fit: BoxFit.fill,
-                                  child: Text(
-                                    AppLocalizations.of(context)
-                                        .translate("already have acc"),
-                                    style: const TextStyle(
-                                      color: Color(0xFF7D8FAB),
-                                      fontSize: 16,
-                                    ),
-                                  ),
+
+                                const SizedBox(height: 20),
+                                defaultButton(
+                                  function: () async {
+                                    if (_workerFormKey.currentState!.validate()) {
+                                      if (workerPasswordController.text !=
+                                          workerConfirmPasswordController.text) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              AppLocalizations.of(context)
+                                                  .translate("passwords_do_not_match"),
+                                            ),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      if (ischecked != true) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              AppLocalizations.of(context)
+                                                  .translate("accept_terms_and_conditions"),
+                                            ),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      SharedPreferences stringPrefs = await SharedPreferences.getInstance();
+                                      deviceToken = stringPrefs.getString("device_token");
+
+                                      UserModel user = UserModel(
+                                        id:workerIdController.text,
+                                        name: workerNameController.text,
+                                        phone: workerPhoneController.text,
+                                        password: workerPasswordController.text,
+                                        email: workerEmailController.text,
+                                        deviceToken: deviceToken,
+                                        cityId: "1",
+                                        clientId: "2", // Differentiate between client and worker
+                                        latitude: _latitude,
+                                        longitude: _longitude,
+                                      );
+
+                                      await BlocProvider.of<AuthCubit>(context)
+                                          .registerWorker(user);
+                                    }
+                                  },
+                                  text: AppLocalizations.of(context).translate("register"),
                                 ),
-                                const SizedBox(height: 15),
-                                Container(
-                                  height: 60,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey),
-                                    borderRadius: BorderRadius.circular(
-                                        CupertinoContextMenu.kOpenBorderRadius),
-                                  ),
-                                  child: TextButton(
-                                    onPressed: () {
-                                      navigateTo(context, const ShopLoginScreen());
-                                    },
-                                    child: FittedBox(
+
+                                const SizedBox(height: 10),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    FittedBox(
                                       fit: BoxFit.fill,
                                       child: Text(
-                                        AppLocalizations.of(context).translate("sign in"),
-                                        style: GoogleFonts.poppins(
-                                          textStyle: const TextStyle(
-                                            color: kMainColor,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w900,
+                                        AppLocalizations.of(context)
+                                            .translate("already have acc"),
+                                        style: const TextStyle(
+                                          color: Color(0xFF7D8FAB),
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                    ),
+
+                                    TextButton(
+                                      onPressed: () {
+                                        navigateTo(context, const ShopLoginScreen());
+                                      },
+                                      child: FittedBox(
+                                        fit: BoxFit.fill,
+                                        child: Text(
+                                          AppLocalizations.of(context).translate("sign in"),
+                                          style: GoogleFonts.poppins(
+                                            textStyle: const TextStyle(
+                                              color: kMainColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w900,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -704,315 +787,6 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
             ),
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildRegisterForm({
-    required GlobalKey<FormState> formKey,
-    required bool isWorker,
-  }) {
-    return SingleChildScrollView(
-      child: Form(
-        key: formKey,
-        child: Column(
-          children: [
-            // FittedBox(
-            //   fit: BoxFit.fill,
-            //   child: Text(
-            //     'Yes Sir',
-            //     style: GoogleFonts.poppins(
-            //       textStyle: TextStyle(
-            //         color: Colors.white,
-            //         letterSpacing: .5,
-            //         fontSize: 45.sp,
-            //         fontWeight: FontWeight.w900,
-            //       ),
-            //     ),
-            //   ),
-            // ),
-            const SizedBox(height: 5),
-            Container(
-              width: double.infinity,
-              height: 1000,
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(30),
-                  topLeft: Radius.circular(30),
-                ),
-                color: Colors.white,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(25, 0, 25, 0),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.fill,
-                          child: Text(
-                            AppLocalizations.of(context)
-                                .translate("create account"),
-                            style: GoogleFonts.poppins(
-                              textStyle: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 15),
-                    FittedBox(
-                      fit: BoxFit.fill,
-                      child: Text(
-                        AppLocalizations.of(context)
-                            .translate("welcome message"),
-                        style: GoogleFonts.lato(
-                          textStyle: const TextStyle(
-                            color: Color(0xFF7D8FAB),
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: const Color(0xFFE8EFF3),
-                      ),
-                      child: defaultFormField(
-                        fillColor: const Color(0xFFE8EFF3),
-                        controller: nameController,
-                        type: TextInputType.name,
-                        validate: (String? value) {
-                          if (value!.isEmpty) {
-                            return 'please enter your name';
-                          }
-                        },
-                        label: AppLocalizations.of(context)
-                            .translate("full name"),
-                        prefix: Icons.person,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: const Color(0xFFE8EFF3),
-                      ),
-                      child: defaultFormField(
-                        fillColor: const Color(0xFFE8EFF3),
-                        controller: emailController,
-                        type: TextInputType.emailAddress,
-                        validate: (String? value) {
-                          if (value!.isEmpty) {
-                            return 'Please enter your email address';
-                          }
-                          final emailRegExp = RegExp(
-                              r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-                          if (!emailRegExp.hasMatch(value)) {
-                            return 'Please enter a valid email address';
-                          }
-                          return null;
-                        },
-                        label: AppLocalizations.of(context).translate("email"),
-                        prefix: Icons.email_outlined,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: const Color(0xFFE8EFF3),
-                      ),
-                      child: defaultFormField(
-                        fillColor: const Color(0xFFE8EFF3),
-                        controller: phoneController,
-                        type: TextInputType.phone,
-                        validate: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your phone number';
-                          }
-                          if (!RegExp(r'^0[0-9]{10}$').hasMatch(value)) {
-                            return 'Please enter a valid phone number';
-                          }
-                          return null;
-                        },
-                        label: AppLocalizations.of(context).translate("phone"),
-                        prefix: Icons.phone,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: const Color(0xFFE8EFF3),
-                      ),
-                      child: defaultFormField(
-                        fillColor: const Color(0xFFE8EFF3),
-                        isPassword: true,
-                        controller: passwordController,
-                        type: TextInputType.visiblePassword,
-                        suffix: Icons.visibility_off,
-                        validate: (String? value) {
-                          if (value!.isEmpty || value.length < 8) {
-                            return 'password is too short';
-                          }
-                        },
-                        label:
-                        AppLocalizations.of(context).translate("password"),
-                        prefix: Icons.lock_outline,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: const Color(0xFFE8EFF3),
-                      ),
-                      child: defaultFormField(
-                        fillColor: const Color(0xFFE8EFF3),
-                        isPassword: true,
-                        controller: confirmPasswordController,
-                        type: TextInputType.visiblePassword,
-                        suffix: Icons.visibility_off,
-                        validate: (String? value) {
-                          if (value!.isEmpty) {
-                            return 'password is too short';
-                          }
-                        },
-                        label: AppLocalizations.of(context)
-                            .translate("confirm_password"),
-                        prefix: Icons.lock_outline,
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    defaultButton(
-                      function: () async {
-                        if (formKey.currentState!.validate()) {
-                          if (passwordController.text !=
-                              confirmPasswordController.text) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  AppLocalizations.of(context)
-                                      .translate("passwords_do_not_match"),
-                                ),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-
-                          if (ischecked != true) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  AppLocalizations.of(context)
-                                      .translate("accept_terms_and_conditions"),
-                                ),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
-                          }
-
-                          UserModel user = UserModel(
-                            name: nameController.text,
-                            phone: phoneController.text,
-                            password: passwordController.text,
-                            email: emailController.text,
-                            cityId: "1",
-                            clientId: isWorker ? "2" : "1", // Differentiate between client and worker
-                            latitude: "0.33",
-                            longitude: "0.32",
-                          );
-
-                          await BlocProvider.of<AuthCubit>(context)
-                              .registerUser(user);
-                        }
-                      },
-                      text: AppLocalizations.of(context).translate("register"),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Checkbox(
-                          value: ischecked,
-                          activeColor: kMainColor,
-                          onChanged: (newbool) {
-                            setState(() {
-                              ischecked = newbool;
-                            });
-                          },
-                        ),
-                        FittedBox(
-                          fit: BoxFit.fitWidth,
-                          child: Text(
-                            AppLocalizations.of(context)
-                                .translate("accept terms"),
-                            style: GoogleFonts.lato(
-                              textStyle: const TextStyle(
-                                color: Color(0xFF7D8FAB),
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    FittedBox(
-                      fit: BoxFit.fill,
-                      child: Text(
-                        AppLocalizations.of(context)
-                            .translate("already have acc"),
-                        style: const TextStyle(
-                          color: Color(0xFF7D8FAB),
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(
-                            CupertinoContextMenu.kOpenBorderRadius),
-                      ),
-                      child: TextButton(
-                        onPressed: () {
-                          navigateTo(context, const ShopLoginScreen());
-                        },
-                        child: FittedBox(
-                          fit: BoxFit.fill,
-                          child: Text(
-                            AppLocalizations.of(context).translate("sign in"),
-                            style: GoogleFonts.poppins(
-                              textStyle: const TextStyle(
-                                color: kMainColor,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

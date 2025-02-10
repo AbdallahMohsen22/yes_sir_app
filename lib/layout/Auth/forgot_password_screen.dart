@@ -16,6 +16,7 @@ class ForgotPasswordScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: kMainColor,
         centerTitle: true,
         title: Text(AppLocalizations.of(context).translate("reset password")),
         leading: IconButton(

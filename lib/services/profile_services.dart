@@ -8,13 +8,14 @@ import '../models/profile_model.dart';
 import '../models/user_model.dart';
 import '../shared/shared/Network/end_points.dart';
 
-Future<ProfileModel> fetchProfile() async {
+///clients
+Future<ProfileModel> fetchProfileClient() async {
   String? token;
 
   await SharedPreferences.getInstance().then((value) {
     token = value.getString("token");
   });
-  final url = Uri.parse("$BASE_URL/profile");
+  final url = Uri.parse("$BASE_URL$PROFILE_client");
   final response = await http.get(url, headers: {
     "Accept": "application/json",
     'Authorization': 'Bearer $token'
@@ -28,7 +29,7 @@ Future<ProfileModel> fetchProfile() async {
   }
 }
 
-Future<void> updateProfileService(UserModel profile, String imagePath) async {
+Future<void> updateProfileServiceClient(UserModel profile, String imagePath) async {
   String? token, name, phone;
 
   // الحصول على الـ Token من SharedPreferences
@@ -37,13 +38,83 @@ Future<void> updateProfileService(UserModel profile, String imagePath) async {
   });
 
   // إعداد رابط API
-  final url = Uri.parse("$BASE_URL/profile/update");
+  final url = Uri.parse("$BASE_URL$UPDATE_PROFILE_CLIENT");
 
   // إنشاء طلب Multipart
   var request = http.MultipartRequest('POST', url);
 
   // إضافة الـ Authorization Header
   request.headers['Authorization'] = 'Bearer $token';
+  request.headers['Accept'] = 'application/json';
+
+  // إضافة الصورة إذا كانت موجودة
+  if (imagePath.isNotEmpty) {
+    request.files.add(await http.MultipartFile.fromPath('photo', imagePath));
+  }
+
+  // إضافة البيانات النصية
+  request.fields['name'] = profile.name ?? '';
+  request.fields['email'] = profile.email ?? '';
+  request.fields['phone'] = profile.phone ?? '';
+
+  // إرسال الطلب
+  final response = await request.send();
+
+  // قراءة استجابة الخادم
+  final responseBody = await http.Response.fromStream(response);
+
+  if (response.statusCode == 200) {
+    final responseData = jsonDecode(responseBody.body);
+
+    name = responseData['data']['name'];
+    phone = responseData['data']['phone'];
+
+    // تحديث SharedPreferences
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.setString("name", name!);
+  } else {
+    print("Failed to update profile: ${responseBody.body}");
+  }
+}
+
+///workers
+Future<ProfileModel> fetchProfileWorker() async {
+  String? token;
+
+  await SharedPreferences.getInstance().then((value) {
+    token = value.getString("token");
+  });
+  final url = Uri.parse("$BASE_URL$PROFILE_worker");
+  final response = await http.get(url, headers: {
+    "Accept": "application/json",
+    'Authorization': 'Bearer $token'
+  });
+
+  if (response.statusCode == 200) {
+    final jsonResponse = jsonDecode(response.body);
+    return ProfileModel.fromJson(jsonResponse);
+  } else {
+    throw Exception("Failed to load profile");
+  }
+}
+
+Future<void> updateProfileServiceWorker(UserModel profile, String imagePath) async {
+  String? token, name, phone;
+
+  // الحصول على الـ Token من SharedPreferences
+  await SharedPreferences.getInstance().then((value) {
+    token = value.getString("token");
+  });
+
+  // إعداد رابط API
+  final url = Uri.parse("$BASE_URL$UPDATE_PROFILE_worker");
+
+  // إنشاء طلب Multipart
+  var request = http.MultipartRequest('POST', url);
+
+  // إضافة الـ Authorization Header
+  request.headers['Authorization'] = 'Bearer $token';
+  request.headers['Accept'] = 'application/json';
 
   // إضافة الصورة إذا كانت موجودة
   if (imagePath.isNotEmpty) {

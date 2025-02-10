@@ -13,11 +13,12 @@ part 'profile_state.dart';
 class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit() : super(ProfileInitial());
 
+  ///clients
   Future<void> getProfile() async {
     try {
       emit(ProfileLoading());
 
-      final profile = await fetchProfile();
+      final profile = await fetchProfileClient();
       emit(ProfileSuccess(profile));
     } catch (error) {
       emit(ProfileFaluire(error.toString()));
@@ -27,9 +28,32 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> updateProfile(UserModel profile, String imagePath) async {
     try {
       emit(ProfileLoading());
-      await updateProfileService(profile, imagePath);
+      await updateProfileServiceClient(profile, imagePath);
       emit(ProfileUpdateSuccess(profile));
-      emit(ProfileSuccess(await fetchProfile()));
+      emit(ProfileSuccess(await fetchProfileClient()));
+    } catch (error) {
+      emit(ProfileFaluire(error.toString()));
+    }
+  }
+
+  ///workers
+  Future<void> getProfileWorker() async {
+    try {
+      emit(ProfileLoading());
+
+      final profile = await fetchProfileWorker();
+      emit(ProfileSuccess(profile));
+    } catch (error) {
+      emit(ProfileFaluire(error.toString()));
+    }
+  }
+
+  Future<void> updateProfileWorker(UserModel profile, String imagePath) async {
+    try {
+      emit(ProfileLoading());
+      await updateProfileServiceWorker(profile, imagePath);
+      emit(ProfileUpdateSuccess(profile));
+      emit(ProfileSuccess(await fetchProfileWorker()));
     } catch (error) {
       emit(ProfileFaluire(error.toString()));
     }

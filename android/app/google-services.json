@@ -12,7 +12,28 @@
           "package_name": "com.yes_sir.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "167498364436-gdt3q7mafnejoo7q7maosoh3qkaorgeb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yes_sir.app",
+            "certificate_hash": "0e3494d16ef97992ae1643fac2311ebfacf2e390"
+          }
+        },
+        {
+          "client_id": "167498364436-o8lqjh5arf403al56l362i89audbhqd3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yes_sir.app",
+            "certificate_hash": "8328508220e922df76dabbcc60479520d2e4e413"
+          }
+        },
+        {
+          "client_id": "167498364436-0bpjn8nrk2lh63cn7nm983nakbucr400.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyA82jiLJP0fTj91cod2IPHdRxqBBzS0x3w"
@@ -20,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "167498364436-0bpjn8nrk2lh63cn7nm983nakbucr400.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

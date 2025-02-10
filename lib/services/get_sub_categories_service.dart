@@ -9,7 +9,7 @@ Future<SubCategoriesModel> fecthSubCategories(int subNumber) async {
   await SharedPreferences.getInstance().then((value) {
     langCode = value.getString("langCode") ?? "en";
   });
-  final url = Uri.parse('$BASE_URL/one-category/$subNumber');
+  final url = Uri.parse('$BASE_URL$ONETradeWithID$subNumber');
 
   final response = await http.get(url, headers: {
     "Accept": "application/json",
