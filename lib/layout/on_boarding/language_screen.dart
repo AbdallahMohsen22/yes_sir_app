@@ -26,6 +26,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor:kMainColor,
         title: Text(AppLocalizations.of(context).translate("language")),
         centerTitle: true,
       ),

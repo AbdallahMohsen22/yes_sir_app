@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,77 +17,54 @@ class SlidingItem extends StatefulWidget {
 }
 
 class _SlidingItemState extends State<SlidingItem> {
-  final ScrollController _scrollController = ScrollController();
-  bool _scrolling = true;
+  final PageController _pageController = PageController();
   int _currentIndex = 0;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     context.read<BannersCubit>().getBanners();
+    _startAutoScroll();
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startScrolling();
+  void _startAutoScroll() {
+    _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
+      if (_currentIndex < (context.read<BannersCubit>().state is BannersSuccess
+          ? (context.read<BannersCubit>().state as BannersSuccess).bannersModel.data!.length - 1
+          : 0)) {
+        _pageController.nextPage(
+          duration: const Duration(seconds: 1),
+          curve: Curves.easeInOut,
+        );
+      } else {
+        _pageController.animateToPage(
+          0,
+          duration: const Duration(seconds: 1),
+          curve: Curves.easeInOut,
+        );
+      }
     });
   }
 
-  void _startScrolling() async {
-    while (_scrolling) {
-      if (_scrollController.hasClients) {
-        if (_scrollController.position.atEdge) {
-          if (_scrollController.position.pixels == 0) {
-            await _scrollToEnd();
-          } else {
-            await _scrollToStart();
-          }
-        } else {
-          await _scrollToEnd();
-        }
-      }
-      await Future.delayed(const Duration(seconds: 1)); // Delay between scrolls
-    }
-  }
-
-  Future<void> _scrollToEnd() async {
-    if (_scrollController.hasClients) {
-      await _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(seconds: 5),
-        curve: Curves.linear,
-      );
-    }
-  }
-
-  Future<void> _scrollToStart() async {
-    if (_scrollController.hasClients) {
-      await _scrollController.animateTo(
-        0,
-        duration: const Duration(seconds: 5),
-        curve: Curves.linear,
-      );
-    }
-  }
-
-  void _onScroll() {
-    if (_scrollController.hasClients) {
-      setState(() {
-        _currentIndex = (_scrollController.offset / 320.w).round();
-      });
-    }
+  void _onPageChanged(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
   }
 
   @override
   void dispose() {
-    _scrolling = false;
-    _scrollController.dispose();
+    _timer?.cancel();
+    _pageController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final screenHeight = size.height;
     final screenWidth = size.width;
+
     return BlocBuilder<BannersCubit, BannersState>(
       builder: (context, state) {
         if (state is BannersLoading) {
@@ -115,69 +94,59 @@ class _SlidingItemState extends State<SlidingItem> {
           return Column(
             children: [
               Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (ScrollNotification notification) {
-                    _onScroll();
-                    return true;
-                  },
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    physics: const BouncingScrollPhysics(),
-                    controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    scrollDirection: Axis.horizontal,
-                    itemCount: banners!.length,
-                    itemBuilder: (context, index) {
-                      return Container(
-                        width: screenWidth *0.9,
-                        //height: 300.h,
-                        margin: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
+                child: PageView.builder(
+                  controller: _pageController,
+                  onPageChanged: _onPageChanged,
+                  itemCount: banners!.length,
+                  itemBuilder: (context, index) {
+                    return Container(
+                      width: screenWidth,
+                      margin: const EdgeInsets.symmetric(horizontal: 0),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(0),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            CachedNetworkImage(
+                              imageUrl: banners[index].photo?.isNotEmpty == true
+                                  ? banners[index].photo!
+                                  : "",
+                              errorWidget: (context, url, error) {
+                                return const Icon(Icons.error);
+                              },
+                              placeholder: (context, url) {
+                                return const CircularProgressIndicator();
+                              },
+                              fit: BoxFit.cover,
+                            ),
+                            // Overlay for text or buttons
+                            Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  colors: [
+                                    Colors.black.withOpacity(0.7),
+                                    Colors.transparent,
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(15),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              CachedNetworkImage(
-                                imageUrl: banners[index].photo?.isNotEmpty == true
-                                    ? banners[index].photo!
-                                    : "",
-                                errorWidget: (context, url, error) {
-                                  return const Icon(Icons.error);
-                                },
-                                placeholder: (context, url) {
-                                  return const CircularProgressIndicator();
-                                },
-                                fit: BoxFit.cover,
-                              ),
-                              // Overlay for text or buttons
-                              Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.bottomCenter,
-                                    end: Alignment.topCenter,
-                                    colors: [
-                                      Colors.black.withOpacity(0.7),
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ),
               // Indicators
