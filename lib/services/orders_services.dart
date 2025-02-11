@@ -10,7 +10,7 @@ Future<AllOrdersModel> fetchAllOrders() async {
   await SharedPreferences.getInstance().then((value) {
     token = value.getString("token");
   });
-  final url = Uri.parse("$BASE_URL/order");
+  final url = Uri.parse("$BASE_URL$Myorders");
   final response = await http.get(url, headers: {
     "Accept": "application/json",
     'Authorization': 'Bearer $token'
@@ -28,7 +28,7 @@ Future<OneOrderModel> fetchOrder(int orderID) async {
   await SharedPreferences.getInstance().then((value) {
     token = value.getString("token");
   });
-  final url = Uri.parse("$BASE_URL/order/$orderID");
+  final url = Uri.parse("$BASE_URL$OneOrders$orderID");
   final response = await http.get(url, headers: {
     "Accept": "application/json",
     'Authorization': 'Bearer $token'
