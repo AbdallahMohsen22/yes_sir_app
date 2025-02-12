@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yes_sir/layout/orders/payment_form_screen.dart';
@@ -6,6 +8,7 @@ import '../../cubits/address_cubit/address_cubit.dart';
 import '../../cubits/profile_cubit/profile_cubit.dart';
 import '../../models/address_model.dart';
 import '../../shared/shared/components/components.dart';
+import '../../shared/shared/constants.dart';
 
 class ShippingAddressScreen extends StatefulWidget {
   const ShippingAddressScreen({super.key});
@@ -18,7 +21,8 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
   @override
   void initState() {
     super.initState();
-    BlocProvider.of<ProfileCubit>(context).getProfile();
+    log("IS User worker??? $worker");
+    worker ==true ? BlocProvider.of<ProfileCubit>(context).getProfileWorker() : BlocProvider.of<ProfileCubit>(context).getProfileClient();
   }
 
   bool saveShippingAddress = false;

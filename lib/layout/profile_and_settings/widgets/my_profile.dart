@@ -1,17 +1,22 @@
 // ignore_for_file: unused_local_variable
 
+import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:icon_broken/icon_broken.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../cubits/profile_cubit/profile_cubit.dart';
 import '../../../models/user_model.dart';
+import '../../../shared/shared/app_colors.dart';
 import '../../../shared/shared/app_localization.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
+import '../../../shared/shared/shared_constants.dart';
 import '../../Auth/login.dart';
 import '../../Auth/register.dart';
 
@@ -30,298 +35,363 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   final emailController = TextEditingController();
   final phoneController = TextEditingController();
 
+  // Add latitude and longitude variables
+  String? _latitude;
+  String? _longitude;
+
+  // Function to get the current position
+  Future<void> _getCurrentLocation() async {
+    // Check if location services are enabled
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+
+      Constants.showToast(msg:'Location services are disabled. Please enable them',
+          gravity: ToastGravity.BOTTOM,
+          color: AppColors.red);
+      return;
+    }
+
+    // Check location permissions
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+
+        Constants.showToast(msg:'Location permissions are denied.',
+            gravity: ToastGravity.BOTTOM,
+            color: AppColors.red);
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+
+      Constants.showToast(msg:'Location permissions are permanently denied.',
+          gravity: ToastGravity.BOTTOM,
+          color: AppColors.red);
+
+      return;
+    }
+
+    // Fetch the current position
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      setState(() {
+        _latitude = position.latitude.toString();
+        _longitude = position.longitude.toString();
+      });
+
+      Constants.showToast(msg:'تم الحصول علي موقعك',
+          gravity: ToastGravity.BOTTOM,
+          color: AppColors.green);
+    } catch (e) {
+
+      Constants.showToast(msg:'Failed to fetch location: $e',
+          gravity: ToastGravity.BOTTOM,
+          color: AppColors.red);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      BlocProvider.of<ProfileCubit>(context).getProfile();
+      log("IS User worker??? $worker");
+      worker ==true ?
+      BlocProvider.of<ProfileCubit>(context).getProfileWorker() :
+      BlocProvider.of<ProfileCubit>(context).getProfileClient();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    double height = MediaQuery.of(context).size.height;
-    double width = MediaQuery.of(context).size.width;
-    final screenSize = MediaQuery.of(context).size;
-    final screenHeight = screenSize.height;
-    final screenWidth = screenSize.width;
-
-    return BlocBuilder<ProfileCubit, ProfileState>
-      (builder: (context, state) {
-      if (state is ProfileFaluire) {
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: kMainColor,
-            title: Text(
-              AppLocalizations.of(context).translate("my profile"),
-              style: const TextStyle(
-                fontSize: 20.0,
-                fontWeight: FontWeight.bold,
+    return BlocConsumer<ProfileCubit, ProfileState>(
+      listener: (context, state) {
+        if (state is ProfileUpdateSuccess) {
+          _showUpdateDialog(context);
+        }
+      },
+      builder: (context, state) {
+        if (state is ProfileFaluire) {
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                AppLocalizations.of(context).translate("my profile"),
+                style: const TextStyle(
+                  fontSize: 20.0,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            leading: IconButton(
+              leading: IconButton(
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                icon: const Icon(Icons.arrow_back_ios)),
-          ),
-          body: token != null ?
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    "assets/images/no-signal.png",
-                    height: 100,
-                  ),
-                  const SizedBox(
-                    height: 16,
-                  ),
-                  Text(
+                icon: const Icon(Icons.arrow_back_ios),
+              ),
+            ),
+            body: token != null
+                ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      "assets/images/no-signal.png",
+                      height: 100,
+                    ),
+                    const SizedBox(
+                      height: 16,
+                    ),
+                    Text(
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                           color: Color(0xffF54D40),
                           fontSize: 18,
                           fontWeight: FontWeight.w500),
-                      AppLocalizations.of(context).translate("no profile")),
-                ],
+                      AppLocalizations.of(context).translate("no profile"),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          )
-              :
-          Padding(
-            padding:  const EdgeInsets.all(16.0),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  defaultButton(
-                    height: screenHeight * 0.059,
-                    width: screenWidth * 0.5,
-                    function: () async {
-                      navigateTo(context, const ShopLoginScreen());
-                    },
-                    text: AppLocalizations.of(context)
-                        .translate("login"),
-                    isUpperCase: true,
-                  ),
-                  SizedBox(height: screenHeight * 0.015),
-                  SizedBox(
-                    width: screenWidth * 0.5,
-                    height: screenHeight * 0.055,
-                    child: DecoratedBox(
+            )
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    defaultButton(
+                      height: MediaQuery.of(context).size.height * 0.059,
+                      width: MediaQuery.of(context).size.width * 0.5,
+                      function: () async {
+                        navigateTo(context, const ShopLoginScreen());
+                      },
+                      text: AppLocalizations.of(context).translate("login"),
+                      isUpperCase: true,
+                    ),
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.015),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.5,
+                      height: MediaQuery.of(context).size.height * 0.055,
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
-                          border:
-                          Border.all(color: kMainColor),
-                          borderRadius: BorderRadius.circular(
-                              CupertinoContextMenu
-                                  .kOpenBorderRadius),
+                          border: Border.all(color: kMainColor),
+                          borderRadius: BorderRadius.circular(CupertinoContextMenu.kOpenBorderRadius),
                         ),
                         child: TextButton(
-                            onPressed: () {
-                              navigateTo(context, const ShopRegisterScreen());
-                            },
-                            child: FittedBox(
-                              fit: BoxFit.fill,
-                              child: Text(
-                                AppLocalizations.of(context).translate("create account"),
-                                style: GoogleFonts.poppins(
-                                  textStyle: TextStyle(
-                                      color: kMainColor,
-                                      fontSize: screenWidth * 0.04,
-                                      fontWeight: FontWeight.w900),
+                          onPressed: () {
+                            navigateTo(context, const ShopRegisterScreen());
+                          },
+                          child: FittedBox(
+                            fit: BoxFit.fill,
+                            child: Text(
+                              AppLocalizations.of(context).translate("create account"),
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: kMainColor,
+                                  fontSize: MediaQuery.of(context).size.width * 0.04,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
-                            ))
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
-
-      if (state is ProfileLoading) {
-        return const Center(
-          child: CircularProgressIndicator(),
-        );
-      } else if (state is ProfileSuccess) {
-        final profile = state.profile.data!;
-        nameController.text = profile.name ?? "";
-        phoneController.text = profile.phone ?? "";
-        emailController.text = profile.email ?? "";
-
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: kMainColor,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              AppLocalizations.of(context).translate("my profile"),
-              style: const TextStyle(
-                fontSize: 20.0,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            centerTitle: false,
-          ),
-          body: SingleChildScrollView(
-            child: Column(
-              // crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                buildProfileHeader(
-                  name: profile.name,
-                  email: profile.email,
-                  phone: profile.phone,
-                  photo: profile.photo,
+                  ],
                 ),
-                Container(
-                  width: double.infinity,
-                  alignment: Alignment.center,
-                  // color: Colors.transparent,
-                  child: SafeArea(
-                    child: Form(
-                      key: formKey,
-                      child: Padding(
-                        padding: const EdgeInsets.all(15.0),
-                        child: Column(
-                          children: [
-                            _buildTextField(
-                              controller: nameController,
-                              labelText: AppLocalizations.of(context)
-                                  .translate("full name"),
-                              prefixIcon: IconBroken.User,
-                              validator: (text) {
-                                if (text == null || text.trim().isEmpty) {
-                                  return 'Please enter Full name';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 20.0),
-                            _buildTextField(
-                              controller: phoneController,
-                              labelText: AppLocalizations.of(context)
-                                  .translate("phone"),
-                              prefixIcon: IconBroken.Call,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please enter your phone number';
-                                }
-                                // Check if the phone number starts with 0 and has exactly 11 digits
-                                if (!RegExp(r'^0[0-9]{10}$').hasMatch(value)) {
-                                  return 'Please enter a valid phone number';
-                                }
-                                return null; // Validation passed
-                              },
-                            ),
-                            const SizedBox(height: 20.0),
-                            _buildTextField(
-                              controller: emailController,
-                              labelText: AppLocalizations.of(context)
-                                  .translate("email"),
-                              prefixIcon: Icons.email_outlined,
-                              validator: (String? value) {
-                                if (value!.isEmpty) {
-                                  return 'Please enter your email address';
-                                }
-                                final emailRegExp = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-                                if (!emailRegExp.hasMatch(value)) {
-                                  return 'Please enter a valid email address';
-                                }
+              ),
+            ),
+          );
+        }
 
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 20.0),
-                            _buildTextField(
-                              controller: passwordController,
-                              labelText: AppLocalizations.of(context)
-                                  .translate("password"),
-                              prefixIcon: Icons.password,
-                            ),
-                            const SizedBox(height: 20.0),
-                            _buildTextField(
-                              controller: confirmPasswordController,
-                              labelText: AppLocalizations.of(context)
-                                  .translate("confirm_password"),
-                              prefixIcon: Icons.password,
-                            ),
-                            const SizedBox(height: 20.0),
-                            defaultButton(
-                              function: () {
-                                if (formKey.currentState!.validate()) {
-                                  // Check if password and confirm password match
-                                  if (passwordController.text.isNotEmpty &&
-                                      passwordController.text != confirmPasswordController.text) {
-                                    // Show error message if passwords don't match
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          AppLocalizations.of(context)
-                                              .translate("passwords_do_not_match"),
-                                        ),
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                    return; // Stop further execution
+        if (state is ProfileLoading) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        } else if (state is ProfileSuccess) {
+          final profile = state.profile.data!;
+          nameController.text = profile.name ?? "";
+          phoneController.text = profile.phone ?? "";
+          emailController.text = profile.email ?? "";
+
+          return Scaffold(
+            appBar: AppBar(
+              backgroundColor: kMainColor,
+              leading: IconButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  icon: const Icon(Icons.arrow_back_ios)),
+              title: Text(
+                AppLocalizations.of(context).translate("my profile"),
+                style: const TextStyle(
+                  fontSize: 20.0,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              centerTitle: false,
+            ),
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  buildProfileHeader(
+                    name: profile.name,
+                    email: profile.email,
+                    phone: profile.phone,
+                    photo: profile.photo,
+                  ),
+                  Container(
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    child: SafeArea(
+                      child: Form(
+                        key: formKey,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: Column(
+                            children: [
+                              _buildTextField(
+                                controller: nameController,
+                                labelText: AppLocalizations.of(context).translate("full name"),
+                                prefixIcon: FontAwesomeIcons.user,
+                                validator: (text) {
+                                  if (text == null || text.trim().isEmpty) {
+                                    return 'Please enter Full name';
                                   }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 20.0),
+                              _buildTextField(
+                                controller: phoneController,
+                                labelText: AppLocalizations.of(context).translate("phone"),
+                                prefixIcon: FontAwesomeIcons.phone,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please enter your phone number';
+                                  }
+                                  if (!RegExp(r'^0[0-9]{10}$').hasMatch(value)) {
+                                    return 'Please enter a valid phone number';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 20.0),
+                              _buildTextField(
+                                controller: emailController,
+                                labelText: AppLocalizations.of(context).translate("email"),
+                                prefixIcon: Icons.email_outlined,
+                                validator: (String? value) {
+                                  if (value!.isEmpty) {
+                                    return 'Please enter your email address';
+                                  }
+                                  final emailRegExp = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+                                  if (!emailRegExp.hasMatch(value)) {
+                                    return 'Please enter a valid email address';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 20.0),
+                              _buildTextField(
+                                controller: passwordController,
+                                labelText: AppLocalizations.of(context).translate("password"),
+                                prefixIcon: Icons.lock_outlined,
+                              ),
+                              const SizedBox(height: 20.0),
+                              _buildTextField(
+                                controller: confirmPasswordController,
+                                labelText: AppLocalizations.of(context).translate("confirm_password"),
+                                prefixIcon: Icons.lock_outlined,
+                              ),
+                              const SizedBox(height: 10),
+                              ElevatedButton.icon(
+                                style: ButtonStyle(
+                                  backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
+                                  padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                  ),
+                                ),
+                                onPressed: _getCurrentLocation,
+                                label: Text(
+                                  AppLocalizations.of(context)
+                                      .translate("update current location"),
+                                ),
+                                icon: const Icon(Icons.location_on),
+                              ),
+                              const SizedBox(height: 20.0),
+                              defaultButton(
+                                function: () {
+                                  if (formKey.currentState!.validate()) {
+                                    if (passwordController.text.isNotEmpty &&
+                                        passwordController.text != confirmPasswordController.text) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            AppLocalizations.of(context).translate("passwords_do_not_match"),
+                                          ),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
 
-                                  //if passwords match, update profile
-                                  UserModel profile = UserModel(
-                                    name: nameController.text,
-                                    phone: phoneController.text,
-                                    email: emailController.text,
-                                    password: passwordController.text,
-                                  );
-                                  BlocProvider.of<ProfileCubit>(context)
-                                      .updateProfile(profile, "");
-                                }
-                              },
-                              text: AppLocalizations.of(context)
-                                  .translate("update"),
-                            )
-                          ],
+                                    UserModel profile = UserModel(
+                                      name: nameController.text,
+                                      phone: phoneController.text,
+                                      email: emailController.text,
+                                      password: passwordController.text,
+                                      latitude: _latitude,
+                                      longitude: _longitude,
+                                    );
+                                    worker==true?
+                                    BlocProvider.of<ProfileCubit>(context).updateProfileWorker(profile, ""):
+                                    BlocProvider.of<ProfileCubit>(context).updateProfileClient(profile, "");
+                                  }
+                                },
+                                text: AppLocalizations.of(context).translate("update"),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
-      } else if (state is ProfileUpdateSuccess) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _showUpdateDialog(context);
-        });
-        return const SizedBox.shrink();
-      } else if (state is ProfileFaluire) {
-        return Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
+          );
+        } else if (state is ProfileUpdateSuccess) {
+          return const SizedBox.shrink();
+        } else if (state is ProfileFaluire) {
+          return Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                icon: const Icon(Icons.arrow_back_ios)),
-          ),
-          body: Center(child: Text(state.errMessage)),
-        );
-      } else {
-        return Center(
-          child: Scaffold(
+                icon: const Icon(Icons.arrow_back_ios),
+              ),
+            ),
+            body: Center(child: Text(state.errMessage)),
+          );
+        } else {
+          return Center(
+            child: Scaffold(
               appBar: AppBar(),
               body: Text(
                 AppLocalizations.of(context).translate("profile failed"),
-              )),
-        );
-      }
-    });
+              ),
+            ),
+          );
+        }
+      },
+    );
   }
 
   Widget _buildTextField({
@@ -343,7 +413,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         validator: validator,
         style: GoogleFonts.lato(
           textStyle: const TextStyle(
-              fontWeight: FontWeight.w900, fontSize: 17, color: Colors.black),
+            fontWeight: FontWeight.w900,
+            fontSize: 17,
+            color: Colors.black,
+          ),
         ),
         decoration: InputDecoration(
           border: InputBorder.none,
@@ -356,9 +429,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           labelText: labelText,
           labelStyle: GoogleFonts.lato(
             textStyle: const TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 16,
-                color: Colors.black54),
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
+              color: Colors.black54,
+            ),
           ),
         ),
         keyboardType: TextInputType.name,
@@ -372,14 +446,16 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text(AppLocalizations.of(context).translate("success")),
-          content: Text(
-              AppLocalizations.of(context).translate("profile update success")),
+          content: Text(AppLocalizations.of(context).translate("profile update success")),
           actions: <Widget>[
             TextButton(
               child: const Text('OK'),
               onPressed: () {
                 Navigator.of(context).pop();
-                BlocProvider.of<ProfileCubit>(context).getProfile();
+
+                worker ==true ?
+                BlocProvider.of<ProfileCubit>(context).getProfileWorker() :
+                BlocProvider.of<ProfileCubit>(context).getProfileClient();
               },
             ),
           ],
@@ -395,109 +471,104 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     required String? photo,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: kMainColor,
-        ),
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                // الخلفية الدائرية مع إطار جميل
-                CircleAvatar(
-                  radius: 50,
-                  backgroundColor: Colors.grey.shade300,
-                  child: ClipOval(
-                    child: CachedNetworkImage(
-                      imageUrl: photo ?? '',
-                      placeholder: (context, url) =>
-                      const CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.blueAccent,
-                      ),
-                      errorWidget: (context, url, error) => const Icon(
-                          Icons.person,
-                          size: 50,
-                          color: Colors.grey),
-                      width: 100,
-                      height: 100,
-                      fit: BoxFit.cover,
+      padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 10),
+      child: Column(
+        children: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              CircleAvatar(
+                radius: 50,
+                backgroundColor: Colors.grey.shade300,
+                child: ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: photo ?? '',
+                    placeholder: (context, url) => const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.blueAccent,
+                    ),
+                    errorWidget: (context, url, error) => const Icon(
+                      Icons.person,
+                      size: 50,
+                      color: Colors.grey,
+                    ),
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: GestureDetector(
+                  onTap: () async {
+                    final ImagePicker picker = ImagePicker();
+                    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+
+                    if (image != null) {
+                      worker ==true ? context.read<ProfileCubit>().updateProfileWorker(
+                        UserModel(
+                          name: name,
+                          email: email,
+                          phone: phone,
+                        ),
+                        image.path,)
+                          :
+                      context.read<ProfileCubit>().updateProfileClient(
+                        UserModel(
+                          name: name,
+                          email: email,
+                          phone: phone,
+                        ),
+                        image.path,);
+                    }
+                  },
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.blueAccent,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt,
+                      color: Colors.white,
+                      size: 20,
                     ),
                   ),
                 ),
-
-                // زر التعديل مع شكل أيقونة دائري وخلفية
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: GestureDetector(
-                    onTap: () async {
-                      final ImagePicker picker = ImagePicker();
-                      final XFile? image =
-                      await picker.pickImage(source: ImageSource.gallery);
-
-                      if (image != null) {
-                        context.read<ProfileCubit>().updateProfile(
-                          UserModel(
-                            name: name,
-                            email: email,
-                            phone: phone,
-                          ),
-                          image.path,
-                        );
-                      }
-                    },
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: Colors.blueAccent,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.edit,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              name ?? "Name",
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            name ?? "Name",
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
             ),
-            Text(
-              email ?? 'example@email.com',
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
-                ),
+          ),
+          Text(
+            email ?? 'example@email.com',
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

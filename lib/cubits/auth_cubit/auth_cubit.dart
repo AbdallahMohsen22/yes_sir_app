@@ -18,6 +18,7 @@ class AuthCubit extends Cubit<AuthState> {
   String? name;
   String? email;
   String? phone;
+  String? id_number;
   Future<void> registerUser(UserModel user) async {
     emit(AuthLoading());
 
@@ -36,7 +37,7 @@ class AuthCubit extends Cubit<AuthState> {
 
       if (responseBody['message'] == "Client registered successfully") {
 
-          emit(RegAuthSuccess('User registered successfully!\nnow you can sign in!'));
+          emit(RegAuthSuccess('Client registered successfully'));
           log("User registered successfully");
 
       } else {
@@ -107,7 +108,7 @@ class AuthCubit extends Cubit<AuthState> {
         final token = responseBody['token'];
 
         // Emit success state with user data and token
-        emit(RegAuthSuccess('User registered successfully!\nNow you can sign in!',));
+        emit(RegAuthSuccess('Worker registered successfully ',));
 
         log("User registered successfully");
       } else {
@@ -221,6 +222,8 @@ class AuthCubit extends Cubit<AuthState> {
           name = responseBody["data"]["name"];
           email = responseBody["data"]["email"];
           phone = responseBody["data"]["phone"];
+          worker=false;
+          client=true;
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -270,6 +273,9 @@ class AuthCubit extends Cubit<AuthState> {
           name = responseBody["data"]["name"];
           email = responseBody["data"]["email"];
           phone = responseBody["data"]["phone"];
+          id_number = responseBody["data"]["id_number"];
+          worker=true;
+          client=false;
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");

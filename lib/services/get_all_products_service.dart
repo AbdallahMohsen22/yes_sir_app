@@ -12,7 +12,7 @@ Future<AllProductsModel> fetchAllProducts() async {
     langCode = value.getString("langCode") ?? "en";
   });
 
-  final url = Uri.parse("$BASE_URL/all_products");
+  final url = Uri.parse("$BASE_URL$ALLTrades");
   final response = await http
       .get(url, headers: {"Accept": "application/json", "lang": langCode});
 

@@ -1,6 +1,3 @@
-
-
-
 class SubCategoriesModel {
   bool? status;
   int? code;

@@ -14,7 +14,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit() : super(ProfileInitial());
 
   ///clients
-  Future<void> getProfile() async {
+  Future<void> getProfileClient() async {
     try {
       emit(ProfileLoading());
 
@@ -25,7 +25,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  Future<void> updateProfile(UserModel profile, String imagePath) async {
+  Future<void> updateProfileClient(UserModel profile, String imagePath) async {
     try {
       emit(ProfileLoading());
       await updateProfileServiceClient(profile, imagePath);
@@ -59,6 +59,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
+
+  ///delete for both
   Future<void> deleteProfile() async {
     try {
       emit(ProfileLoading());

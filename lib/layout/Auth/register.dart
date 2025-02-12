@@ -155,20 +155,16 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
           if (state is AuthLoading) {
             const CircularProgressIndicator();
           } else if (state is RegAuthSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.regAuthSuccess),
-                backgroundColor: Colors.green,
-              ),
-            );
+
+            Constants.showToast(msg:state.regAuthSuccess,
+                gravity: ToastGravity.BOTTOM,
+                color: AppColors.green);
+
             navigateAndFinish(context, const ShopLoginScreen());
           } else if (state is AuthFailure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.errorMessage),
-                backgroundColor: Colors.red,
-              ),
-            );
+            Constants.showToast(msg:state.errorMessage,
+                gravity: ToastGravity.BOTTOM,
+                color: AppColors.red);
             log("register error==>> ${state.errorMessage}");
           }
         },

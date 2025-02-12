@@ -56,6 +56,9 @@ Future<void> updateProfileServiceClient(UserModel profile, String imagePath) asy
   request.fields['name'] = profile.name ?? '';
   request.fields['email'] = profile.email ?? '';
   request.fields['phone'] = profile.phone ?? '';
+  request.fields['city_id'] = profile.cityId ?? '';
+  request.fields['longitude'] = profile.longitude ?? '';
+  request.fields['latitude'] = profile.latitude ?? '';
 
   // إرسال الطلب
   final response = await request.send();

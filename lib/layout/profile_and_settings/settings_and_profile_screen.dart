@@ -36,7 +36,10 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
   void initState() {
     super.initState();
     loadsignIn();
-    context.read<ProfileCubit>().getProfile();
+    log("IS User worker??? $worker");
+    worker ==true ?
+    BlocProvider.of<ProfileCubit>(context).getProfileWorker() :
+    BlocProvider.of<ProfileCubit>(context).getProfileClient();
   }
 
   loadsignIn() async {
@@ -97,13 +100,6 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                 return SingleChildScrollView(
                   child: Column(
                     children: [
-                      _buildProfileHeader(
-                        name: "Name",
-                        email: "Email",
-                        phone: "Phone",
-                        photo: "",
-                        maxWidth: constraints.maxWidth,
-                      ),
                       _buildSettingsList(constraints.maxWidth),
                     ],
                   ),
@@ -174,7 +170,15 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                       await picker.pickImage(source: ImageSource.gallery);
 
                       if (image != null) {
-                        context.read<ProfileCubit>().updateProfile(
+                        worker ==true ? context.read<ProfileCubit>().updateProfileWorker(
+                          UserModel(
+                            name: name,
+                            email: email,
+                            phone: phone,
+                          ),
+                          image.path,
+                        ) :
+                        context.read<ProfileCubit>().updateProfileClient(
                           UserModel(
                             name: name,
                             email: email,
