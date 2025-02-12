@@ -82,8 +82,7 @@ class _CategoriesListState extends State<CategoriesList> {
               },
             ),
           );
-        }
-        else if (state is GetCategoriesSuccess) {
+        } else if (state is GetCategoriesSuccess) {
           final categories = state.categories.data;
           if (categories == null || categories.isEmpty) {
             return const Center(child: Text('No categories available'));
@@ -120,17 +119,24 @@ class _CategoriesListState extends State<CategoriesList> {
                 child: Container(
                   margin: EdgeInsets.symmetric(horizontal: size.width * 0.015),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      CachedNetworkImage(
-                        imageUrl: category.photo ?? "",
-                        height: size.height * 0.1,
-                        width: size.width * 0.25,
-                        fit: BoxFit.contain,
-                        errorWidget: (context, url, error) {
-                          return Icon(Icons.error, size: size.width * 0.06);
-                        },
+                      CircleAvatar(
+                        radius: size.height * 0.06, // Adjust the size as needed
+                        backgroundColor: Colors.transparent,
+                        child: ClipOval(
+                          child: CachedNetworkImage(
+                            imageUrl: category.photo ?? "",
+                            height: size.height * 0.12, // Adjust the size as needed
+                            width: size.height * 0.12, // Adjust the size as needed
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) {
+                              return Icon(Icons.error, size: size.width * 0.06);
+                            },
+                          ),
+                        ),
                       ),
+                      SizedBox(height: size.height * 0.01),
                       Text(
                         category.title_ar!,
                         textAlign: TextAlign.center,
@@ -152,11 +158,6 @@ class _CategoriesListState extends State<CategoriesList> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Image.asset(
-                //   "assets/images/no-signal.png",
-                //   height: size.height * 0.15,
-                // ),
-                // SizedBox(height: size.height * 0.02),
                 Text(
                   "There was an error please try again later or check your internet connection ❗",
                   textAlign: TextAlign.center,

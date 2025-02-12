@@ -46,10 +46,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
           final favProducts = state.favorites.data;
 
           return Scaffold(
-              floatingActionButton: const MovableFloatingButton(),
               appBar: AppBar(
+                backgroundColor: kMainColor,
                 title: const Text('Favorites'),
-                centerTitle: true,
               ),
               body: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

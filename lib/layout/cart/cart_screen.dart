@@ -292,6 +292,7 @@ class _CartScreenState extends State<CartScreen> {
       body: token != null ?
       BlocConsumer<CartCubit, CartState>(
         listener: (context, state) {
+
           setState(() {});
         },
         builder: (context, state) {

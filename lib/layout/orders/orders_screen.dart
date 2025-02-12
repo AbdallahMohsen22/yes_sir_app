@@ -36,11 +36,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final screenHeight = screenSize.height;
     final screenWidth = screenSize.width;
     return Scaffold(
-      floatingActionButton: const MovableFloatingButton(),
       appBar: AppBar(
+        backgroundColor: kMainColor,
         leading: IconButton(
             onPressed: () {
-              navigateAndFinish(context, const RootView());
+              Navigator.of(context).pop();
             },
             icon: const Icon(Icons.arrow_back_ios)),
         title: Text(
@@ -135,16 +135,18 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
           } else if (snapshot.hasData) {
             final orders = snapshot.data!.data;
+            if(orders!.isEmpty)
+              return Center(
+                  child: Text(AppLocalizations.of(context).translate("orders empty")));
             return ListView.builder(
-              itemCount: orders?.length ?? 0,
+              itemCount: orders.length ?? 0,
               itemBuilder: (context, index) {
-                return OrderItem(order: orders![index]); // عرض الطلب
+                return OrderItem(order: orders[index]); // عرض الطلب
               },
             );
           }
           return Center(
-              child:
-              Text(AppLocalizations.of(context).translate("orders empty")));
+              child: Text(AppLocalizations.of(context).translate("orders empty")));
         },
       ),
     );

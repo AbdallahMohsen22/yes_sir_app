@@ -72,53 +72,55 @@ class _OnBoarding2State extends State<OnBoarding2> {
                   ),
                   Expanded(
                     flex: 2,
-                    child: Column(
-                      children: [
-                        Text(
-                          AppLocalizations.of(context).translate('on2'),
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: const Color(0xFF303733),
-                                fontSize: 28.sp,
-                                fontWeight: FontWeight.bold),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          Text(
+                            AppLocalizations.of(context).translate('on2'),
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: const Color(0xFF303733),
+                                  fontSize: 28.sp,
+                                  fontWeight: FontWeight.bold),
+                            ),
                           ),
-                        ),
-                        SizedBox(
-                          height: height * 0.01,
-                        ),
-                        Text(
-                          AppLocalizations.of(context).translate('on22'),
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.lato(
-                            textStyle: TextStyle(
-                                color: const Color(0xFF303733),
-                                fontSize: 22.sp,
-                                fontWeight: FontWeight.bold),
+                          SizedBox(
+                            height: height * 0.01,
                           ),
-                        ),
-                        SizedBox(
-                          height: height * 0.03,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              'assets/images/img_2.png',
-                              height: width * 0.025,
-                              width: width * 0.025,
+                          Text(
+                            AppLocalizations.of(context).translate('on22'),
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.lato(
+                              textStyle: TextStyle(
+                                  color: const Color(0xFF303733),
+                                  fontSize: 22.sp,
+                                  fontWeight: FontWeight.bold),
                             ),
-                            SizedBox(
-                              width: width * 0.02,
-                            ),
-                            Image.asset(
-                              'assets/images/img_1.png',
-                              height: width * 0.025,
-                              width: width * 0.025,
-                            ),
-                          ],
-                        )
-                      ],
+                          ),
+                          SizedBox(
+                            height: height * 0.03,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/images/img_2.png',
+                                height: width * 0.025,
+                                width: width * 0.025,
+                              ),
+                              SizedBox(
+                                width: width * 0.02,
+                              ),
+                              Image.asset(
+                                'assets/images/img_1.png',
+                                height: width * 0.025,
+                                width: width * 0.025,
+                              ),
+                            ],
+                          )
+                        ],
+                      ),
                     ),
                   ),
                   Container(
@@ -137,7 +139,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                           prefs.setBool("isAppOpend", isAppOpend);
                         },
                         child: Text(
-                          'GET STARTED',
+                          AppLocalizations.of(context).translate('get_started'),
                           style: GoogleFonts.poppins(
                             textStyle: TextStyle(
                                 color: const Color(0xFFFFFFFF),

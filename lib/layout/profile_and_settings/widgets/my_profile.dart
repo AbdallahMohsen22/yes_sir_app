@@ -156,14 +156,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
         return Scaffold(
           appBar: AppBar(
+            backgroundColor: kMainColor,
             leading: IconButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: const Icon(
-                  Icons.arrow_back,
-                  size: 30,
-                )),
+              icon: const Icon(Icons.arrow_back_ios_new),
+              onPressed: () => Navigator.pop(context),
+            ),
             title: Text(
               AppLocalizations.of(context).translate("my profile"),
               style: const TextStyle(

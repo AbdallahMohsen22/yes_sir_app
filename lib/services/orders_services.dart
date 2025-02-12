@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -17,6 +19,7 @@ Future<AllOrdersModel> fetchAllOrders() async {
   });
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
+    log("All orders==>>${jsonResponse}");
     return AllOrdersModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load orders");
