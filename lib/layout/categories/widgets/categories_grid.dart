@@ -51,7 +51,7 @@ class _CategoriesGridState extends State<CategoriesGrid> {
                     crossAxisCount: crossAxisCount,
                     childAspectRatio: aspectRatio,
                   ),
-                  itemCount: 9,
+                  itemCount: 8,
                   itemBuilder: (context, index) {
                     return Container(
                       margin: EdgeInsets.all(constraints.maxWidth * 0.02),
@@ -77,7 +77,7 @@ class _CategoriesGridState extends State<CategoriesGrid> {
                 ),
                 itemBuilder: (context, index) {
                   int id = categories[index].id!;
-                  String subName = categories[index].title_en!;
+                  String subName = categories[index].title_ar!;
                   return InkWell(
                     onTap: () {
                       Navigator.push(
@@ -95,37 +95,73 @@ class _CategoriesGridState extends State<CategoriesGrid> {
                       margin: EdgeInsets.all(constraints.maxWidth * 0.02),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
+                        color: Colors.white, // Background color for the container
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                            spreadRadius: 2,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Expanded(
-                            flex: 3,
-                            child: CachedNetworkImage(
-                              imageUrl: categories[index].photo ?? "",
-                              errorWidget: (context, url, error) {
-                                return Icon(Icons.error,
-                                    size: constraints.maxWidth * 0.05);
-                              },
-                              fit: BoxFit.contain,
-                            ),
+                        Expanded(
+                        flex: 3,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(16),
+                            topRight: Radius.circular(16),
                           ),
-                          Expanded(
-                            flex: 2,
+                          child: CachedNetworkImage(
+                            imageUrl: categories[index].photo ?? "",
+                            errorWidget: (context, url, error) {
+                              return Icon(Icons.error, size: constraints.maxWidth * 0.05);
+                            },
+                            fit: BoxFit.cover,
+                            width: double.infinity, // Ensure the image takes full width
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 1,
+                        child: Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(16),
+                              bottomRight: Radius.circular(16),
+                            ),
+                            color: Colors.black.withOpacity(.1), // Background color for the text container
+                          ),
+                          child: Center(
                             child: Text(
-                              categories[index].title_en!,
+                              categories[index].title_ar!,
                               textAlign: TextAlign.center,
                               style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: constraints.maxWidth * 0.03,
-                                ),
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: constraints.maxWidth * 0.03,
+                                    color: Colors.black, // Text color
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 4,
+                                        offset: Offset(0, 2),
+                                      )
+                                    ],
                               ),
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
+                    ],
+                  ),
+                  ),
                   );
                 },
               );

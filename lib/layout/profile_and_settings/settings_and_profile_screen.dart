@@ -46,74 +46,72 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: kMainColor,
-          title: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              AppLocalizations.of(context).translate("profile and settings"),
-              style: GoogleFonts.lato(
-                textStyle: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 25,
-                  fontFamily: 'SF UI Font',
-                ),
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: kMainColor,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            AppLocalizations.of(context).translate("profile and settings"),
+            style: GoogleFonts.lato(
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 25,
+                fontFamily: 'SF UI Font',
               ),
             ),
           ),
         ),
-        body: BlocBuilder<ProfileCubit, ProfileState>(
-          builder: (context, state) {
-            if (state is ProfileSuccess) {
-              final profile = state.profile.data!;
+      ),
+      body: BlocBuilder<ProfileCubit, ProfileState>(
+        builder: (context, state) {
+          if (state is ProfileSuccess) {
+            final profile = state.profile.data!;
 
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    child: Padding(
-                      padding:  EdgeInsets.symmetric(vertical: 20.h,horizontal: 5.h),
-                      child: Column(
-                        children: [
-                          // _buildProfileHeader(
-                          //   name: profile.name,
-                          //   email: profile.email,
-                          //   phone: profile.phone,
-                          //   photo: profile.photo,
-                          //   maxWidth: constraints.maxWidth,
-                          // ),
-                          _buildSettingsList(constraints.maxWidth),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            } else if (state is ProfileLoading) {
-              return const Center(child: CircularProgressIndicator());
-            } else {
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  child: Padding(
+                    padding:  EdgeInsets.symmetric(vertical: 20.h,horizontal: 5.h),
                     child: Column(
                       children: [
-                        _buildProfileHeader(
-                          name: "Name",
-                          email: "Email",
-                          phone: "Phone",
-                          photo: "",
-                          maxWidth: constraints.maxWidth,
-                        ),
+                        // _buildProfileHeader(
+                        //   name: profile.name,
+                        //   email: profile.email,
+                        //   phone: profile.phone,
+                        //   photo: profile.photo,
+                        //   maxWidth: constraints.maxWidth,
+                        // ),
                         _buildSettingsList(constraints.maxWidth),
                       ],
                     ),
-                  );
-                },
-              );
-            }
-          },
-        ),
+                  ),
+                );
+              },
+            );
+          } else if (state is ProfileLoading) {
+            return const Center(child: CircularProgressIndicator());
+          } else {
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      _buildProfileHeader(
+                        name: "Name",
+                        email: "Email",
+                        phone: "Phone",
+                        photo: "",
+                        maxWidth: constraints.maxWidth,
+                      ),
+                      _buildSettingsList(constraints.maxWidth),
+                    ],
+                  ),
+                );
+              },
+            );
+          }
+        },
       ),
     );
   }
@@ -295,21 +293,132 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
             icon: Icons.logout,
             label: AppLocalizations.of(context).translate("signout"),
             onTap: () async {
-              try {
-                await logoutService();
-                SharedPreferences prefs = await SharedPreferences.getInstance();
-                await prefs.remove('token');
-                await prefs.setBool('IsSignInDone', false);
-                await prefs.remove('name');
-                await prefs.remove('email');
-                await prefs.setBool("isKeptSignIn", false);
-                context.read<CartCubit>().clearCart();
+              showDialog(
+                context: context,
+                builder: (context) {
+                  final screenSize = MediaQuery.of(context).size;
+                  return Dialog(
+                    insetPadding: EdgeInsets.all(16), // Add some padding around the dialog
+                    child: Container(
+                      width: screenSize.width * 0.9, // 90% of screen width
+                      height: screenSize.height * 0.5, // 50% of screen height
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(16, 30, 16, 30),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.max,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              width: 120,
+                              height: 120,
+                              decoration: BoxDecoration(
+                                color: Color(0xFFFCEBEB),
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: AlignmentDirectional(0, 0),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(0),
+                                child: Icon(
+                                  Icons.exit_to_app_rounded,
+                                  size: 52,
+                                  color: Theme.of(context).primaryColor,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              AppLocalizations.of(context).translate("are_you_need_to_logout"),
+                              textAlign: TextAlign.center,
+                              //minFontSize: 22,
+                              style: TextStyle(
+                                fontFamily: 'SF UI Font',
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
+                                fontSize: 24,
+                                letterSpacing: 0.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.max,
+                              children: [
+                                Expanded(
+                                  child: TextButton(
+                                    onPressed: () async {
+                                      try {
+                                        await logoutService();
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        await prefs.remove('token');
+                                        await prefs.setBool('IsSignInDone', false);
+                                        await prefs.remove('name');
+                                        await prefs.remove('email');
+                                        await prefs.setBool("isKeptSignIn", false);
+                                        context.read<CartCubit>().clearCart();
 
-                navigateAndFinish(context, const ShopLoginScreen());
-                token = prefs.getString('token');
-                log("token removed. Sign out success");
-                log("token===>> $token");
-              } catch (e) {}
+                                        navigateAndFinish(context, const ShopLoginScreen());
+                                        token = prefs.getString('token');
+                                        log("token removed. Sign out success");
+                                        log("token===>> $token");
+                                      } catch (e) {}
+                                    },
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
+                                      backgroundColor: Colors.red,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                        side: BorderSide(
+                                          color: Theme.of(context).primaryColor,
+                                          width: 1,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'Confirm',
+                                      style: TextStyle(
+                                        fontFamily: 'SF UI Font',
+                                        color: Theme.of(context).primaryColor,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 16),
+                                Expanded(
+                                  child: TextButton(
+                                    onPressed: () async {
+                                      Navigator.pop(context);
+                                    },
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
+                                      backgroundColor: Theme.of(context).primaryColor,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'Cancel',
+                                      style: TextStyle(
+                                        fontFamily: 'SF UI Font',
+                                        color: Theme.of(context).cardColor,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+
             },
           ),
         ],

@@ -144,300 +144,289 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                 );
               }
 
-              return SafeArea(
-                child: Scaffold(
-                  body: Column(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: kMainColor
-                        ),
-                        child: Row(
-                          children: [
-                            IconButton(
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
-                              icon: Icon(
-                                Icons.arrow_back_ios,
-                                size: iconSize,
-                              ),
-                            ),
-                            const Spacer(),
-                            Text(
-                              widget.subName ?? "",
-                              style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: titleFontSize,
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                          ],
+              return Scaffold(
+                appBar: AppBar(
+                  backgroundColor: kMainColor,
+                  title: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      widget.subName ?? "",
+                      style: GoogleFonts.lato(
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 25,
+                          fontFamily: 'SF UI Font',
                         ),
                       ),
-                      SizedBox(height: maxHeight * 0.02),
-                      /// Sub Categories Section
-                      Expanded(
-                        // flex: 4,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: gridPadding),
-                          child: GridView.builder(
-                            scrollDirection: Axis.vertical,
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: subCategories.length,
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              childAspectRatio: isPortrait ? 0.6 : 0.8,
-                              crossAxisCount: isPortrait ? 3 : 6,
-                              mainAxisSpacing: size.height * 0.001,
-                              crossAxisSpacing: size.width * 0.01,
-                            ),
-                            itemBuilder: (context, index) {
-                              return InkWell(
-                                onTap: () {
-                                  // navigateTo(
-                                  //   context,
-                                  //   ProductsScreen(
-                                  //     subNumber: subCategories[index].id.toString(),
-                                  //     catID: catID!,
-                                  //   ),
-                                  // );
-                                },
-                                child: Container(
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    //color: caterogyItem[index].color,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: SingleChildScrollView(
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        // CircleAvatar(
-                                        //   radius: 40, // Adjust the radius for the desired size
-                                        //   backgroundColor: Colors.grey.shade200, // Optional: for a background color
-                                        //   backgroundImage: NetworkImage(subCategories[index].photo.toString()),
-                                        //   child: CachedNetworkImage(
-                                        //     imageUrl: subCategories[index].photo.toString(),
-                                        //     placeholder: (context, url) => Shimmer.fromColors(
-                                        //       baseColor: Colors.grey[300]!,
-                                        //       highlightColor: Colors.grey[100]!,
-                                        //       child: Container(
-                                        //         decoration: BoxDecoration(
-                                        //           color: Colors.grey,
-                                        //           shape: BoxShape.circle,
-                                        //         ),
-                                        //         width: 80, // Match CircleAvatar dimensions
-                                        //         height: 80,
-                                        //       ),
-                                        //     ),
-                                        //     errorWidget: (context, url, error) => Icon(Icons.error, size: 40),
-                                        //     fit: BoxFit.cover,
-                                        //   ),
-                                        // ),
-                                        CircleAvatar(
-                                          radius: maxWidth * 0.12,
-                                          backgroundColor: Colors.grey.shade300,
-                                          child: ClipOval(
-                                            child: CachedNetworkImage(
-                                              imageUrl: subCategories[index].photo.toString() ?? '',
-                                              placeholder: (context, url) =>
-                                              const CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: Colors.blueAccent,
-                                              ),
-                                              errorWidget: (context, url, error) => Icon(
-                                                Icons.error,
-                                                size: maxWidth * 0.12,
-                                                color: Colors.grey,
-                                              ),
-                                              width: maxWidth * 0.12 * 2,
-                                              height: maxWidth * 0.12 * 2,
-                                              fit: BoxFit.cover,
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(height: maxHeight * 0.01),
-                                        Text(
-                                          subCategories[index].title_ar!,
-                                          textAlign: TextAlign.center,
-                                          maxLines: 1,
-                                          style: TextStyle(
-                                            //color: Colors.white,
-                                            fontSize: subtitleFontSize,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-
-                      SizedBox(height: maxHeight * 0.02),
-
-                      // /// Products Section
-                      // if (products != null && products!.isNotEmpty)
-                      //   Expanded(
-                      //     flex: 3,
-                      //     child: Consumer<QuantityProvider>(
-                      //       builder: (context, quantityProvider, child) {
-                      //         return GridView.builder(
-                      //           itemCount: products!.length,
-                      //           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      //             crossAxisCount: crossAxisCountProducts,
-                      //             childAspectRatio: childAspectRatio,
-                      //             crossAxisSpacing: screenSize.width * 0.02,
-                      //             mainAxisSpacing: screenSize.width * 0.02,
-                      //           ),
-                      //           itemBuilder: (context, index) {
-                      //             final product = products![index];
-                      //             String productId = product.id.toString();
-                      //
-                      //             return InkWell(
-                      //               onTap: () {
-                      //                 navigateTo(
-                      //                   context,
-                      //                   ProductScreen(productID: product.id!.toString()),
-                      //                 );
-                      //               },
-                      //               child: Container(
-                      //                 margin: EdgeInsets.all(containerPadding),
-                      //                 padding: EdgeInsets.all(containerPadding),
-                      //                 decoration: BoxDecoration(
-                      //                   borderRadius: BorderRadius.circular(16),
-                      //                   border: Border.all(
-                      //                     width: 1,
-                      //                     color: Colors.grey.shade300,
-                      //                   ),
-                      //                 ),
-                      //                 child: Column(
-                      //                     children: [
-                      //                       Row(
-                      //                         children: [
-                      //                           Expanded(
-                      //                             child: Text(
-                      //                               product.title_en ?? "No Title",
-                      //                               textAlign: TextAlign.center,
-                      //                               overflow: TextOverflow.ellipsis,
-                      //                               style: TextStyle(
-                      //                                 fontSize: fontSize * 1.2,
-                      //                                 fontWeight: FontWeight.w600,
-                      //                               ),
-                      //                             ),
-                      //                           ),
-                      //                         ],
-                      //                       ),
-                      //                       const Expanded(child: SizedBox()),
-                      //                       Expanded(
-                      //                         flex: 5,
-                      //                         child: CachedNetworkImage(
-                      //                           imageUrl: product.photo ??
-                      //                               '',
-                      //                           placeholder: (context, url) => Shimmer.fromColors(
-                      //                             baseColor: Colors.grey[300]!,
-                      //                             highlightColor: Colors.grey[100]!,
-                      //                             child: Container(),
-                      //                           ),
-                      //                           errorWidget: (context, url, error) =>
-                      //                           const Icon(Icons.error),
-                      //                         ),
-                      //                       ),
-                      //                       // Row(
-                      //                       //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //                       //   children: [
-                      //                       //     Text(
-                      //                       //       "\$ ${product.price?.toString() ?? 'No Price'}",
-                      //                       //       style: TextStyle(
-                      //                       //         color: Colors.amber,
-                      //                       //         fontSize: fontSize * 1.1,
-                      //                       //       ),
-                      //                       //     ),
-                      //                       //     Row(
-                      //                       //       children: [
-                      //                       //         Text(
-                      //                       //           product.rate?.toString() ?? "No Rate",
-                      //                       //           overflow: TextOverflow.ellipsis,
-                      //                       //           style: TextStyle(fontSize: fontSize),
-                      //                       //         ),
-                      //                       //         Icon(
-                      //                       //           Icons.star,
-                      //                       //           color: Colors.amber,
-                      //                       //           size: iconSize,
-                      //                       //         ),
-                      //                       //       ],
-                      //                       //     ),
-                      //                       //   ],
-                      //                       // ),
-                      //                       SizedBox(height: screenSize.height * 0.01),
-                      //                       Row(
-                      //                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //                         children: [
-                      //                           GestureDetector(
-                      //                             onTap: () {
-                      //                               quantityProvider.decreaseQuantity(productId);
-                      //                             },
-                      //                             child: Container(
-                      //                               width: screenSize.width * 0.08,
-                      //                               height: screenSize.width * 0.08,
-                      //                               decoration: BoxDecoration(
-                      //                                 borderRadius: BorderRadius.circular(20),
-                      //                                 color: kMainColor,
-                      //                               ),
-                      //                               child: Icon(
-                      //                                 Icons.remove,
-                      //                                 size: iconSize,
-                      //                                 color: Colors.white,
-                      //                               ),
-                      //                             ),
-                      //                           ),
-                      //                           Text(
-                      //                             quantityProvider
-                      //                                 .getQuantity(productId)
-                      //                                 .toString(),
-                      //                             style: TextStyle(
-                      //                               fontSize: fontSize,
-                      //                               fontWeight: FontWeight.bold,
-                      //                             ),
-                      //                           ),
-                      //                           GestureDetector(
-                      //                             onTap: () {
-                      //                               quantityProvider.increaseQuantity(productId);
-                      //                             },
-                      //                             child: Container(
-                      //                               width: screenSize.width * 0.08,
-                      //                               height: screenSize.width * 0.08,
-                      //                               decoration: BoxDecoration(
-                      //                                 borderRadius: BorderRadius.circular(20),
-                      //                                 color: kMainColor,
-                      //                               ),
-                      //                               child: Icon(
-                      //                                 Icons.add,
-                      //                                 size: iconSize,
-                      //                                 color: Colors.white,
-                      //                               ),
-                      //                             ),
-                      //                           ),
-                      //                         ],
-                      //                       ),
-                      //                       SizedBox(height: screenSize.height * 0.01),
-                      //                       //buildAddToCartButton(context, product),
-                      //                     ],
-                      //             ),
-                      //           ),
-                      //         );
-                      //       },
-                      //     );
-                      //   },
-                      // ),
-                      // ),
-                    ],
+                    ),
                   ),
+                  leading: IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+                body: Column(
+                  children: [
+                    SizedBox(height: maxHeight * 0.02),
+                    /// Sub Categories Section
+                    Expanded(
+                      // flex: 4,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: gridPadding),
+                        child: GridView.builder(
+                          scrollDirection: Axis.vertical,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: subCategories.length,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            childAspectRatio: isPortrait ? 0.6 : 0.8,
+                            crossAxisCount: isPortrait ? 3 : 6,
+                            mainAxisSpacing: size.height * 0.001,
+                            crossAxisSpacing: size.width * 0.01,
+                          ),
+                          itemBuilder: (context, index) {
+                            return InkWell(
+                              onTap: () {
+                                // navigateTo(
+                                //   context,
+                                //   ProductsScreen(
+                                //     subNumber: subCategories[index].id.toString(),
+                                //     catID: catID!,
+                                //   ),
+                                // );
+                              },
+                              child: Container(
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  //color: caterogyItem[index].color,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      // CircleAvatar(
+                                      //   radius: 40, // Adjust the radius for the desired size
+                                      //   backgroundColor: Colors.grey.shade200, // Optional: for a background color
+                                      //   backgroundImage: NetworkImage(subCategories[index].photo.toString()),
+                                      //   child: CachedNetworkImage(
+                                      //     imageUrl: subCategories[index].photo.toString(),
+                                      //     placeholder: (context, url) => Shimmer.fromColors(
+                                      //       baseColor: Colors.grey[300]!,
+                                      //       highlightColor: Colors.grey[100]!,
+                                      //       child: Container(
+                                      //         decoration: BoxDecoration(
+                                      //           color: Colors.grey,
+                                      //           shape: BoxShape.circle,
+                                      //         ),
+                                      //         width: 80, // Match CircleAvatar dimensions
+                                      //         height: 80,
+                                      //       ),
+                                      //     ),
+                                      //     errorWidget: (context, url, error) => Icon(Icons.error, size: 40),
+                                      //     fit: BoxFit.cover,
+                                      //   ),
+                                      // ),
+                                      CircleAvatar(
+                                        radius: maxWidth * 0.12,
+                                        backgroundColor: Colors.grey.shade300,
+                                        child: ClipOval(
+                                          child: CachedNetworkImage(
+                                            imageUrl: subCategories[index].photo.toString() ?? '',
+                                            placeholder: (context, url) =>
+                                            const CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.blueAccent,
+                                            ),
+                                            errorWidget: (context, url, error) => Icon(
+                                              Icons.error,
+                                              size: maxWidth * 0.12,
+                                              color: Colors.grey,
+                                            ),
+                                            width: maxWidth * 0.12 * 2,
+                                            height: maxWidth * 0.12 * 2,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(height: maxHeight * 0.01),
+                                      Text(
+                                        subCategories[index].title_ar!,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          //color: Colors.white,
+                                          fontSize: subtitleFontSize,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: maxHeight * 0.02),
+
+                    // /// Products Section
+                    // if (products != null && products!.isNotEmpty)
+                    //   Expanded(
+                    //     flex: 3,
+                    //     child: Consumer<QuantityProvider>(
+                    //       builder: (context, quantityProvider, child) {
+                    //         return GridView.builder(
+                    //           itemCount: products!.length,
+                    //           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    //             crossAxisCount: crossAxisCountProducts,
+                    //             childAspectRatio: childAspectRatio,
+                    //             crossAxisSpacing: screenSize.width * 0.02,
+                    //             mainAxisSpacing: screenSize.width * 0.02,
+                    //           ),
+                    //           itemBuilder: (context, index) {
+                    //             final product = products![index];
+                    //             String productId = product.id.toString();
+                    //
+                    //             return InkWell(
+                    //               onTap: () {
+                    //                 navigateTo(
+                    //                   context,
+                    //                   ProductScreen(productID: product.id!.toString()),
+                    //                 );
+                    //               },
+                    //               child: Container(
+                    //                 margin: EdgeInsets.all(containerPadding),
+                    //                 padding: EdgeInsets.all(containerPadding),
+                    //                 decoration: BoxDecoration(
+                    //                   borderRadius: BorderRadius.circular(16),
+                    //                   border: Border.all(
+                    //                     width: 1,
+                    //                     color: Colors.grey.shade300,
+                    //                   ),
+                    //                 ),
+                    //                 child: Column(
+                    //                     children: [
+                    //                       Row(
+                    //                         children: [
+                    //                           Expanded(
+                    //                             child: Text(
+                    //                               product.title_en ?? "No Title",
+                    //                               textAlign: TextAlign.center,
+                    //                               overflow: TextOverflow.ellipsis,
+                    //                               style: TextStyle(
+                    //                                 fontSize: fontSize * 1.2,
+                    //                                 fontWeight: FontWeight.w600,
+                    //                               ),
+                    //                             ),
+                    //                           ),
+                    //                         ],
+                    //                       ),
+                    //                       const Expanded(child: SizedBox()),
+                    //                       Expanded(
+                    //                         flex: 5,
+                    //                         child: CachedNetworkImage(
+                    //                           imageUrl: product.photo ??
+                    //                               '',
+                    //                           placeholder: (context, url) => Shimmer.fromColors(
+                    //                             baseColor: Colors.grey[300]!,
+                    //                             highlightColor: Colors.grey[100]!,
+                    //                             child: Container(),
+                    //                           ),
+                    //                           errorWidget: (context, url, error) =>
+                    //                           const Icon(Icons.error),
+                    //                         ),
+                    //                       ),
+                    //                       // Row(
+                    //                       //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //                       //   children: [
+                    //                       //     Text(
+                    //                       //       "\$ ${product.price?.toString() ?? 'No Price'}",
+                    //                       //       style: TextStyle(
+                    //                       //         color: Colors.amber,
+                    //                       //         fontSize: fontSize * 1.1,
+                    //                       //       ),
+                    //                       //     ),
+                    //                       //     Row(
+                    //                       //       children: [
+                    //                       //         Text(
+                    //                       //           product.rate?.toString() ?? "No Rate",
+                    //                       //           overflow: TextOverflow.ellipsis,
+                    //                       //           style: TextStyle(fontSize: fontSize),
+                    //                       //         ),
+                    //                       //         Icon(
+                    //                       //           Icons.star,
+                    //                       //           color: Colors.amber,
+                    //                       //           size: iconSize,
+                    //                       //         ),
+                    //                       //       ],
+                    //                       //     ),
+                    //                       //   ],
+                    //                       // ),
+                    //                       SizedBox(height: screenSize.height * 0.01),
+                    //                       Row(
+                    //                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //                         children: [
+                    //                           GestureDetector(
+                    //                             onTap: () {
+                    //                               quantityProvider.decreaseQuantity(productId);
+                    //                             },
+                    //                             child: Container(
+                    //                               width: screenSize.width * 0.08,
+                    //                               height: screenSize.width * 0.08,
+                    //                               decoration: BoxDecoration(
+                    //                                 borderRadius: BorderRadius.circular(20),
+                    //                                 color: kMainColor,
+                    //                               ),
+                    //                               child: Icon(
+                    //                                 Icons.remove,
+                    //                                 size: iconSize,
+                    //                                 color: Colors.white,
+                    //                               ),
+                    //                             ),
+                    //                           ),
+                    //                           Text(
+                    //                             quantityProvider
+                    //                                 .getQuantity(productId)
+                    //                                 .toString(),
+                    //                             style: TextStyle(
+                    //                               fontSize: fontSize,
+                    //                               fontWeight: FontWeight.bold,
+                    //                             ),
+                    //                           ),
+                    //                           GestureDetector(
+                    //                             onTap: () {
+                    //                               quantityProvider.increaseQuantity(productId);
+                    //                             },
+                    //                             child: Container(
+                    //                               width: screenSize.width * 0.08,
+                    //                               height: screenSize.width * 0.08,
+                    //                               decoration: BoxDecoration(
+                    //                                 borderRadius: BorderRadius.circular(20),
+                    //                                 color: kMainColor,
+                    //                               ),
+                    //                               child: Icon(
+                    //                                 Icons.add,
+                    //                                 size: iconSize,
+                    //                                 color: Colors.white,
+                    //                               ),
+                    //                             ),
+                    //                           ),
+                    //                         ],
+                    //                       ),
+                    //                       SizedBox(height: screenSize.height * 0.01),
+                    //                       //buildAddToCartButton(context, product),
+                    //                     ],
+                    //             ),
+                    //           ),
+                    //         );
+                    //       },
+                    //     );
+                    //   },
+                    // ),
+                    // ),
+                  ],
                 ),
               );
             } else if (state is GetSubCategoriesFaluire) {

@@ -45,7 +45,6 @@ class _HomePageState extends State<HomePage> {
     final screenWidth = size.width;
 
     return Scaffold(
-      //floatingActionButton: const MovableFloatingButton(),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -169,8 +168,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
 
-            SizedBox(height: screenHeight * 0.012),
-            //
+            SizedBox(height: screenHeight * 0.015),
             ///Categories
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
@@ -198,7 +196,7 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-            SizedBox(height: screenHeight * 0.01),
+
             const CategoriesList(
               scrollDirection: Axis.vertical,
             ),

@@ -69,15 +69,15 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
               appBar: AppBar(
                 elevation: 0,
                 backgroundColor: kMainColor,
-                leading: IconButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  icon: const Icon(
-                    Icons.arrow_back_ios,
-                    color: Colors.white,
-                  ),
-                ),
+                // leading: IconButton(
+                //   onPressed: () {
+                //     Navigator.of(context).pop();
+                //   },
+                //   icon: const Icon(
+                //     Icons.arrow_back_ios,
+                //     color: Colors.white,
+                //   ),
+                // ),
                 bottom: TabBar(
                   tabs: [
                     Tab(

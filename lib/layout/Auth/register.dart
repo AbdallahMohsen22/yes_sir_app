@@ -10,6 +10,10 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../cubits/auth_cubit/auth_cubit.dart';
+import '../../cubits/cities/city_model.dart';
+import '../../cubits/cities/city_service.dart';
+import '../../cubits/countries/country_model.dart';
+import '../../cubits/countries/country_service.dart';
 import '../../models/user_model.dart';
 import '../../shared/shared/app_colors.dart';
 import '../../shared/shared/app_localization.dart';
@@ -104,6 +108,44 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
           color: AppColors.red);
     }
   }
+
+  final CountryService _countryService = CountryService();
+  List<CountryData> _countries = [];
+
+
+  Future<void> _loadCountries() async {
+    List<CountryData> countries = await _countryService.fetchCountries();
+    setState(() {
+      _countries = countries;
+    });
+  }
+
+  CountryData? _selectedCountryClient,_selectedCountryWorker;
+  CityData? _selectedCityClient,_selectedCityWorker;
+  List<CityData> _citiesClient = [];
+  List<CityData> _citiesWorker = [];
+
+  // Method to fetch cities based on selected country
+  Future<void> _fetchCitiesClient(int countryId) async {
+    CityService cityService = CityService();
+    List<CityData> cities = await cityService.fetchCities(countryId);
+    setState(() {
+      _citiesClient = cities;
+    });
+  }
+  Future<void> _fetchCitiesWorker(int countryId) async {
+    CityService cityService = CityService();
+    List<CityData> cities = await cityService.fetchCities(countryId);
+    setState(() {
+      _citiesWorker = cities;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCountries();
+  }
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -134,15 +176,15 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
           return Scaffold(
             appBar: AppBar(
               backgroundColor: kMainColor,
-              leading: IconButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                icon: const Icon(
-                  Icons.arrow_back_ios,
-                  color: Colors.white,
-                ),
-              ),
+              // leading: IconButton(
+              //   onPressed: () {
+              //     Navigator.of(context).pop();
+              //   },
+              //   icon: const Icon(
+              //     Icons.arrow_back_ios,
+              //     color: Colors.white,
+              //   ),
+              // ),
               bottom: TabBar(
                 tabs: [
                   Tab(
@@ -286,6 +328,100 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 15),
+                                // Country Dropdown
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: const Color(0xFFE8EFF3),
+                                  ),
+                                  child: DropdownButtonFormField<CountryData>(
+                                    value: _selectedCountryClient,
+                                    decoration: InputDecoration(
+                                      labelText: AppLocalizations.of(context).translate("select country"),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                      ),
+                                      //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                    ),
+                                    items: _countries.map((CountryData country) {
+                                      return DropdownMenuItem<CountryData>(
+                                        value: country,
+                                        child: Text(country.title_ar ?? ''),
+                                      );
+                                    }).toList(),
+                                    onChanged: (CountryData? newValue) {
+                                      setState(() {
+                                        _selectedCountryClient = newValue;
+                                        _selectedCityClient = null; // Reset selected city when country changes
+                                        if (newValue != null) {
+                                          _fetchCitiesClient(newValue.id!);
+                                        }
+                                      });
+                                    },
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return 'Please select a country';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+
+                                const SizedBox(height: 15),
+
+                                // City Dropdown
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: const Color(0xFFE8EFF3),
+                                  ),
+                                  child: DropdownButtonFormField<CityData>(
+                                    value: _selectedCityClient,
+                                    decoration: InputDecoration(
+                                      labelText: AppLocalizations.of(context).translate("select city"),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                      ),
+                                      //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                    ),
+                                    items: _citiesClient.map((CityData city) {
+                                      return DropdownMenuItem<CityData>(
+                                        value: city,
+                                        child: Text(city.title_ar ?? ''),
+                                      );
+                                    }).toList(),
+                                    onChanged: (CityData? newValue) {
+                                      setState(() {
+                                        _selectedCityClient = newValue;
+                                      });
+                                    },
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return 'Please select a city';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(height: 15),
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
@@ -412,8 +548,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         password: clientPasswordController.text,
                                         email: clientEmailController.text,
                                         deviceToken: deviceToken,
-                                        cityId: "1",
-                                        clientId: "1", // Differentiate between client and worker
+                                        cityId: _selectedCityClient?.id.toString(),
+                                        //clientId: "1", // Differentiate between client and worker
                                         latitude: _latitude,
                                         longitude: _longitude,
                                       );
@@ -576,7 +712,99 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     prefix: Icons.phone,
                                   ),
                                 ),
+                                const SizedBox(height: 15),
+                                // Country Dropdown
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: const Color(0xFFE8EFF3),
+                                  ),
+                                  child: DropdownButtonFormField<CountryData>(
+                                    value: _selectedCountryWorker,
+                                    decoration: InputDecoration(
+                                      labelText: AppLocalizations.of(context).translate("select country"),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                      ),
+                                      //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                    ),
+                                    items: _countries.map((CountryData country) {
+                                      return DropdownMenuItem<CountryData>(
+                                        value: country,
+                                        child: Text(country.title_ar ?? ''),
+                                      );
+                                    }).toList(),
+                                    onChanged: (CountryData? newValue) {
+                                      setState(() {
+                                        _selectedCountryWorker = newValue;
+                                        _selectedCityWorker = null; // Reset selected city when country changes
+                                        if (newValue != null) {
+                                          _fetchCitiesWorker(newValue.id!);
+                                        }
+                                      });
+                                    },
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return 'Please select a country';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(height: 15),
 
+                                // City Dropdown
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: const Color(0xFFE8EFF3),
+                                  ),
+                                  child: DropdownButtonFormField<CityData>(
+                                    value: _selectedCityWorker,
+                                    decoration: InputDecoration(
+                                      labelText: AppLocalizations.of(context).translate("select city"),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                      ),
+                                      //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                    ),
+                                    items: _citiesWorker.map((CityData city) {
+                                      return DropdownMenuItem<CityData>(
+                                        value: city,
+                                        child: Text(city.title_ar ?? ''),
+                                      );
+                                    }).toList(),
+                                    onChanged: (CityData? newValue) {
+                                      setState(() {
+                                        _selectedCityWorker = newValue;
+                                      });
+                                    },
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return 'Please select a city';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
                                 const SizedBox(height: 15),
                                 Container(
                                   decoration: BoxDecoration(
@@ -726,8 +954,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         password: workerPasswordController.text,
                                         email: workerEmailController.text,
                                         deviceToken: deviceToken,
-                                        cityId: "1",
-                                        clientId: "2", // Differentiate between client and worker
+                                        cityId: _selectedCityWorker!.id.toString(),
+                                        //clientId: "2", // Differentiate between client and worker
                                         latitude: _latitude,
                                         longitude: _longitude,
                                       );
