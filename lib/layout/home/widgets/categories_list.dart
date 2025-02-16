@@ -111,7 +111,7 @@ class _CategoriesListState extends State<CategoriesList> {
                     MaterialPageRoute(
                       builder: (context) => SubCategoriesGrid(
                         subNumber: category.id!,
-                        subName: category.title_en!,
+                        subName: category.title_ar!,
                       ),
                     ),
                   );

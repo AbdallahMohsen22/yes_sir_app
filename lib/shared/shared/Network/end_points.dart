@@ -6,6 +6,9 @@ const UPDATE_PROFILE_CLIENT = '/clients/profile/update';
 const DELETE_PROFILE = '/delete/profile';
 const PROFILE_client = '/clients/profile';
 const LOGOUT = '/clients/logout';
+const RESET_Password_clients = '/clients/password/reset';
+const reset_with_code_client = '/clients/password/reset_with_code';
+
 
 ///Workers
 const LOGIN_worker = '/workers/login';
@@ -14,6 +17,8 @@ const REGISTER_worker = '/workers/register';
 const UPDATE_PROFILE_worker = '/workers/profile/update';
 const PROFILE_worker = '/workers/profile';
 const LOGOUT_worker = '/workers/logout';
+const RESET_Password_workers = '/workers/password/reset';
+const reset_with_code_workers = '/workers/password/reset_with_code';
 
 
 const ALLBANNERS = '/all/banners';

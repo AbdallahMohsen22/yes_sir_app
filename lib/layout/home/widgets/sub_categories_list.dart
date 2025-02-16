@@ -4,6 +4,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
 import '../../../shared/shared/components/components.dart';
+import '../../../shared/shared/constants.dart';
 import '../../all_products/products_screen.dart';
 import 'categories_list.dart'; // Import Shimmer
 
@@ -21,7 +22,7 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
   @override
   void initState() {
     BlocProvider.of<GetSubCategoriesCubit>(context)
-        .getSubCategoreis(widget.subNumber);
+        .getSubCategoreis(widget.subNumber, city_id);
     super.initState();
   }
 

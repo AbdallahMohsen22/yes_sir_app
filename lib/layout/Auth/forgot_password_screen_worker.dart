@@ -6,11 +6,11 @@ import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import 'login.dart';
 
-class ForgotPasswordScreen extends StatelessWidget {
+class ForgotPasswordScreenWorkers extends StatelessWidget {
   final TextEditingController emailController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  ForgotPasswordScreen({super.key});
+  ForgotPasswordScreenWorkers({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                     bool emailValid = RegExp(
                       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
                     ).hasMatch(value);
-            
+
                     if (!emailValid) {
                       return 'Please enter a valid email';
                     }
@@ -76,10 +76,10 @@ class ForgotPasswordScreen extends StatelessWidget {
                           );
                           navigateTo(
                               context,
-                              ChangePasswordScreen(
+                              ChangePasswordScreenWorkers(
                                 email: emailController.text,
                               ));
-                          resetPasswordService(emailController.text);
+                          resetPasswordServiceWorkers(emailController.text);
                         }
                       },
                       text: AppLocalizations.of(context).translate("next"),
@@ -93,20 +93,20 @@ class ForgotPasswordScreen extends StatelessWidget {
   }
 }
 
-class ChangePasswordScreen extends StatefulWidget {
+class ChangePasswordScreenWorkers extends StatefulWidget {
   final String email;
 
-  ChangePasswordScreen({super.key, required this.email});
+  const ChangePasswordScreenWorkers({super.key, required this.email});
 
   @override
-  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+  State<ChangePasswordScreenWorkers> createState() => _ChangePasswordScreenWorkersState();
 }
 
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+class _ChangePasswordScreenWorkersState extends State<ChangePasswordScreenWorkers> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   final TextEditingController currentPasswordController =
-      TextEditingController();
+  TextEditingController();
 
   final TextEditingController newPasswordController = TextEditingController();
 
@@ -160,12 +160,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     return null;
                   },
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 TextFormField(
                   controller: codeController,
                   decoration: InputDecoration(
                     labelText:
-                        AppLocalizations.of(context).translate("confirm code"),
+                    AppLocalizations.of(context).translate("confirm code"),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10.0),
                     ),
@@ -183,7 +183,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   obscureText: true,
                   decoration: InputDecoration(
                     labelText:
-                        AppLocalizations.of(context).translate("new password"),
+                    AppLocalizations.of(context).translate("new password"),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10.0),
                     ),
@@ -204,7 +204,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   obscureText: true,
                   decoration: InputDecoration(
                     labelText:
-                        AppLocalizations.of(context).translate("new password"),
+                    AppLocalizations.of(context).translate("new password"),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10.0),
                     ),
@@ -232,11 +232,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             password: newPasswordController.text,
                             password_confirmation: currentPasswordController.text,
                           );
-        
+
                           try {
-                            final response = await checkCodeService(checkCode);
+                            final response = await checkCodeServiceWorkers(checkCode);
                             if (!response.containsKey('errors')) {
-                              navigateTo(context, ShopLoginScreen());
+                              navigateTo(context, const ShopLoginScreen());
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   backgroundColor: kMainColor,

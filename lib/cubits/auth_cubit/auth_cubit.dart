@@ -19,6 +19,7 @@ class AuthCubit extends Cubit<AuthState> {
   String? email;
   String? phone;
   String? id_number;
+  int? cityId;
   Future<void> registerUser(UserModel user) async {
     emit(AuthLoading());
 
@@ -222,6 +223,7 @@ class AuthCubit extends Cubit<AuthState> {
           name = responseBody["data"]["name"];
           email = responseBody["data"]["email"];
           phone = responseBody["data"]["phone"];
+          cityId = responseBody["data"]["city_id"];
           worker=false;
           client=true;
 
@@ -230,9 +232,11 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("email", email ?? "");
           await prefs.setString("phone", phone ?? "");
           await prefs.setString("token", _token ?? "");
+          await prefs.setInt("city_id", cityId ?? 1);
           await prefs.setBool("IsSignInDone", true);
 
           token = prefs.getString("token");
+          city_id = prefs.getInt("city_id");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {
@@ -274,6 +278,7 @@ class AuthCubit extends Cubit<AuthState> {
           email = responseBody["data"]["email"];
           phone = responseBody["data"]["phone"];
           id_number = responseBody["data"]["id_number"];
+          cityId = responseBody["data"]["city_id"];
           worker=true;
           client=false;
 
@@ -282,9 +287,11 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("email", email ?? "");
           await prefs.setString("phone", phone ?? "");
           await prefs.setString("token", _token ?? "");
+          await prefs.setInt("city_id", cityId ?? 1);
           await prefs.setBool("IsSignInDone", true);
 
           token = prefs.getString("token");
+          city_id = prefs.getInt("city_id");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {

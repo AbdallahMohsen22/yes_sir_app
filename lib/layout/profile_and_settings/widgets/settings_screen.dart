@@ -5,6 +5,7 @@ import 'package:flutter_phoenix/flutter_phoenix.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/layout/Auth/forgot_password_screen_worker.dart';
 import '../../../cubits/lang_cubit/lang_cubit.dart';
 import '../../../cubits/profile_cubit/profile_cubit.dart';
 import '../../../cubits/theme_cubit/theme_cubit.dart';
@@ -12,7 +13,7 @@ import '../../../models/enums/theme_state.dart';
 import '../../../shared/shared/app_localization.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
-import '../../Auth/forgot_password_screen.dart';
+import '../../Auth/forgot_password_screen_clients.dart';
 import '../../Auth/login.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -30,6 +31,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _loadTheme();
+    log("IS Worker??? $worker");
   }
 
   Future<void> _loadTheme() async {
@@ -84,7 +86,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   token != null ? InkWell(
                     onTap: () {
-                      navigateTo(context, ForgotPasswordScreen());
+                      worker == false ?
+                      navigateTo(context, ForgotPasswordScreenClients()) :
+                      navigateTo(context, ForgotPasswordScreenWorkers());
                     },
                     child: ListTile(
                       trailing: Icon(Icons.chevron_right,

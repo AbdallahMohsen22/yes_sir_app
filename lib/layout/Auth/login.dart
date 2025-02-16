@@ -18,7 +18,8 @@ import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/assets.dart';
 import '../../shared/shared/components/components.dart';
 import '../root_view.dart';
-import 'forgot_password_screen.dart';
+import 'forgot_password_screen_clients.dart';
+import 'forgot_password_screen_worker.dart';
 
 // ignore: must_be_immutable
 class ShopLoginScreen extends StatefulWidget {
@@ -235,7 +236,7 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                                 child: TextButton(
                                                     onPressed: () {
                                                       navigateTo(context,
-                                                          ForgotPasswordScreen());
+                                                          ForgotPasswordScreenClients());
                                                     },
                                                     child: FittedBox(
                                                       fit: BoxFit.fill,
@@ -541,7 +542,7 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                                 child: TextButton(
                                                     onPressed: () {
                                                       navigateTo(context,
-                                                          ForgotPasswordScreen());
+                                                          ForgotPasswordScreenWorkers());
                                                     },
                                                     child: FittedBox(
                                                       fit: BoxFit.fill,

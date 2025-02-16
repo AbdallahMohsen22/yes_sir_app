@@ -5,3 +5,4 @@ SharedPreferences? sharedPreferences;
 String? token;
 bool? worker;
 bool? client;
+int? city_id;

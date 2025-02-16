@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../cubits/auth_cubit/auth_cubit.dart';
 import '../../cubits/cities/city_model.dart';
@@ -20,6 +21,7 @@ import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/assets.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/shared_constants.dart';
+import '../maps/map_screen.dart';
 import 'login.dart';
 
 class ShopRegisterScreen extends StatefulWidget {
@@ -52,60 +54,86 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   // Add latitude and longitude variables
   String? _latitude;
   String? _longitude;
+  String? _address;
 
   // Function to get the current position
+  // Future<void> _getCurrentLocation() async {
+  //   // Check if location services are enabled
+  //   bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  //   if (!serviceEnabled) {
+  //
+  //     Constants.showToast(msg:'Location services are disabled. Please enable them',
+  //         gravity: ToastGravity.BOTTOM,
+  //         color: AppColors.red);
+  //     return;
+  //   }
+  //
+  //   // Check location permissions
+  //   LocationPermission permission = await Geolocator.checkPermission();
+  //   if (permission == LocationPermission.denied) {
+  //     permission = await Geolocator.requestPermission();
+  //     if (permission == LocationPermission.denied) {
+  //
+  //       Constants.showToast(msg:'Location permissions are denied.',
+  //           gravity: ToastGravity.BOTTOM,
+  //           color: AppColors.red);
+  //       return;
+  //     }
+  //   }
+  //
+  //   if (permission == LocationPermission.deniedForever) {
+  //
+  //     Constants.showToast(msg:'Location permissions are permanently denied.',
+  //         gravity: ToastGravity.BOTTOM,
+  //         color: AppColors.red);
+  //
+  //     return;
+  //   }
+  //
+  //   // Fetch the current position
+  //   try {
+  //     Position position = await Geolocator.getCurrentPosition(
+  //       desiredAccuracy: LocationAccuracy.high,
+  //     );
+  //
+  //     setState(() {
+  //       _latitude = position.latitude.toString();
+  //       _longitude = position.longitude.toString();
+  //     });
+  //
+  //     Constants.showToast(msg:'تم الحصول علي موقعك',
+  //         gravity: ToastGravity.BOTTOM,
+  //         color: AppColors.green);
+  //   } catch (e) {
+  //
+  //     Constants.showToast(msg:'Failed to fetch location: $e',
+  //         gravity: ToastGravity.BOTTOM,
+  //         color: AppColors.red);
+  //   }
+  // }
+
   Future<void> _getCurrentLocation() async {
-    // Check if location services are enabled
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MapScreen(
+          onLocationSelected: (location, address) {
+            setState(() {
+              _latitude = location.latitude.toString();
+              _longitude = location.longitude.toString();
+              _address = address; // Assuming you have a variable _address to store the address
+            });
+          },
+        ),
+      ),
+    );
 
-      Constants.showToast(msg:'Location services are disabled. Please enable them',
-          gravity: ToastGravity.BOTTOM,
-          color: AppColors.red);
-      return;
-    }
-
-    // Check location permissions
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-
-        Constants.showToast(msg:'Location permissions are denied.',
-            gravity: ToastGravity.BOTTOM,
-            color: AppColors.red);
-        return;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-
-      Constants.showToast(msg:'Location permissions are permanently denied.',
-          gravity: ToastGravity.BOTTOM,
-          color: AppColors.red);
-
-      return;
-    }
-
-    // Fetch the current position
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+    if (result != null) {
+      Constants.showToast(
+        msg: 'Location selected: ${result.latitude}, ${result.longitude}',
+        gravity: ToastGravity.BOTTOM,
+        color: AppColors.green,
       );
-
-      setState(() {
-        _latitude = position.latitude.toString();
-        _longitude = position.longitude.toString();
-      });
-
-      Constants.showToast(msg:'تم الحصول علي موقعك',
-          gravity: ToastGravity.BOTTOM,
-          color: AppColors.green);
-    } catch (e) {
-
-      Constants.showToast(msg:'Failed to fetch location: $e',
-          gravity: ToastGravity.BOTTOM,
-          color: AppColors.red);
     }
   }
 
@@ -463,19 +491,35 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 ),
                                 const SizedBox(height: 10),
                                 // Add a button to fetch location
-                                ElevatedButton.icon(
-                                  style: ButtonStyle(
-                                    backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
-                                    padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
-                                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                Row(
+                                  children: [
+                                    // Expanded(
+                                    //   child: TextFormField(
+                                    //     readOnly: true,
+                                    //     decoration: InputDecoration(
+                                    //       labelText: 'Selected Address',
+                                    //       border: OutlineInputBorder(),
+                                    //     ),
+                                    //     controller: TextEditingController(text: _address),
+                                    //   ),
+                                    // ),
+                                    Expanded(
+                                      child: ElevatedButton.icon(
+                                        style: ButtonStyle(
+                                          backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
+                                          padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                            const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                          ),
+                                        ),
+                                        onPressed: _getCurrentLocation,
+                                        label: Text(
+                                          AppLocalizations.of(context)
+                                              .translate("get current location"),
+                                        ),
+                                        icon: const Icon(Icons.location_on),
+                                      ),
                                     ),
-                                  ),
-                                  onPressed: _getCurrentLocation,
-                                  label: Text(
-                                    AppLocalizations.of(context)
-                                        .translate("get current location"),
-                                  ),
-                                  icon: const Icon(Icons.location_on),
+                                  ],
                                 ),
                                 const SizedBox(height: 15),
                                 Row(

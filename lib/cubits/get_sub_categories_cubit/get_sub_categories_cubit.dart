@@ -10,10 +10,10 @@ part 'get_sub_categories_state.dart';
 
 class GetSubCategoriesCubit extends Cubit<GetSubCategoriesState> {
   GetSubCategoriesCubit() : super(GetSubCategoriesInitial());
-  Future<void> getSubCategoreis(int subNumber) async {
+  Future<void> getSubCategoreis(int subNumber, int? cityID) async {
     try {
       emit(GetSubCategoriesLoading());
-      final subCategories = await fecthSubCategories(subNumber);
+      final subCategories = await fecthSubCategories(subNumber,cityID);
       emit(GetSubCategoriesSuccess(subCategories: subCategories));
     } catch (error) {
       emit(GetSubCategoriesFaluire(error.toString()));
