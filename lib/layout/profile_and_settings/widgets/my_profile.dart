@@ -211,7 +211,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
         if (state is ProfileLoading) {
           return const Center(
-            child: CircularProgressIndicator(),
+            child: CupertinoActivityIndicator(),
           );
         } else if (state is ProfileSuccess) {
           final profile = state.profile.data!;
@@ -483,8 +483,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                 child: ClipOval(
                   child: CachedNetworkImage(
                     imageUrl: photo ?? '',
-                    placeholder: (context, url) => const CircularProgressIndicator(
-                      strokeWidth: 2,
+                    placeholder: (context, url) => const CupertinoActivityIndicator(
                       color: Colors.blueAccent,
                     ),
                     errorWidget: (context, url, error) => const Icon(

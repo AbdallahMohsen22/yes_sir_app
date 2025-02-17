@@ -165,7 +165,7 @@ class _AddresessScreenState extends State<AddresessScreen> {
 
   Widget _buildLoading() {
     return const Center(
-      child: CircularProgressIndicator(),
+      child: CupertinoActivityIndicator(),
     );
   }
 

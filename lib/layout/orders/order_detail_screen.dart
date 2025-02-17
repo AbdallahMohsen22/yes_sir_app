@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -149,7 +150,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       builder: (context, state) {
         if (state is GetOneOrderLoading) {
           return const Center(
-            child: CircularProgressIndicator(),
+            child: CupertinoActivityIndicator(),
           );
         } else if (state is GetOneOrderSuccess) {
           final order = state.order.data;

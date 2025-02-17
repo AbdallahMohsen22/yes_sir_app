@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_phoenix/flutter_phoenix.dart';
@@ -203,7 +204,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                     builder: (context, state) {
                       return state is ProfileLoading
-                          ? const CircularProgressIndicator()
+                          ? const CupertinoActivityIndicator()
                           : InkWell(
                         onTap: () {
                           // Delete Account Api

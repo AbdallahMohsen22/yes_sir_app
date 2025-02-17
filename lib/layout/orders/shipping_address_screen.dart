@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yes_sir/layout/orders/payment_form_screen.dart';
@@ -38,7 +39,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
     return BlocBuilder<ProfileCubit, ProfileState>(
       builder: (context, state) {
         if (state is ProfileLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CupertinoActivityIndicator());
         } else if (state is ProfileSuccess) {
           final profile = state.profile.data!;
           nameController.text = profile.name!;

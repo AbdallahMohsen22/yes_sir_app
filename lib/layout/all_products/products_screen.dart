@@ -1,20 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/models/sub_categories.dart';
-
-import '../../cubits/cart_cubit/cart_cubit.dart';
-import '../../cubits/get_sub_products_cubit/get_sub_products_cubit.dart';
-import '../../models/one_product_model.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/helper/quantity_provider.dart';
-import '../Auth/login.dart';
-import '../home/widgets/sub_categories_list.dart';
 import '../product_screen/product_screen.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -51,7 +43,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    //final screenHeight = MediaQuery.of(context).size.height;
     final quantityProvider = Provider.of<QuantityProvider>(context);
 
     return LayoutBuilder(
@@ -84,6 +76,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
 
+                widget.services!.isNotEmpty ? 
                 Expanded(
                   flex: 5,
                   child: ListView.builder(
@@ -276,6 +269,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         ),
                       );
                     },
+                  ),
+                ):
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      AppLocalizations.of(context).translate('no_services_found'),
+                      style: GoogleFonts.lato(
+                        textStyle: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: screenWidth * 0.045,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],

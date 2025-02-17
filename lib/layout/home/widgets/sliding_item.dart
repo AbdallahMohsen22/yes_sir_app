@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -125,7 +126,7 @@ class _SlidingItemState extends State<SlidingItem> {
                                 return const Icon(Icons.error);
                               },
                               placeholder: (context, url) {
-                                return const CircularProgressIndicator();
+                                return const CupertinoActivityIndicator();
                               },
                               fit: BoxFit.cover,
                             ),

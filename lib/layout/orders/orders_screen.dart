@@ -9,7 +9,6 @@ import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
 import '../Auth/register.dart';
-import '../root_view.dart';
 import 'order_detail_screen.dart';
 
 class OrdersScreen extends StatefulWidget {
@@ -57,7 +56,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         future: futureOrders,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CupertinoActivityIndicator());
 
           } else if(token == null){
             return  Padding(

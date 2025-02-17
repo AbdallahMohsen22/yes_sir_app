@@ -1,10 +1,8 @@
 import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -12,8 +10,6 @@ import '../../../cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
 import '../../../shared/shared/app_localization.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
-import '../../../shared/shared/helper/quantity_provider.dart';
-import '../../../widgets/product_card.dart';
 import '../../all_products/products_screen.dart';
 import '../../product_screen/product_screen.dart';
 
@@ -186,8 +182,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                   child: CachedNetworkImage(
                                     imageUrl: subCategories[index].photo ?? '',
                                     placeholder: (context, url) =>
-                                    const CircularProgressIndicator(
-                                      strokeWidth: 2,
+                                    const CupertinoActivityIndicator(
                                       color: Colors.blueAccent,
                                     ),
                                     errorWidget: (context, url, error) => Icon(

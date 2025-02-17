@@ -1,14 +1,12 @@
 import 'dart:developer';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../cubits/auth_cubit/auth_cubit.dart';
 import '../../cubits/cities/city_model.dart';
@@ -181,7 +179,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
-            const CircularProgressIndicator();
+            const CupertinoActivityIndicator();
           } else if (state is RegAuthSuccess) {
 
             Constants.showToast(msg:state.regAuthSuccess,

@@ -1,13 +1,12 @@
 import 'dart:developer';
-
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:yes_sir/layout/profile_and_settings/widgets/addresses_screen.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/my_profile.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/settings_screen.dart';
 import '../../cubits/cart_cubit/cart_cubit.dart';
@@ -93,7 +92,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
               },
             );
           } else if (state is ProfileLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CupertinoActivityIndicator());
           } else {
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -145,8 +144,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     child: CachedNetworkImage(
                       imageUrl: photo ?? '',
                       placeholder: (context, url) =>
-                      const CircularProgressIndicator(
-                        strokeWidth: 2,
+                      const CupertinoActivityIndicator(
                         color: Colors.blueAccent,
                       ),
                       errorWidget: (context, url, error) => Icon(
@@ -263,16 +261,16 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
               );
             },
           ),
-          _buildSettingItem(
-            icon: Icons.location_on,
-            label: AppLocalizations.of(context).translate("my addresses"),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const AddresessScreen()),
-              );
-            },
-          ),
+          // _buildSettingItem(
+          //   icon: Icons.location_on,
+          //   label: AppLocalizations.of(context).translate("my addresses"),
+          //   onTap: () {
+          //     Navigator.push(
+          //       context,
+          //       MaterialPageRoute(builder: (context) => const AddresessScreen()),
+          //     );
+          //   },
+          // ),
           _buildSettingItem(
             icon: Icons.settings,
             label: AppLocalizations.of(context).translate("settings"),

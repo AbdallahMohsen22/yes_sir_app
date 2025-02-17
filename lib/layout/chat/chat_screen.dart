@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../cubits/chat_cubit/chat_cubit.dart';
@@ -76,7 +77,7 @@ class ChatMessageList extends StatelessWidget {
         } else if (state is GetMyChatFaluire) {
           return Center(child: Text("Error: ${state.errMessage}"));
         } else {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CupertinoActivityIndicator());
         }
       },
     );

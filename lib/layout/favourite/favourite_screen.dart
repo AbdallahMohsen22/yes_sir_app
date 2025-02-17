@@ -41,7 +41,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     BlocBuilder<FavoritesCubit, FavoritesState>(
       builder: (context, state) {
         if (state is FavoritesLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CupertinoActivityIndicator());
         } else if (state is FavoritesSuccess) {
           final favProducts = state.favorites.data;
 
@@ -76,7 +76,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                               placeholder: (context, url) => const SizedBox(
                                 width: 80,
                                 height: 80,
-                                child: CircularProgressIndicator(),
+                                child: CupertinoActivityIndicator(),
                               ),
                               errorWidget: (context, url, error) =>
                               const Icon(Icons.error, size: 80),

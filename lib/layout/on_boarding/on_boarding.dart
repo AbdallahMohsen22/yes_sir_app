@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../shared/shared/app_localization.dart';
@@ -26,7 +27,7 @@ class _OnBoardingState extends State<OnBoarding> {
         body: Stack(
           children: [
             const Image(
-              image: AssetImage('assets/images/boarding.png'),
+              image: AssetImage('assets/images/Splash.png'),
               fit: BoxFit.cover,
               width: double.infinity,
               height: double.infinity,
@@ -50,7 +51,7 @@ class _OnBoardingState extends State<OnBoarding> {
                                 fontWeight: FontWeight.w600,
                               ),
                               AppLocalizations.of(context).translate("language")),
-                          LanguageSwitcher(),
+                          const LanguageSwitcher(),
                         ],
                       ),
                       InkWell(
@@ -62,7 +63,7 @@ class _OnBoardingState extends State<OnBoarding> {
                           'Skip',
                           style: TextStyle(
                             fontSize: width * 0.04,
-                            color: Colors.green,
+                            color: Colors.black,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -74,11 +75,11 @@ class _OnBoardingState extends State<OnBoarding> {
                   ),
                   Expanded(
                     flex: 2,
-                    child: Image.asset(
-                      'assets/images/basket.png',
+                    child: SvgPicture.asset(
+                      'assets/images/onborading1.svg',
                       height: height * 0.35,
                       width: width * 0.7,
-                      fit: BoxFit.contain,
+                      fit: BoxFit.cover,
                     ),
                   ),
                   SizedBox(
@@ -142,7 +143,7 @@ class _OnBoardingState extends State<OnBoarding> {
                     height: height * 0.085,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(width * 0.05),
-                      color: kMainColor,
+                      color: Colors.black,
                     ),
                     child: TextButton(
                         onPressed: () async {

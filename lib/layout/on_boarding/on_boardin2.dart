@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../shared/shared/app_localization.dart';
@@ -26,7 +27,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
         body: Stack(
           children: [
             const Image(
-              image: AssetImage('assets/images/boarding.png'),
+              image: AssetImage('assets/images/Splash.png'),
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,
@@ -50,7 +51,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                                 fontWeight: FontWeight.w600,
                               ),
                               AppLocalizations.of(context).translate("language")),
-                          LanguageSwitcher(),
+                          const LanguageSwitcher(),
                         ],
                       ),
                     ],
@@ -60,8 +61,8 @@ class _OnBoarding2State extends State<OnBoarding2> {
                   ),
                   Expanded(
                     flex: 2,
-                    child: Image.asset(
-                      'assets/images/Group.png',
+                    child: SvgPicture.asset(
+                      'assets/images/onborading1.svg',
                       height: height * 0.35,
                       width: width * 0.8,
                       fit: BoxFit.contain,
@@ -128,7 +129,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                     height: height * 0.085,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(width * 0.05),
-                      color: kMainColor,
+                      color: Colors.black,
                     ),
                     child: TextButton(
                         onPressed: () async {

@@ -50,7 +50,7 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
-            const CircularProgressIndicator();
+            const CupertinoActivityIndicator();
           } else if (state is AuthSuccess) {
             navigateAndFinish(context, const RootView());
           } else if (state is AuthFailure) {

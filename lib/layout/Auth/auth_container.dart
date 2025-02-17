@@ -1,9 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-
 import '../on_boarding/language_screen.dart';
-import '../on_boarding/on_boarding.dart';
 import '../root_view.dart';
 import 'login.dart';
 
@@ -40,7 +38,7 @@ class _AuthContainerState extends State<AuthContainer> {
   Widget build(BuildContext context) {
     if (isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(child: CupertinoActivityIndicator()),
       );
     }
 
