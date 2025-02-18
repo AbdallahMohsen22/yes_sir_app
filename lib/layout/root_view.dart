@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:yes_sir/layout/profile_and_settings/settings_and_profile_screen.dart';
 import '../shared/shared/components/components.dart';
+import 'cart/cart_screen.dart';
 import 'favourite/favourite_screen.dart';
 import 'home/home.dart';
 import 'notifications_screen/notifications_screen.dart';
+import 'orders/orders_screen.dart';
 
 class RootView extends StatefulWidget {
   const RootView({super.key});
@@ -17,18 +19,18 @@ class RootView extends StatefulWidget {
 }
 
 class _RootViewState extends State<RootView> {
-  final _pageController = PageController(initialPage: 0);
-  int currentScreen = 0; // Default to the Home screen
+  final _pageController = PageController(initialPage: 2);
+  int currentScreen = 2; // Default to the Home screen
 
   @override
   void initState() {
     super.initState();
     // Initialize the screens list
     screens = [
-      // const CartScreen(),
-      const HomePage(),
+      const CartScreen(),
       const NotificationsScreen(),
-      const FavoriteScreen(),
+      const HomePage(),
+      const OrdersScreen(),
       const SettingsAndProfileScreen(),
     ];
   }
@@ -44,14 +46,8 @@ class _RootViewState extends State<RootView> {
 
   /// List of icons for the CurvedNavigationBar
   final List<Widget> _icons = [
-    // SvgPicture.asset(
-    //   'assets/images/ic_cart.svg',
-    //   height: 30,
-    //   width: 30,
-    //   color: Colors.black,
-    // ),
     SvgPicture.asset(
-      "assets/images/home.svg",
+      'assets/images/ic_cart.svg',
       height: 30,
       width: 30,
       color: Colors.black,
@@ -63,7 +59,13 @@ class _RootViewState extends State<RootView> {
       color: Colors.black,
     ),
     SvgPicture.asset(
-      'assets/images/heart.svg',
+      "assets/images/home.svg",
+      height: 30,
+      width: 30,
+      color: Colors.black,
+    ),
+    Image.asset(
+      'assets/images/reservation.png',
       height: 30,
       width: 30,
       color: Colors.black,

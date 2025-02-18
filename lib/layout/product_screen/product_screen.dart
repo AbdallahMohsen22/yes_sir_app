@@ -133,7 +133,6 @@ class _ProductScreenState extends State<ProductScreen> {
 
           return SafeArea(
             child: Scaffold(
-              floatingActionButton: const MovableFloatingButton(),
               appBar: AppBar(
                 leading: IconButton(
                     onPressed: () {

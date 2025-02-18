@@ -11,7 +11,6 @@ import '../../../cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
 import '../../../shared/shared/app_localization.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
-import '../../all_products/products_screen.dart';
 import '../../product_screen/product_screen.dart';
 
 class SubCategoriesGrid extends StatefulWidget {
