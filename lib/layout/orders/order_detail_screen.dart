@@ -57,7 +57,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     prefs.remove('order_id');
   }
 
-  int? orderStatus;
+  String? orderStatus;
   @override
   void initState() {
     determineOrderID();
@@ -72,7 +72,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  String _getStatusText(int? status) {
+  String _getStatusText(String? status) {
     switch (status) {
       case 0:
         return AppLocalizations.of(context).translate('order canceled');
@@ -91,7 +91,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     }
   }
 
-  Color _getStatusColor(int? status) {
+  Color _getStatusColor(String? status) {
     switch (status) {
       case 0:
         return Colors.red; // ملغي
@@ -155,7 +155,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         } else if (state is GetOneOrderSuccess) {
           final order = state.order.data;
           orderStatus = order?.status;
-          orderTybe = order?.type.toString();
+          //orderTybe = order?.type.toString();
           if (orderTybe == "0") {
             isOrderDeleted = true;
           } else if (orderTybe == " 1") {
@@ -163,7 +163,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           }
 
           return Scaffold(
-            floatingActionButton: const MovableFloatingButton(),
             appBar: AppBar(
               leading: IconButton(
                   onPressed: () {
@@ -205,7 +204,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '${AppLocalizations.of(context).translate("price")}: ${order.price}',
+                            '${AppLocalizations.of(context).translate("price")}: ${order.totalPrice}',
                             style: GoogleFonts.lato(
                               textStyle: const TextStyle(
                                 // color: Color(0xFF293041),
@@ -253,10 +252,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               : defaultButton(
                                   height: height * 0.06,
                                   function: () {
-                                    navigateTo(
-                                        context,
-                                        TrackOrderView(
-                                            orderStatus: orderStatus!));
+                                    // navigateTo(
+                                    //     context,
+                                    //     TrackOrderView(
+                                    //         orderStatus: orderStatus!));
                                   },
                                   text: AppLocalizations.of(context)
                                       .translate("track order"))
@@ -313,14 +312,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ListView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            itemCount: order.products?.length ?? 0,
+                            itemCount: order.services?.length ?? 0,
                             itemBuilder: (context, index) {
-                              final product = order.products![index];
+                              final service = order.services![index];
                               return ListTile(
-                                leading: product.photo != null &&
-                                        product.photo!.isNotEmpty
+                                leading: service.photo != null &&
+                                    service.photo!.isNotEmpty
                                     ? Image.network(
-                                        product.photo!,
+                                        service.photo!,
                                         width: 50,
                                         height: 50,
                                         fit: BoxFit.cover,
@@ -336,7 +335,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         size:
                                             50), // صورة افتراضية عند عدم وجود الصورة
                                 title: Text(
-                                  product.title ?? 'منتج غير معروف',
+                                  service.titleAr ?? 'منتج غير معروف',
                                   style: GoogleFonts.lato(
                                     textStyle: const TextStyle(
                                       // color: Color(0xFF293041),
@@ -346,7 +345,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '${AppLocalizations.of(context).translate("price")}: ${product.price} LE - ${AppLocalizations.of(context).translate("quantity")}: ${product.pivot?.amount ?? 0}',
+                                  '${AppLocalizations.of(context).translate("price")}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate("quantity")}: ${service.pivot?.quantity ?? 0}',
                                   style: GoogleFonts.lato(
                                     textStyle: const TextStyle(
                                       // color: Color(0xFF293041),

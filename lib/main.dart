@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +14,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:short_navigation/short_navigation.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:yes_sir/cubits/make_order/make_order_cuibt.dart';
 import 'package:yes_sir/services/floating_action_provider.dart';
 import 'package:yes_sir/services/login_controller.dart';
 import 'package:yes_sir/shared/shared/Network/cache_helper.dart';
@@ -113,12 +115,11 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => AddressCubit()),
             BlocProvider(create: (context) => BannersCubit()),
             BlocProvider(create: (context) => OrdersCubit()),
+            BlocProvider(create: (context) => OrderCubit(Dio())),
             BlocProvider(create: (context) => FavoritesCubit()),
             BlocProvider(create: (context) => ChatCubit()),
             BlocProvider(create: (context) => NotisCubit()),
-            BlocProvider(
-                create: (context) =>
-                ThemeCubit()..changeTheme(ThemeStat.Initial)),
+            BlocProvider(create: (context) => ThemeCubit()..changeTheme(ThemeStat.Initial)),
           ],
           child: BlocBuilder<ThemeCubit, ThemeState>(builder: (context, state) {
             final theme =

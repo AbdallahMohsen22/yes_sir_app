@@ -68,7 +68,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             navigateTo(
                                 context,
                                 ProductScreen(
-                                    productID: product.id.toString()));
+                                    serviceID: product.id.toString()));
                           },
                           child: ListTile(
                             title: Text(

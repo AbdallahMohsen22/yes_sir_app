@@ -112,25 +112,25 @@ class _OrdersScreenState extends State<OrdersScreen> {
           }else if (snapshot.hasError) {
             return Center(
                 child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  "assets/images/no-signal.png",
-                  height: 100,
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                Text(
-                    style: const TextStyle(
-                        color: Color(0xffF54D40),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500),
-                    textAlign: TextAlign.center,
-                    AppLocalizations.of(context)
-                        .translate("orders load error")),
-              ],
-            ));
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      "assets/images/no-signal.png",
+                      height: 100,
+                    ),
+                    const SizedBox(
+                      height: 16,
+                    ),
+                    Text(
+                        style: const TextStyle(
+                            color: Color(0xffF54D40),
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500),
+                        textAlign: TextAlign.center,
+                        AppLocalizations.of(context)
+                            .translate("orders load error")),
+                  ],
+                ));
 
           } else if (snapshot.hasData) {
             final orders = snapshot.data!.data;
@@ -160,63 +160,93 @@ class OrderItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      child: ListTile(
-        title: Text(
-          '${AppLocalizations.of(context).translate("order id")} : ${order.id}',
-          style: GoogleFonts.lato(
-            textStyle: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        subtitle: Column(
+      margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      elevation: 4,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'ِ${AppLocalizations.of(context).translate("history")}: ${order.date}',
-              style: GoogleFonts.lato(
-                textStyle: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Text(
-              '${AppLocalizations.of(context).translate("price")}: ${order.price}',
-              style: GoogleFonts.lato(
-                textStyle: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            if (order.address != null)
-              Text(
-                '${AppLocalizations.of(context).translate("address")}: ${order.address!.address}',
-                style: GoogleFonts.lato(
-                  textStyle: const TextStyle(
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "#${order.id}",
+                  style: GoogleFonts.poppins(
                     fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _getStatusColor(order.status!),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    order.status!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                )
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "${AppLocalizations.of(context).translate("date")}: ${order.createdAt}",
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                color: Colors.grey[700],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "${AppLocalizations.of(context).translate("price")}: ${order.totalPrice}",
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_forward_ios, size: 20, color: Colors.grey),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => OrderDetailScreen(
+                          orderId: order.id!,
+                          //address: order.address?.address ?? "",
+                        ),
+                      ),
+                    );
+                  },
+                )
+              ],
+            ),
           ],
         ),
-        trailing: const Icon(Icons.arrow_forward),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => OrderDetailScreen(
-                orderId: order.id!,
-                address: order.address?.address ?? "",
-              ),
-            ),
-          );
-        },
       ),
     );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return Colors.orange;
+      case 'completed':
+        return Colors.green;
+      case 'cancelled':
+        return Colors.red;
+      default:
+        return Colors.blueGrey;
+    }
   }
 }

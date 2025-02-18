@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/cart_cubit/cart_cubit.dart';
 import 'package:yes_sir/cubits/get_one_product_cubit/get_one_product_cubit.dart';
 import 'package:yes_sir/layout/Auth/login.dart';
+import 'package:yes_sir/layout/reservation_details/reservation_details.dart';
 import 'package:yes_sir/models/favorite_models.dart' as favorites;
 import 'package:yes_sir/models/one_product_model.dart';
 import 'package:yes_sir/services/favorite_services.dart';
@@ -18,9 +19,9 @@ import 'package:yes_sir/shared/shared/components/components.dart';
 import '../../shared/shared/helper/quantity_provider.dart';
 
 class ProductScreen extends StatefulWidget {
-  const ProductScreen({super.key, this.productID});
+  const ProductScreen({super.key, this.serviceID});
 
-  final String? productID;
+  final String? serviceID;
 
   @override
   State<ProductScreen> createState() => _ProductScreenState();
@@ -37,8 +38,8 @@ class _ProductScreenState extends State<ProductScreen> {
     final prefs = await SharedPreferences.getInstance();
 
     setState(() {
-      if (widget.productID != null) {
-        theProductID = widget.productID;
+      if (widget.serviceID != null) {
+        theProductID = widget.serviceID;
       } else if (prefs.containsKey('product_id_from_notis_screen')) {
         theProductID = prefs.getInt('product_id_from_notis_screen')?.toString();
       } else if (prefs.containsKey('product_id')) {
@@ -364,19 +365,31 @@ class _ProductScreenState extends State<ProductScreen> {
 
 
                               const Expanded(child: SizedBox()),
+                              // defaultButton(
+                              //   icon: Icon(
+                              //     size: size.width * 0.065,
+                              //     Icons.shopping_cart,
+                              //     color: Colors.white,
+                              //   ),
+                              //   function: () {
+                              //     addToCart(product, quantity,isPackaging: isPackaging.toString());
+                              //     log("quantity==>>>$quantity");
+                              //     log("price==>>>${product.price}");
+                              //   },
+                              //   text: AppLocalizations.of(context)
+                              //       .translate("add to cart"),
+                              // ),
+
                               defaultButton(
-                                icon: Icon(
-                                  size: size.width * 0.065,
-                                  Icons.shopping_cart,
-                                  color: Colors.white,
-                                ),
+
                                 function: () {
-                                  addToCart(product, quantity,isPackaging: isPackaging.toString());
+                                  //addToCart(product, quantity,isPackaging: isPackaging.toString());
+                                  navigateTo(context, const ReservationDetails());
                                   log("quantity==>>>$quantity");
                                   log("price==>>>${product.price}");
                                 },
                                 text: AppLocalizations.of(context)
-                                    .translate("add to cart"),
+                                    .translate("make_order"),
                               ),
                             ],
                           ),

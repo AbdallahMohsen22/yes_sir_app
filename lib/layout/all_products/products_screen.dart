@@ -99,7 +99,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   onTap: () {
                                     navigateTo(
                                       context,
-                                      ProductScreen(productID: productID),
+                                      ProductScreen(serviceID: productID),
                                     );
                                   },
                                   child: Container(

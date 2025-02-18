@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../cubits/auth_cubit/auth_cubit.dart';
 import '../models/user_details.dart';
@@ -14,8 +15,10 @@ class LoginController with ChangeNotifier {
   GoogleSignInAccount? googleSignInAccount;
   UserDetails? userDetails;
 
-  // fucntion for google login
+  // function for google login
   googleLogin(BuildContext context) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
     try {
       this.googleSignInAccount = await _googleSignIn.signIn();
       if (this.googleSignInAccount != null) {
@@ -33,7 +36,7 @@ class LoginController with ChangeNotifier {
           name: userDetails!.displayName,
           email: userDetails!.email,
           image: userDetails!.photoURL,
-          // Add any other required fields here
+          deviceToken: prefs.getString("device_token"),
         );
 
         // Call the socialLoginUser method in AuthCubit
@@ -50,6 +53,7 @@ class LoginController with ChangeNotifier {
 
   // function for facebook login
   facebooklogin(BuildContext context) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
     var result = await FacebookAuth.i.login(
       permissions: ["public_profile", "email"],
     );
@@ -74,7 +78,7 @@ class LoginController with ChangeNotifier {
         name: userDetails!.displayName,
         email: userDetails!.email,
         image: userDetails!.photoURL,
-        // Add any other required fields here
+        deviceToken: prefs.getString("device_token"),
       );
 
       // Call the socialLoginUser method in AuthCubit

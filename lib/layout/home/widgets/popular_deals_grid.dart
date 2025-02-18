@@ -140,7 +140,7 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                   return InkWell(
                     onTap: () {
                       navigateTo(context,
-                          ProductScreen(productID: deals.id!.toString()));
+                          ProductScreen(serviceID: deals.id!.toString()));
                     },
                     child: Container(
                       margin: EdgeInsets.all(containerPadding),

@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:bloc/bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/all_orders_model.dart';
+import '../../models/create_order_model.dart';
 import '../../models/one_order_model.dart';
 import '../../services/orders_services.dart';
 import '../../shared/shared/Network/end_points.dart';
@@ -23,13 +25,16 @@ class OrdersCubit extends Cubit<OrdersState> {
     }
   }
 
+
   ////////////////////////////////////////////////////////////
   Future<void> getOneOrdere(int orderID) async {
     try {
       emit(GetOneOrderLoading());
       final order = await fetchOrder(orderID);
       emit(GetOneOrderSuccess(order));
-    } catch (e) {
+    } catch (e,stackTrace) {
+      log(e.toString());
+      log(stackTrace.toString());
       emit(GetOrdersFaluire(e.toString()));
     }
   }
