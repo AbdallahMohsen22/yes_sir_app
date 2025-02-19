@@ -12,8 +12,8 @@ class OrderCubit extends Cubit<OrderState> {
 
   Future<void> makeOrder({
     required int tradeId,
-    required int clientId,
-    required String note,
+    String? photo,
+    String? note,
     required List<Map<String, dynamic>> services,
   }) async {
     String? token;
@@ -32,7 +32,7 @@ class OrderCubit extends Cubit<OrderState> {
 
     final data = {
       "trade_id": tradeId,
-      "client_id": clientId,
+      "photo": photo,
       "note": note,
       "services": services,
     };
