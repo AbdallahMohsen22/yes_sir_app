@@ -77,7 +77,7 @@ void main() async {
   }
 
   final firebaseNotifications = FirebaseNotifications();
-  firebaseNotifications.initNotications();
+  firebaseNotifications.initNotifications();
   // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(BlocProvider(

@@ -27,20 +27,20 @@ class NotificationsScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+      body: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                  onPressed: () {
-                    //TODO: CLEARE ALL NOTIS
-                  },
-                  child: Text(
-                      AppLocalizations.of(context).translate('clear all'))),
-            ),
-            const Expanded(child: NotiItem())
+            // Align(
+            //   alignment: Alignment.centerRight,
+            //   child: TextButton(
+            //       onPressed: () {
+            //         //TODO: CLEARE ALL NOTIS
+            //       },
+            //       child: Text(
+            //           AppLocalizations.of(context).translate('clear all'))),
+            // ),
+            Expanded(child: NotiItem())
           ],
         ),
       ),
