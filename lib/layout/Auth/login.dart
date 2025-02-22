@@ -122,7 +122,9 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                               children: [
                                 Image.asset(
                                   AppAssets.logo,
-                                  height: screenHeight *.13,
+                                  height: screenHeight *.15,
+                                  width: screenWidth * 0.5,
+                                  fit: BoxFit.cover,
                                 ),
                                 Container(
                                   width: double.infinity,
@@ -428,7 +430,9 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                               children: [
                                 Image.asset(
                                   AppAssets.logo,
-                                  height: screenHeight *.13,
+                                  height: screenHeight *.15,
+                                  width: screenWidth * 0.5,
+                                  fit: BoxFit.cover,
                                 ),
                                 Container(
                                   width: double.infinity,

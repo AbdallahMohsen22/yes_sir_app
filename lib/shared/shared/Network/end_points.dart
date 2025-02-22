@@ -30,5 +30,7 @@ const Myorders = '/my-orders';
 const OneOrders = '/my-order/';
 const CreateOrder = '/make-order';
 
+const get_one_service = '/get-one-service';
+
 
 const BASE_URL = "https://wheat-caribou-433552.hostingersite.com/api/v1";

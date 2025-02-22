@@ -12,14 +12,24 @@ class OrderCubit extends Cubit<OrderState> {
 
   Future<void> makeOrder({
     required int tradeId,
-    required int clientId,
     required String note,
+    required String visitDate,
+    required String visitTime,
+    required String realAddress,
+    required String lng,
+    required String lat,
     required List<Map<String, dynamic>> services,
   }) async {
     String? token;
     await SharedPreferences.getInstance().then((value) {
       token = value.getString("token");
     });
+    log("token===>>$token");
+    if (token == null) {
+      emit(OrderFailure("Authentication token is missing"));
+      return;
+    }
+
     emit(OrderLoading());
 
     const String url = '$BASE_URL$CreateOrder';
@@ -27,15 +37,22 @@ class OrderCubit extends Cubit<OrderState> {
     final headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      'Authorization': '$token', // Replace with actual token
+      'Authorization': 'Bearer $token', // Ensure the token is prefixed with 'Bearer'
     };
 
     final data = {
       "trade_id": tradeId,
-      "client_id": clientId,
       "note": note,
+      "visit_date": visitDate,
+      "visit_time": visitTime,
       "services": services,
+      "real_address": realAddress,
+      "lat": lat, // You can add logic to get lat/lng
+      "lng": lng,
     };
+
+    // Log the request payload for debugging
+    log("Request Payload: $data");
 
     try {
       final response = await dio.post(
@@ -49,7 +66,17 @@ class OrderCubit extends Cubit<OrderState> {
       } else {
         emit(OrderFailure(response.statusMessage ?? "Unknown error"));
       }
-    } catch (e,stackTrace) {
+    } on DioException catch (e) {
+      log("DioException: ${e.toString()}");
+      if (e.response?.statusCode == 500) {
+        // Handle 500 Internal Server Error
+        final errorResponse = e.response?.data;
+        log("500 Error Response: $errorResponse");
+        emit(OrderFailure("Server error: Please try again later"));
+      } else {
+        emit(OrderFailure(e.toString()));
+      }
+    } catch (e, stackTrace) {
       log(e.toString());
       log(stackTrace.toString());
       emit(OrderFailure(e.toString()));

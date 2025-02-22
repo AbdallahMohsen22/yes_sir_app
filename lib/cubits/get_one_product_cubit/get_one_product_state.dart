@@ -8,7 +8,7 @@ final class GetOneProductInitial extends GetOneProductState {}
 final class GetOneProductLoading extends GetOneProductState {}
 
 final class GetOneProductSuccess extends GetOneProductState {
-  final ProductModel product;
+  final ServiceModel product;
 
   GetOneProductSuccess({required this.product});
 }

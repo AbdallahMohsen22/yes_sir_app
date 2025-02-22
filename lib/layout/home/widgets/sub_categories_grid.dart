@@ -256,7 +256,9 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                           itemBuilder: (context, index) {
                             final service = selectedSubCategoryServices![index];
                             String price = service.cities?[index].price?.toString() ?? 'No Price';
-
+                            if(selectedSubCategoryServices!.isEmpty) {
+                              return const Center(child: Text("no_services_available_now"));
+                            }
                             return InkWell(
                               onTap: () {
                                 navigateTo(
@@ -399,6 +401,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                       ),
                     ),
                   ),
+                if (services!.isEmpty)
+                  const Expanded(child: Center(child: Text("no_services_available_now"))),
               ],
             ),
           );

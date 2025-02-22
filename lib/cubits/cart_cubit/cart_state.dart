@@ -1,19 +1,19 @@
 part of 'cart_cubit.dart';
 
-sealed class CartState extends Equatable {
+abstract class CartState extends Equatable {
   const CartState();
 
   @override
   List<Object> get props => [];
 }
 
-final class CartInitial extends CartState {}
+class CartInitial extends CartState {}
 
-final class CartSuccess extends CartState {
-  final List<ProductModel> products;
+class CartSuccess extends CartState {
+  final List<ServiceModel> services;
 
-  const CartSuccess(this.products);
+  const CartSuccess(this.services);
 
   @override
-  List<Object> get props => [products];
+  List<Object> get props => [services];
 }

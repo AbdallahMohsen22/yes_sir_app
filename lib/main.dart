@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -15,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:short_navigation/short_navigation.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:yes_sir/cubits/make_order/make_order_cuibt.dart';
+import 'package:yes_sir/provider/cart_provider.dart';
 import 'package:yes_sir/services/floating_action_provider.dart';
 import 'package:yes_sir/services/login_controller.dart';
 import 'package:yes_sir/shared/shared/Network/cache_helper.dart';
@@ -47,7 +47,7 @@ import 'layout/product_screen/product_screen.dart';
 import 'layout/root_view.dart';
 import 'layout/splash/splash_screen.dart';
 import 'models/enums/theme_state.dart';
-import 'models/one_product_model.dart';
+import 'models/one_service_model.dart';
 import 'shared/shared/helper/quantity_provider.dart';
 
 void main() async {
@@ -64,16 +64,19 @@ void main() async {
 
   await CacheHelper.init();
   await Hive.initFlutter();
-  Hive.registerAdapter(ProductModelAdapter());
-  Hive.registerAdapter(DataAdapter());
-  Hive.registerAdapter(SubCategoryAdapter());
+  Hive.registerAdapter(ServiceModelAdapter());
+  Hive.registerAdapter(ServiceDataAdapter());
+  Hive.registerAdapter(CityAdapter());
+  Hive.registerAdapter(PivotAdapter());
   await Hive.openBox('cartBox');
   sharedPreferences = await SharedPreferences.getInstance();
   token = sharedPreferences!.getString("token");
   String? deviceToken = sharedPreferences!.getString("device_token");
+  city_id = sharedPreferences!.getInt("city_id");
   if(kDebugMode){
     log("token===>>$token");
     log("deviceToken===>>$deviceToken");
+    log("city_id===>>$city_id");
   }
 
   final firebaseNotifications = FirebaseNotifications();
@@ -95,6 +98,7 @@ class MyApp extends StatelessWidget {
       designSize: const Size(428, 926),
       child: MultiProvider(
         providers: [
+          ChangeNotifierProvider(create: (_) => CartProvider()),
           ChangeNotifierProvider(create: (_) => QuantityProvider()),
           ChangeNotifierProvider(create: (context) => ButtonPositionProvider()),
           ChangeNotifierProvider(create: (context) => LoginController()),

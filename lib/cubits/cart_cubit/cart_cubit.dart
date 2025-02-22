@@ -1,73 +1,78 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:hive/hive.dart';
-
-import '../../models/one_product_model.dart';
+import 'package:yes_sir/models/one_service_model.dart';
 
 part 'cart_state.dart';
 
 class CartCubit extends Cubit<CartState> {
   CartCubit() : super(CartInitial());
 
-  void addProduct(ProductModel product) {
+  // Add a service to the cart
+  void addService(ServiceModel service) {
     if (state is CartSuccess) {
-      final currentProducts = (state as CartSuccess).products;
-      final existingProductIndex =
-      currentProducts.indexWhere((p) => p.data?.id == product.data?.id);
+      final currentServices = (state as CartSuccess).services;
+      final existingServiceIndex =
+      currentServices.indexWhere((s) => s.data?.id == service.data?.id);
 
-      if (existingProductIndex != -1) {
-        // Product exists, update quantity
-        final updatedProducts = List<ProductModel>.from(currentProducts);
-        updatedProducts[existingProductIndex].data?.quantity =
-            product.data?.quantity ?? 1;
-        emit(CartSuccess(updatedProducts));
+      if (existingServiceIndex != -1) {
+        // Service exists, update quantity
+        final updatedServices = List<ServiceModel>.from(currentServices);
+        updatedServices[existingServiceIndex].data?.quantity =
+            (updatedServices[existingServiceIndex].data?.quantity ?? 1) +
+                (service.data?.quantity ?? 1);
+        emit(CartSuccess(updatedServices));
       } else {
-        // New product
-        final updatedProducts = List<ProductModel>.from(currentProducts)
-          ..add(product);
-        emit(CartSuccess(updatedProducts));
+        // New service
+        final updatedServices = List<ServiceModel>.from(currentServices)
+          ..add(service);
+        emit(CartSuccess(updatedServices));
       }
     } else {
-      // First product in cart
-      emit(CartSuccess([product]));
+      // First service in cart
+      emit(CartSuccess([service]));
     }
   }
 
-  void updateQuantity(ProductModel product, int change) {
+  // Update the quantity of a service in the cart
+  void updateQuantity(ServiceModel service, int change) {
     if (state is CartSuccess) {
-      final currentProducts =
-      List<ProductModel>.from((state as CartSuccess).products);
+      final currentServices =
+      List<ServiceModel>.from((state as CartSuccess).services);
       final index =
-      currentProducts.indexWhere((p) => p.data?.id == product.data?.id);
+      currentServices.indexWhere((s) => s.data?.id == service.data?.id);
 
       if (index != -1) {
         final newQuantity =
-            (currentProducts[index].data?.quantity ?? 1) + change;
+            (currentServices[index].data?.quantity ?? 1) + change;
         if (newQuantity > 0) {
-          currentProducts[index].data?.quantity = newQuantity;
-          // Force emit new state
-          emit(const CartSuccess([])); // Temporary state
-          emit(CartSuccess(currentProducts)); // Final state
+          currentServices[index].data?.quantity = newQuantity;
+          emit(CartSuccess(currentServices));
         }
       }
     }
   }
 
-  void removeProduct(ProductModel product) {
+  // Remove a service from the cart
+  void removeService(ServiceModel service) {
     if (state is CartSuccess) {
-      final updatedProducts =
-      List<ProductModel>.from((state as CartSuccess).products)
-        ..removeWhere((p) => p.data?.id == product.data?.id);
-      emit(CartSuccess(updatedProducts));
+      final updatedServices =
+      List<ServiceModel>.from((state as CartSuccess).services)
+        ..removeWhere((s) => s.data?.id == service.data?.id);
+      emit(CartSuccess(updatedServices));
     }
   }
 
+  // Calculate the total price of all services in the cart
   String get totalPrice {
     if (state is CartSuccess) {
       double total = 0;
-      for (var product in (state as CartSuccess).products) {
-        double price = double.tryParse(product.data?.price ?? '0') ?? 0;
-        int quantity = product.data?.quantity ?? 1;
+      for (var service in (state as CartSuccess).services) {
+        // Assuming the price is stored in the first city's pivot
+        double price = service.data?.cities?.isNotEmpty == true
+            ? (service.data!.cities![0].pivot?.price?.toDouble() ?? 0)
+            : 0;
+        int quantity = service.data?.quantity ?? 1;
         total += price * quantity;
       }
       return total.toStringAsFixed(2);
@@ -75,22 +80,25 @@ class CartCubit extends Cubit<CartState> {
     return '0.00';
   }
 
+  // Clear the cart
   void clearCart() async {
     final box = await Hive.openBox('cartBox');
     box.clear();
     emit(const CartSuccess([]));
   }
 
+  // Load the cart from Hive storage
   Future<void> loadCartFromStorage() async {
     final box = await Hive.openBox('cartBox');
-    final cartItems = box.get('cartItems') as List<ProductModel>? ?? [];
+    final cartItems = box.get('cartItems') as List<ServiceModel>? ?? [];
     emit(CartSuccess(cartItems));
   }
 
+  // Save the cart to Hive storage
   Future<void> saveCartToStorage() async {
     if (state is CartSuccess) {
       final box = await Hive.openBox('cartBox');
-      await box.put('cartItems', (state as CartSuccess).products);
+      await box.put('cartItems', (state as CartSuccess).services);
     }
   }
 }

@@ -6,9 +6,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/layout/cart/success_view.dart';
+import 'package:yes_sir/models/one_service_model.dart';
 import 'dart:convert';
 import '../../cubits/cart_cubit/cart_cubit.dart';
-import '../../models/one_product_model.dart';
+import '../../provider/cart_provider.dart';
 import '../../services/address_services.dart';
 import '../../shared/shared/Network/end_points.dart';
 import '../../shared/shared/app_localization.dart';
@@ -19,6 +20,10 @@ import '../Auth/register.dart';
 import '../orders/payment_form_screen.dart';
 import '../orders/shipping_address_screen.dart';
 import '../orders/webview_screen.dart';
+import 'package:provider/provider.dart';
+
+import '../reservation_details/reservation_details.dart';
+
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -38,8 +43,8 @@ class _CartScreenState extends State<CartScreen> {
       ) async {
     if (!context.mounted) return;
 
-    final cartState = context.read<CartCubit>().state;
-    if (cartState is! CartSuccess || cartState.products.isEmpty) {
+    final cartProvider = Provider.of<CartProvider>(context, listen: false);
+    if (cartProvider.getCartItems.isEmpty) {
       return;
     }
 
@@ -51,10 +56,10 @@ class _CartScreenState extends State<CartScreen> {
       'payment_type': paymentType,
     };
 
-    final products = (cartState).products;
-    for (int i = 0; i < products.length; i++) {
-      requestData['products[$i][id]'] = products[i].data!.id.toString();
-      requestData['products[$i][amount]'] = products[i].data!.quantity.toString();
+    final services = cartProvider.getCartItems.values.toList();
+    for (int i = 0; i < services.length; i++) {
+      requestData['services[$i][id]'] = services[i].data!.id.toString();
+      requestData['services[$i][amount]'] = services[i].data!.quantity.toString();
     }
 
     try {
@@ -70,7 +75,7 @@ class _CartScreenState extends State<CartScreen> {
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
         if (responseData['status'] == true) {
-          context.read<CartCubit>().clearCart();
+          cartProvider.clearCart();
 
           if (paymentType == 'online') {
             String paymentLink = responseData['data']['link'];
@@ -80,7 +85,7 @@ class _CartScreenState extends State<CartScreen> {
           }
         }
       }
-    } catch (e,stackTrace) {
+    } catch (e, stackTrace) {
       print('Error: ${e.toString()}');
       print('Error: ${stackTrace.toString()}');
     }
@@ -171,82 +176,80 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  //if (addresses.data!.isEmpty)
-                    Center(
-                        child: defaultButton(
-                            function: () {
-                              Navigator.pop(context);
-                              navigateTo(
-                                  context, const ShippingAddressScreen());
-                            },
-                            text: AppLocalizations.of(context)
-                                .translate('add new address'))),
-                  //else
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Expanded(
-                              child: isDonate == true
-                                  ? ListView.builder(
-                                controller: scrollController,
-                                itemCount: addresses.data!.length,
-                                itemBuilder: (context, index) {
-                                  final address = addresses.data![index];
-                                  return Column(
-                                    children: [
-                                      Card(
-                                        margin:
-                                        const EdgeInsets.symmetric(
-                                            vertical: 8.0),
-                                        child: ListTile(
-                                          title: Text(
-                                            address.address!,
-                                            style: const TextStyle(
-                                                fontWeight:
-                                                FontWeight.w600),
-                                          ),
-                                          trailing: const Icon(
-                                              Icons.arrow_forward_ios),
-                                          onTap: () {
-                                            Navigator.pop(context);
-                                            _showPaymentTypeSelection(
-                                                context,
-                                                address.id!.toString());
-                                          },
+                  Center(
+                      child: defaultButton(
+                          function: () {
+                            Navigator.pop(context);
+                            navigateTo(
+                                context, const ShippingAddressScreen());
+                          },
+                          text: AppLocalizations.of(context)
+                              .translate('add new address'))),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Expanded(
+                            child: isDonate == true
+                                ? ListView.builder(
+                              controller: scrollController,
+                              itemCount: addresses.data!.length,
+                              itemBuilder: (context, index) {
+                                final address = addresses.data![index];
+                                return Column(
+                                  children: [
+                                    Card(
+                                      margin:
+                                      const EdgeInsets.symmetric(
+                                          vertical: 8.0),
+                                      child: ListTile(
+                                        title: Text(
+                                          address.address!,
+                                          style: const TextStyle(
+                                              fontWeight:
+                                              FontWeight.w600),
                                         ),
-                                      ),
-                                      const SizedBox(height: 40),
-                                      defaultButton(
-                                        function: () {
-                                          _showAddressSelectionBottomSheet(
-                                              context, false);
+                                        trailing: const Icon(
+                                            Icons.arrow_forward_ios),
+                                        onTap: () {
+                                          Navigator.pop(context);
+                                          _showPaymentTypeSelection(
+                                              context,
+                                              address.id!.toString());
                                         },
-                                        text: AppLocalizations.of(context)
-                                            .translate('Donate'),
                                       ),
-                                    ],
-                                  );
-                                },
-                              )
-                                  : ListView.builder(
-                                padding: const EdgeInsets.symmetric(vertical: 20),
-                                controller: scrollController,
-                                itemCount: 1,
-                                itemBuilder: (context, index) {
-                                  final address = addresses.data![index];
-                                  return defaultButton(
+                                    ),
+                                    const SizedBox(height: 40),
+                                    defaultButton(
                                       function: () {
-                                        Navigator.pop(context);
-                                        _showPaymentTypeSelection(context,
-                                            address.id!.toString());
+                                        _showAddressSelectionBottomSheet(
+                                            context, false);
                                       },
                                       text: AppLocalizations.of(context)
-                                          .translate('donate now'));
-                                },
-                              )),
-                        ],
-                      ),
+                                          .translate('Donate'),
+                                    ),
+                                  ],
+                                );
+                              },
+                            )
+                                : ListView.builder(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              controller: scrollController,
+                              itemCount: 1,
+                              itemBuilder: (context, index) {
+                                final address = addresses.data![index];
+                                return defaultButton(
+                                    function: () {
+                                      Navigator.pop(context);
+                                      _showPaymentTypeSelection(context,
+                                          address.id!.toString());
+                                    },
+                                    text: AppLocalizations.of(context)
+                                        .translate('donate now'));
+                              },
+                            )),
+                      ],
                     ),
+                  ),
                 ],
               ),
             );
@@ -261,6 +264,8 @@ class _CartScreenState extends State<CartScreen> {
     final screenSize = MediaQuery.of(context).size;
     final screenHeight = screenSize.height;
     final screenWidth = screenSize.width;
+    final cartProvider = Provider.of<CartProvider>(context);
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kMainColor,
@@ -273,150 +278,128 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ),
         ),
-        // actions: [
-        //   TextButton(
-        //       onPressed: () {
-        //         navigateTo(context, const OrdersScreen());
-        //       },
-        //       child: Text(
-        //         AppLocalizations.of(context).translate('previos orders'),
-        //         style: TextStyle(
-        //             fontSize: MediaQuery.of(context).size.width * 0.045,
-        //             fontWeight: FontWeight.bold,
-        //             color: kMainColor),
-        //       ))
-        // ],
       ),
-      body: token != null ?
-      BlocConsumer<CartCubit, CartState>(
-        listener: (context, state) {
-
-          setState(() {});
-        },
-        builder: (context, state) {
-          if (state is CartSuccess) {
-            if (state.products.isEmpty) {
-              return Center(
-                child:
-                Text(AppLocalizations.of(context).translate('Empty Cart')),
-              );
-            }
-
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                return Padding(
-                  padding: EdgeInsets.all(constraints.maxWidth * 0.05),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ListView.builder(
-                          itemCount: state.products.length,
-                          itemBuilder: (context, index) {
-                            final item = state.products[index];
-                            return CartItemTile(
-                              data: item.data!,
-                              onRemove: () {
-                                context.read<CartCubit>().removeProduct(item);
-                              },
-                              onQuantityChange: (change) {
-                                context
-                                    .read<CartCubit>()
-                                    .updateQuantity(item, change);
-                              },
-                              constraints: constraints,
-                            );
-                          },
+      body: token != null
+          ? cartProvider.getCartItems.isEmpty
+          ? Center(
+        child: Text(AppLocalizations.of(context).translate('Empty Cart')),
+      )
+          : LayoutBuilder(
+        builder: (context, constraints) {
+          return Padding(
+            padding: EdgeInsets.all(constraints.maxWidth * 0.05),
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: cartProvider.getCartItems.length,
+                    itemBuilder: (context, index) {
+                      final service = cartProvider.getCartItems.values.toList()[index];
+                      return CartItemTile(
+                        data: service.data!,
+                        onRemove: () {
+                          cartProvider.removeService(serviceId: service.data!.id.toString());
+                        },
+                        onQuantityChange: (change) {
+                          cartProvider.updateQuantity(
+                            serviceId: service.data!.id.toString(),
+                            quantity: (service.data!.quantity ?? 1) + change,
+                          );
+                        },
+                        constraints: constraints,
+                      );
+                    },
+                  ),
+                ),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //   children: [
+                //     Text(
+                //       AppLocalizations.of(context).translate('Subtotal'),
+                //       style: GoogleFonts.lato(
+                //         textStyle: TextStyle(
+                //           fontSize: constraints.maxWidth * 0.045,
+                //           fontWeight: FontWeight.w700,
+                //         ),
+                //       ),
+                //     ),
+                //     Text(
+                //       '${0} LE',
+                //       style: TextStyle(
+                //           fontSize: constraints.maxWidth * 0.045,
+                //           fontWeight: FontWeight.w600),
+                //     ),
+                //   ],
+                // ),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //   children: [
+                //     Text(
+                //       AppLocalizations.of(context).translate('Shipping fees'),
+                //       style: GoogleFonts.lato(
+                //         textStyle: TextStyle(
+                //           fontSize: constraints.maxWidth * 0.045,
+                //           fontWeight: FontWeight.w700,
+                //         ),
+                //       ),
+                //     ),
+                //     Text(
+                //       '${0} LE',
+                //       style: TextStyle(
+                //           fontSize: constraints.maxWidth * 0.045,
+                //           fontWeight: FontWeight.w600),
+                //     ),
+                //   ],
+                // ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context).translate('Total'),
+                      style: GoogleFonts.lato(
+                        textStyle: TextStyle(
+                          fontSize: constraints.maxWidth * 0.045,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).translate('Subtotal'),
-                            style: GoogleFonts.lato(
-                              textStyle: TextStyle(
-                                fontSize: constraints.maxWidth * 0.045,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${0} LE',
-                            style: TextStyle(
-                                fontSize: constraints.maxWidth * 0.045,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).translate('Shipping fees'),
-                            style: GoogleFonts.lato(
-                              textStyle: TextStyle(
-                                fontSize: constraints.maxWidth * 0.045,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${0} LE',
-                            style: TextStyle(
-                                fontSize: constraints.maxWidth * 0.045,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).translate('Total'),
-                            style: GoogleFonts.lato(
-                              textStyle: TextStyle(
-                                fontSize: constraints.maxWidth * 0.045,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${context.read<CartCubit>().totalPrice} LE',
-                            style: TextStyle(
-                                fontSize: constraints.maxWidth * 0.045,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: constraints.maxHeight * 0.02),
-                      Padding(
-                        padding:  EdgeInsets.only(bottom: 95.h),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: 7,
-                              child: defaultButton(
-                                function: () {
-                                  _showAddressSelectionBottomSheet(context, true);
-                                },
-                                text: AppLocalizations.of(context)
-                                    .translate('CheckOut'),
-                              ),
-                            ),
-                          ],
+                    ),
+                    Text(
+                      '${cartProvider.getTotal()} LE',
+                      style: TextStyle(
+                          fontSize: constraints.maxWidth * 0.045,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                SizedBox(height: constraints.maxHeight * 0.02),
+                Padding(
+                  padding: EdgeInsets.only(bottom: 95.h),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 7,
+                        child: defaultButton(
+                          function: () {
+                            final cartProvider = Provider.of<CartProvider>(context, listen: false);
+                            List<ServiceModel> cartItems = cartProvider.getCartItems.values.toList();
+                            navigateTo(
+                              context,
+                              ReservationDetails(cartItems: cartItems),
+                            );
+                          },
+                          text: AppLocalizations.of(context).translate('CheckOut'),
                         ),
                       ),
                     ],
                   ),
-                );
-              },
-            );
-          }
-          return const Center(child: CupertinoActivityIndicator());
+                ),
+              ],
+            ),
+          );
         },
-      ) :
-      Padding(
-        padding:  const EdgeInsets.all(16.0),
+      )
+          : Padding(
+        padding: const EdgeInsets.all(16.0),
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -470,7 +453,7 @@ class _CartScreenState extends State<CartScreen> {
 }
 
 class CartItemTile extends StatelessWidget {
-  final Data data;
+  final ServiceData data;
   final VoidCallback onRemove;
   final Function(int) onQuantityChange;
   final BoxConstraints constraints;
@@ -486,7 +469,15 @@ class CartItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int quantity = data.quantity ?? 1;
-    double itemPrice = (double.tryParse(data.price ?? '0') ?? 0.0) * quantity;
+    double itemPrice = 0.0;
+
+    // Check if cities is not null and not empty
+    if (data.cities != null && data.cities!.isNotEmpty) {
+      // Check if pivot and price are not null
+      if (data.cities![0].pivot?.price != null) {
+        itemPrice = (double.tryParse(data.cities![0].pivot!.price.toString()) ?? 0.0) * quantity;
+      }
+    }
 
     return Card(
       margin: EdgeInsets.symmetric(
@@ -511,7 +502,7 @@ class CartItemTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    data.title ?? 'Unknown Product',
+                    data.titleAr ?? 'Unknown Product',
                     style: TextStyle(fontSize: constraints.maxWidth * 0.04),
                   ),
                   Text(
@@ -524,7 +515,7 @@ class CartItemTile extends StatelessWidget {
             Row(
               children: [
                 IconButton(
-                  onPressed: () => onQuantityChange(-1),
+                  onPressed: () => quantity > 1 ? onQuantityChange(-1) : onQuantityChange(0),
                   icon: Icon(Icons.remove_circle_outline,
                       size: constraints.maxWidth * 0.06),
                 ),
