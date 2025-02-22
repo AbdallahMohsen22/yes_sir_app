@@ -12,7 +12,6 @@ import '../../../shared/shared/app_localization.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
 import '../../product_screen/product_screen.dart';
-import '../../reservation_details/reservation_details.dart';
 
 class SubCategoriesGrid extends StatefulWidget {
   const SubCategoriesGrid({this.subNumber, this.subName, super.key});
@@ -344,11 +343,10 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
 
                           return InkWell(
                             onTap: () {
-                              // navigateTo(
-                              //   context,
-                              //   ProductScreen(serviceID: service.id!.toString()),
-                              // );
-                              navigateTo(context, ReservationDetails(serviceID: service.id!.toString()));
+                              navigateTo(
+                                context,
+                                ProductScreen(serviceID: service.id!.toString()),
+                              );
                             },
                             child: Container(
                               decoration: BoxDecoration(
