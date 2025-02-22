@@ -1,6 +1,6 @@
 // This is a generated file; do not edit or check into version control.
-FLUTTER_ROOT=E:\flutter
-FLUTTER_APPLICATION_PATH=F:\flutter_projects\vegesea-karim
+FLUTTER_ROOT=D:\Flutter\flutter_sdk\flutter_windows_3.27.4-stable\flutter
+FLUTTER_APPLICATION_PATH=D:\Flutter\flutter_project\yes_sir_app\yes_sir_app
 COCOAPODS_PARALLEL_CODE_SIGN=true
 FLUTTER_BUILD_DIR=build
 FLUTTER_BUILD_NAME=1.0.0
