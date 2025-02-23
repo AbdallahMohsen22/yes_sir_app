@@ -2,18 +2,19 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/layout/orders/track_order.dart';
 
 import '../../cubits/orders_cubit/orders_cubit.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
-// تأكد من استيراد الخدمة الصحيحة
 
 class OrderDetailScreen extends StatefulWidget {
   final int? orderId;
-  final String? address; // إضافة خاصية لتمرير العنوان
-  const OrderDetailScreen({super.key, this.orderId, this.address});
+  final String? status;
+
+  const OrderDetailScreen({super.key, this.orderId, this.status});
 
   @override
   _OrderDetailScreenState createState() => _OrderDetailScreenState();
@@ -23,18 +24,24 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   bool? isOrderDeleted;
   String? orderTybe;
   int? theOrderID;
+
+  @override
+  void initState() {
+    determineOrderID();
+    isOrderDeleted = false;
+    removeOrderNotificationID();
+    super.initState();
+  }
+
   Future<void> determineOrderID() async {
     final prefs = await SharedPreferences.getInstance();
 
     setState(() {
       if (widget.orderId != null) {
-        // الأولوية للـ widget.productID
         theOrderID = widget.orderId;
       } else if (prefs.containsKey('order_id_from_notis_screen')) {
-        // إذا كان هناك ID من شاشة الإشعارات
         theOrderID = prefs.getInt('order_id_from_notis_screen');
       } else if (prefs.containsKey('order_id')) {
-        // إذا كان هناك ID من الإشعارات المحفوظة
         theOrderID = prefs.getInt('order_id');
       } else {
         theOrderID = null;
@@ -44,7 +51,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (theOrderID != null) {
       triggerOrderCubit();
     } else {
-      print('Error: Unable to determine category Number.');
+      print('Error: Unable to determine order ID.');
     }
   }
 
@@ -57,15 +64,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     prefs.remove('order_id');
   }
 
-  String? orderStatus;
-  @override
-  void initState() {
-    determineOrderID();
-    isOrderDeleted = false;
-    removeOrderNotificationID();
-    super.initState();
-  }
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -74,18 +72,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   String _getStatusText(String? status) {
     switch (status) {
-      case 0:
-        return AppLocalizations.of(context).translate('order canceled');
-      case 1:
-        return AppLocalizations.of(context).translate('placed');
-      case 2:
-        return AppLocalizations.of(context).translate('confirmed');
-      case 3:
-        return AppLocalizations.of(context).translate('shipped');
-      case 4:
-        return AppLocalizations.of(context).translate('out for delivery');
-      case 5:
-        return AppLocalizations.of(context).translate('delivered');
+      case "pending":
+        return AppLocalizations.of(context).translate('pending');
+      case "completed":
+        return AppLocalizations.of(context).translate('completed');
+      case "cancelled":
+        return AppLocalizations.of(context).translate('cancelled');
       default:
         return AppLocalizations.of(context).translate('unknown status');
     }
@@ -93,32 +85,24 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   Color _getStatusColor(String? status) {
     switch (status) {
-      case 0:
-        return Colors.red; // ملغي
-      case 1:
-        return Colors.orange; // تم الإنشاء
-      case 2:
-        return Colors.blue; // مؤكد
-      case 3:
-        return Colors.purple; // مشحون
-      case 4:
-        return Colors.teal; // جاري التوصيل
-      case 5:
-        return Colors.green; // تم التوصيل
+      case "pending":
+        return Colors.orange;
+      case "accepted_by_worker":
+        return Colors.green;
+      case "cancelled":
+        return Colors.red;
       default:
-        return Colors.grey; // حالة غير معروفة
+        return Colors.grey;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    double height = MediaQuery.of(context).size.height;
     return BlocConsumer<OrdersCubit, OrdersState>(
       listener: (context, state) {
         if (state is DeleteOrderSuccess) {
           _showMessage(state.deleteOrderSuccessMessage);
           Navigator.pop(context);
-
           BlocProvider.of<OrdersCubit>(context).getAllOrderes();
         } else if (state is DeleteOrderFaluire) {
           _showMessage(state.deleteOrderFaluireMessage);
@@ -130,10 +114,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   alignment: Alignment.center,
                   content: Text(
                     textAlign: TextAlign.center,
-                    AppLocalizations.of(context)
-                        .translate('order cancel timeout'),
-                    style: const TextStyle(
-                        fontSize: 24, fontWeight: FontWeight.bold),
+                    AppLocalizations.of(context).translate('order cancel timeout'),
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                 ),
               );
@@ -141,7 +123,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           );
           BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
         } else if (state is GetOneOrderSuccess) {
-          // Reset isOrderDeleted when a new order is fetched
           setState(() {
             isOrderDeleted = false;
           });
@@ -154,269 +135,193 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           );
         } else if (state is GetOneOrderSuccess) {
           final order = state.order.data;
-          orderStatus = order?.status;
-          //orderTybe = order?.type.toString();
-          if (orderTybe == "0") {
-            isOrderDeleted = true;
-          } else if (orderTybe == " 1") {
-            isOrderDeleted = false;
-          }
-
           return Scaffold(
             appBar: AppBar(
+              backgroundColor: kMainColor,
               leading: IconButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  icon: const Icon(Icons.arrow_back_ios)),
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.arrow_back_ios),
+              ),
               title: Text(
                 AppLocalizations.of(context).translate('order details'),
                 style: GoogleFonts.lato(
                   textStyle: const TextStyle(
-                    // color: Color(0xFF293041),
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
             ),
-            body: Padding(
+            body: SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
-              child: ListView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Card(
-                    elevation: 4,
-                    margin: const EdgeInsets.symmetric(vertical: 10),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            ' ${AppLocalizations.of(context).translate("order id")}: ${order!.id}',
-                            style: GoogleFonts.lato(
-                              textStyle: const TextStyle(
-                                // color: Color(0xFF293041),
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${AppLocalizations.of(context).translate("price")}: ${order.totalPrice}',
-                            style: GoogleFonts.lato(
-                              textStyle: const TextStyle(
-                                // color: Color(0xFF293041),
-
-                                //letterSpacing: .5,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${AppLocalizations.of(context).translate("history")}: ${order.createdAt}',
-                            style: GoogleFonts.lato(
-                              textStyle: const TextStyle(
-                                // color: Color(0xFF293041),
-
-                                //letterSpacing: .5,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          isOrderDeleted!
-                              ? Text(
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  AppLocalizations.of(context)
-                                      .translate('order canceled'),
-                                )
-                              : Text(
-                                  _getStatusText(orderStatus),
-                                  style: GoogleFonts.lato(
-                                    textStyle: TextStyle(
-                                      color: _getStatusColor(orderStatus),
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                          isOrderDeleted!
-                              ? const SizedBox()
-                              : defaultButton(
-                                  height: height * 0.06,
-                                  function: () {
-                                    // navigateTo(
-                                    //     context,
-                                    //     TrackOrderView(
-                                    //         orderStatus: orderStatus!));
-                                  },
-                                  text: AppLocalizations.of(context)
-                                      .translate("track order"))
-                        ],
+                  // Order Summary Section
+                  _buildSection(
+                    title: AppLocalizations.of(context).translate('order details'),
+                    children: [
+                      _buildDetailRow(
+                        label: AppLocalizations.of(context).translate('order id'),
+                        value: order!.id.toString(),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Card(
-                    elevation: 4,
-                    margin: const EdgeInsets.symmetric(vertical: 10),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                              AppLocalizations.of(context).translate("address"),
-                              style: const TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.bold)),
-                          Text(
-                            widget.address ?? 'غير متوفر',
-                            style: GoogleFonts.lato(
-                              textStyle: const TextStyle(
-                                // color: Color(0xFF293041),
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
+                      _buildDetailRow(
+                        label: AppLocalizations.of(context).translate('price'),
+                        value: '${order.totalPrice} LE',
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Card(
-                    elevation: 4,
-                    margin: const EdgeInsets.symmetric(vertical: 10),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).translate("products"),
-                            style: GoogleFonts.lato(
-                              textStyle: const TextStyle(
-                                // color: Color(0xFF293041),
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: order.services?.length ?? 0,
-                            itemBuilder: (context, index) {
-                              final service = order.services![index];
-                              return ListTile(
-                                leading: service.photo != null &&
-                                    service.photo!.isNotEmpty
-                                    ? Image.network(
-                                        service.photo!,
-                                        width: 50,
-                                        height: 50,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) {
-                                          return const Icon(
-                                              Icons.image_not_supported,
-                                              size:
-                                                  50); // صورة افتراضية عند الخطأ
-                                        },
-                                      )
-                                    : const Icon(Icons.image_not_supported,
-                                        size:
-                                            50), // صورة افتراضية عند عدم وجود الصورة
-                                title: Text(
-                                  service.titleAr ?? 'منتج غير معروف',
-                                  style: GoogleFonts.lato(
-                                    textStyle: const TextStyle(
-                                      // color: Color(0xFF293041),
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  '${AppLocalizations.of(context).translate("price")}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate("quantity")}: ${service.pivot?.quantity ?? 0}',
-                                  style: GoogleFonts.lato(
-                                    textStyle: const TextStyle(
-                                      // color: Color(0xFF293041),
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
+                      _buildDetailRow(
+                        label: AppLocalizations.of(context).translate('status'),
+                        value: order.status!,
+                        valueColor: _getStatusColor(order.status),
                       ),
-                    ),
+                      _buildDetailRow(
+                        label: AppLocalizations.of(context).translate('order_createdAt'),
+                        value: formatDate(order.createdAt!),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 20),
-                  isOrderDeleted!
-                      ? const SizedBox()
-                      : Column(
-                          children: [
-                            Center(
-                                child: Text(
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                        color: Colors.red,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold),
-                                    AppLocalizations.of(context)
-                                        .translate('order cancel notify'))),
-                            defaultButton(
-                              function: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return AlertDialog(
-                                      title: Text(AppLocalizations.of(context).translate('cancel order')),
-                                      content: Text(AppLocalizations.of(context).translate('confirm_cancel_order')),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () {
-                                            Navigator.of(context).pop(); // Close the dialog without doing anything
-                                          },
-                                          child: Text(AppLocalizations.of(context).translate('no')),
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            BlocProvider.of<OrdersCubit>(context).deleteOrder(theOrderID!);
-                                            isOrderDeleted = true;
-                                            Navigator.of(context).pop(); // Close the dialog after confirmation
-                                          },
-                                          child: Text(AppLocalizations.of(context).translate('yes')),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                );
-                              },
-                              text: AppLocalizations.of(context).translate('cancel order'),
-                            )
-                          ],
+
+                  // Note Section
+                  _buildSection(
+                    title: AppLocalizations.of(context).translate('note'),
+                    children: [
+                      Text(
+                        order.note ?? 'No note available',
+                        style: GoogleFonts.lato(
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Services Section
+                  _buildSection(
+                    title: AppLocalizations.of(context).translate('services'),
+                    children: [
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: order.services?.length ?? 0,
+                        itemBuilder: (context, index) {
+                          final service = order.services![index];
+                          return ListTile(
+                            leading: service.photo != null && service.photo!.isNotEmpty
+                                ? Image.network(
+                              service.photo!,
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                            )
+                                : const Icon(Icons.image_not_supported, size: 50),
+                            title: Text(
+                              service.titleAr ?? 'Unknown Service',
+                              style: GoogleFonts.lato(
+                                textStyle: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
+                              style: GoogleFonts.lato(
+                                textStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
           );
         } else {
           return Center(
-            child: Text(AppLocalizations.of(context).translate("empty order")),
+            child: Text(AppLocalizations.of(context).translate('empty order')),
           );
         }
       },
     );
+  }
+
+  Widget _buildSection({required String title, required List<Widget> children}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            spreadRadius: 2,
+            blurRadius: 5,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: GoogleFonts.lato(
+              textStyle: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailRow({required String label, required String value, Color? valueColor}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.lato(
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: GoogleFonts.lato(
+              textStyle: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: valueColor ?? Colors.black,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String formatDate(String dateString) {
+    DateTime utcDateTime = DateTime.parse(dateString);
+    DateTime localDateTime = utcDateTime.toLocal();
+    return DateFormat('dd MMM yyyy hh:mm a').format(localDateTime);
   }
 }

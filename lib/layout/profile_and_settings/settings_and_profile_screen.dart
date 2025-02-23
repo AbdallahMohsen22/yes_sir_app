@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/my_profile.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/settings_screen.dart';
+import 'package:yes_sir/layout/root_view.dart';
 import '../../cubits/cart_cubit/cart_cubit.dart';
 import '../../cubits/profile_cubit/profile_cubit.dart';
 import '../../models/user_model.dart';
@@ -63,6 +64,12 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
               ),
             ),
           ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
         ),
       ),
       body: BlocBuilder<ProfileCubit, ProfileState>(
@@ -238,7 +245,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
 
   Widget _buildSettingsList(double maxWidth) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: maxWidth * 0.04),
+      padding: EdgeInsets.symmetric(horizontal: maxWidth * 0.04,vertical: 20.h),
       child: Column(
         children: [
           _buildSettingItem(

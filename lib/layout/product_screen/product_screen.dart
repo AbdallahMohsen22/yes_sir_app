@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/cart_cubit/cart_cubit.dart';
@@ -17,7 +18,9 @@ import 'package:yes_sir/shared/shared/components/components.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 import '../../models/one_service_model.dart';
 import '../../provider/cart_provider.dart';
+import '../../shared/shared/app_colors.dart';
 import '../../shared/shared/helper/quantity_provider.dart';
+import '../../shared/shared/shared_constants.dart';
 import '../../widgets/subtitle_text.dart';
 import '../../widgets/title_text.dart';
 
@@ -108,13 +111,9 @@ class _ProductScreenState extends State<ProductScreen> {
     final cartProvider = Provider.of<CartProvider>(context, listen: false);
     cartProvider.addServiceToCart(service: cartProduct);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${service.titleAr} ${AppLocalizations.of(context).translate("added to cart")}',
-        ),
-      ),
-    );
+    Constants.showToast(msg:'${AppLocalizations.of(context).translate("added to cart")} ${service.titleAr}',
+        gravity: ToastGravity.BOTTOM,
+        color: AppColors.green);
   }
 
   @override
@@ -147,9 +146,8 @@ class _ProductScreenState extends State<ProductScreen> {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  icon: Icon(
+                  icon: const Icon(
                     Icons.arrow_back_ios_new,
-                    size: size.width * 0.1,
                   )),
               // actions: [
               //   IconButton(
@@ -248,7 +246,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             SubtitleTextWidget(
                                 label: "${product.description_ar}"),
 
-                            SizedBox(),
+                            const SizedBox(),
                             // Row(
                             //   children: [
                             //     Text(

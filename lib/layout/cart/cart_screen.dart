@@ -23,6 +23,7 @@ import '../orders/webview_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../reservation_details/reservation_details.dart';
+import '../root_view.dart';
 
 
 class CartScreen extends StatefulWidget {
@@ -269,7 +270,6 @@ class _CartScreenState extends State<CartScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kMainColor,
-        centerTitle: false,
         title: Text(
           AppLocalizations.of(context).translate('cart'),
           style: GoogleFonts.poppins(
@@ -278,11 +278,17 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ),
         ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
+        ),
       ),
       body: token != null
           ? cartProvider.getCartItems.isEmpty
           ? Center(
-        child: Text(AppLocalizations.of(context).translate('Empty Cart')),
+        child: Text(AppLocalizations.of(context).translate('empty_cart')),
       )
           : LayoutBuilder(
         builder: (context, constraints) {
@@ -480,6 +486,7 @@ class CartItemTile extends StatelessWidget {
     }
 
     return Card(
+      color: Colors.white.withOpacity(.9),
       margin: EdgeInsets.symmetric(
           vertical: constraints.maxHeight * 0.01,
           horizontal: constraints.maxWidth * 0.02),
@@ -502,7 +509,7 @@ class CartItemTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    data.titleAr ?? 'Unknown Product',
+                    data.titleAr ?? 'Unknown Service',
                     style: TextStyle(fontSize: constraints.maxWidth * 0.04),
                   ),
                   Text(
@@ -530,7 +537,7 @@ class CartItemTile extends StatelessWidget {
             ),
             IconButton(
               onPressed: onRemove,
-              icon: Icon(Icons.delete,
+              icon: Icon(Icons.delete_sharp,
                   color: Colors.red, size: constraints.maxWidth * 0.06),
             ),
           ],

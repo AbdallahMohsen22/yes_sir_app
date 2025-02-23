@@ -80,13 +80,13 @@ class _MapScreenState extends State<MapScreen> {
               onMapCreated: _onMapCreated,
               onTap: _onMapTapped,
               initialCameraPosition: CameraPosition(
-                target: _currentLocation ?? LatLng(30.0444, 31.2357),
+                target: _currentLocation ?? const LatLng(30.0444, 31.2357),
                 zoom: 12.0,
               ),
               markers: _selectedLocation != null
                   ? {
                 Marker(
-                  markerId: MarkerId('selectedLocation'),
+                  markerId: const MarkerId('selectedLocation'),
                   position: _selectedLocation!,
                 ),
               }
@@ -97,7 +97,7 @@ class _MapScreenState extends State<MapScreen> {
             padding: const EdgeInsets.all(16.0),
             child: TextField(
               controller: _addressController,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'Enter Address',
                 border: OutlineInputBorder(),
               ),
@@ -118,7 +118,7 @@ class _MapScreenState extends State<MapScreen> {
                   const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 ),
               ),
-              child: Text('Add Address'),
+              child: const Text('Add Address'),
             ),
           ),
         ],

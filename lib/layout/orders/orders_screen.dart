@@ -11,6 +11,7 @@ import '../Auth/login.dart';
 import '../Auth/register.dart';
 import '../root_view.dart';
 import 'order_detail_screen.dart';
+import 'package:intl/intl.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -39,10 +40,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
       appBar: AppBar(
         backgroundColor: kMainColor,
         leading: IconButton(
-            onPressed: () {
-              navigateTo(context, const RootView());
-            },
-            icon: const Icon(Icons.arrow_back_ios)),
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
+        ),
         title: Text(
           AppLocalizations.of(context).translate("orders"),
           style: GoogleFonts.lato(
@@ -176,7 +178,7 @@ class OrderItem extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "#${order.id}",
+                  "${AppLocalizations.of(context).translate("order_id")}: ${order.id}",
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -200,7 +202,7 @@ class OrderItem extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              "${AppLocalizations.of(context).translate("date")}: ${order.createdAt}",
+              "${AppLocalizations.of(context).translate("order_createdAt")}: ${formatDate(order.createdAt!)}",
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 color: Colors.grey[700],
@@ -225,7 +227,7 @@ class OrderItem extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (context) => OrderDetailScreen(
                           orderId: order.id!,
-                          //address: order.address?.address ?? "",
+                          status: order.status ?? "",
                         ),
                       ),
                     );
@@ -250,5 +252,18 @@ class OrderItem extends StatelessWidget {
       default:
         return Colors.blueGrey;
     }
+  }
+
+  String formatDate(String dateString) {
+    // Parse the date string as UTC
+    DateTime utcDateTime = DateTime.parse(dateString);
+
+    // Convert UTC to local time
+    DateTime localDateTime = utcDateTime.toLocal();
+
+    // Format the local DateTime object into the desired format
+    String formattedDate = DateFormat('dd MMM yyyy hh:mm a').format(localDateTime);
+
+    return formattedDate;
   }
 }

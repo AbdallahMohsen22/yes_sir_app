@@ -17,11 +17,12 @@ class NotificationsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kMainColor,
-        // leading: IconButton(
-        //     onPressed: () {
-        //       navigateTo(context, const RootView());
-        //     },
-        //     icon: const Icon(Icons.arrow_back_ios)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
+        ),
         title: Text(
           AppLocalizations.of(context).translate('noti'),
           style: const TextStyle(fontWeight: FontWeight.bold),

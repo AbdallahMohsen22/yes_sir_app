@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:yes_sir/shared/shared/app_localization.dart';
 
 import '../../../cubits/notis_cubit/notis_cubit.dart';
 import '../../../shared/shared/components/components.dart';
@@ -152,8 +153,8 @@ class _NotiItemState extends State<NotiItem> {
             },
           );
         } else {
-          return const Center(
-            child: Text("No Notifications"),
+          return  Center(
+            child: Text(AppLocalizations.of(context).translate("no_notifications")),
           );
         }
       },

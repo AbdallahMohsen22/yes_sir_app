@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:yes_sir/layout/root_view.dart';
@@ -9,8 +10,11 @@ import '../../cubits/make_order/make_order_cuibt.dart';
 import '../../cubits/make_order/make_order_state.dart';
 import '../../models/one_service_model.dart';
 import '../../provider/cart_provider.dart';
+import '../../shared/shared/app_colors.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
+import '../../shared/shared/shared_constants.dart';
+import '../maps/map_screen.dart';
 
 class ReservationDetails extends StatefulWidget {
   final List<ServiceModel> cartItems;
@@ -54,9 +58,48 @@ class _ReservationDetailsState extends State<ReservationDetails> {
     }
   }
 
+  String? _latitude;
+  String? _longitude;
+  String? _address;
+
+
+  Future<void> _getCurrentLocation() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MapScreen(
+          onLocationSelected: (location, address) {
+            setState(() {
+              _latitude = location.latitude.toString();
+              _longitude = location.longitude.toString();
+              addressController.text = address; // Assuming you have a variable _address to store the address
+            });
+          },
+        ),
+      ),
+    );
+
+    if (result != null) {
+          Constants.showToast(msg:'تم الحصول علي موقعك',
+              gravity: ToastGravity.BOTTOM,
+              color: AppColors.green);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cartProvider = Provider.of<CartProvider>(context, listen: false);
+
+    // Group services by trade_id
+    final Map<int, List<ServiceModel>> groupedServices = {};
+    for (var item in widget.cartItems) {
+      final tradeId = item.data!.tradeId!;
+      if (!groupedServices.containsKey(tradeId)) {
+        groupedServices[tradeId] = [];
+      }
+      groupedServices[tradeId]!.add(item);
+    }
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kMainColor,
@@ -65,15 +108,18 @@ class _ReservationDetailsState extends State<ReservationDetails> {
       body: BlocConsumer<OrderCubit, OrderState>(
         listener: (context, state) {
           if (state is OrderSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Order Created Successfully!')),
-            );
+
+            Constants.showToast(msg:'Order Created Successfully!',
+                gravity: ToastGravity.BOTTOM,
+                color: AppColors.green);
+
             navigateAndFinish(context, const RootView());
             cartProvider.clearCart();
           } else if (state is OrderFailure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Error: ${state.error}')),
-            );
+
+            Constants.showToast(msg:'Error: ${state.error}',
+                gravity: ToastGravity.BOTTOM,
+                color: AppColors.red);
           }
         },
         builder: (context, state) {
@@ -90,35 +136,38 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     'تفاصيل الطلب',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  // SizedBox(height: 16),
-                  // Text(
-                  //   'الخدمات',
-                  //   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  // ),
-                  // SizedBox(height: 8),
-                  // ...widget.cartItems.map((item) => ServiceItem(
-                  //   serviceName: item.data!.titleAr ?? 'Unknown Service',
-                  //   price: item.data!.cities?.first.pivot?.price ?? 0,
-                  //   onQuantityChanged: (quantity) {
-                  //     // Handle quantity change
-                  //   },
-                  // )).toList(),
                   const SizedBox(height: 16),
-                  const Text(
-                    'العنوان',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                   Text(
+                     AppLocalizations.of(context).translate("address"),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: addressController,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'أدخل العنوان',
+                    decoration:  InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: AppLocalizations.of(context).translate("add_address"),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  ElevatedButton.icon(
+                    style: ButtonStyle(
+                      backgroundColor: MaterialStateProperty.all<Color>(Colors.white),
+                      padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      ),
+                    ),
+                    onPressed: _getCurrentLocation,
+                    label: Text(
+                      AppLocalizations.of(context)
+                          .translate("get current location"),
+                    ),
+                    icon: const Icon(Icons.my_location),
+                  ),
+
                   const SizedBox(height: 16),
-                  const Text(
-                    'تاريخ الزيارة',
+                   Text(
+                    AppLocalizations.of(context).translate("arrival_date"),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
@@ -126,7 +175,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     controller: dateController,
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(),
-                      hintText: 'اختر التاريخ',
+                      hintText: AppLocalizations.of(context).translate("enter_date"),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.calendar_today),
                         onPressed: () => _selectDate(context),
@@ -135,16 +184,16 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     readOnly: true,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'وقت الزيارة',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                   Text(
+                    AppLocalizations.of(context).translate("arrival_time"),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: timeController,
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(),
-                      hintText: 'اختر الوقت',
+                      hintText: AppLocalizations.of(context).translate("enter_time"),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.access_time),
                         onPressed: () => _selectTime(context),
@@ -153,46 +202,41 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     readOnly: true,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'تفاصيل أكثر (اختياري)',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                   Text(
+                     AppLocalizations.of(context).translate("details"),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: noteController,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: 'أضف تفاصيل إضافية',
+                    decoration:  InputDecoration(
+                      border: const OutlineInputBorder(),
+                      hintText: AppLocalizations.of(context).translate("add_details"),
                     ),
                     maxLines: 3,
                   ),
                   const SizedBox(height: 16),
-                  // Text(
-                  //   'إضافة صور (اختياري)',
-                  //   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  // ),
-                  // SizedBox(height: 8),
-                  // Add image picker widget here
-                  const SizedBox(height: 16),
                   defaultButton(
-                    function: () {
-
-                      context.read<OrderCubit>().makeOrder(
-                        tradeId: widget.cartItems.first.data!.tradeId!,
-                        note: noteController.text,
-                        visitDate: dateController.text,
-                        visitTime: timeController.text,
-                        realAddress: addressController.text,
-                        lat:"31.06665",
-                        lng:"31.06665",
-                        services: widget.cartItems.map((item) => {
-                          "service_id": item.data!.id,
-                          "quantity": item.data!.quantity,
-                        }).toList(),
-                      );
-                      log("address==>>${addressController.text}");
-                      log("tradeId==>>${widget.cartItems.first.data!.tradeId!}");
-                      //log("services==>>${services}");
+                    function: () async {
+                      // Create orders for each group of services
+                      for (var tradeId in groupedServices.keys) {
+                        final services = groupedServices[tradeId]!;
+                        await context.read<OrderCubit>().makeOrder(
+                          tradeId: tradeId,
+                          note: noteController.text,
+                          visitDate: dateController.text,
+                          visitTime: timeController.text,
+                          realAddress: addressController.text,
+                          lat: _latitude ?? "",
+                          lng: _longitude ?? "",
+                          services: services.map((item) => {
+                            "service_id": item.data!.id,
+                            "quantity": item.data!.quantity,
+                          }).toList(),
+                        );
+                        log("tradeId: $tradeId || services: $services");
+                        log("latitude: $_latitude || longitude: $_longitude");
+                      }
                     },
                     text: AppLocalizations.of(context).translate("make_order"),
                   ),
