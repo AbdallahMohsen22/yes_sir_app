@@ -20,7 +20,10 @@ class ProfileCubit extends Cubit<ProfileState> {
 
       final profile = await fetchProfileClient();
       emit(ProfileSuccess(profile));
-    } catch (error) {
+    } catch (error,stackTrace) {
+      log(error.toString());
+      log(stackTrace.toString());
+
       emit(ProfileFaluire(error.toString()));
     }
   }

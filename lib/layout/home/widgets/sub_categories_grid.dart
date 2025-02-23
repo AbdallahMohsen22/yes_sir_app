@@ -141,205 +141,215 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                 onPressed: () => Navigator.pop(context),
               ),
             ),
-            body: Column(
-              children: [
-                SizedBox(height: screenHeight * 0.02),
-                /// Sub Categories Section
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).translate('sub_categories'),
-                        style: GoogleFonts.lato(
-                          textStyle: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: screenWidth * 0.045,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                SizedBox(
-                  height: screenHeight * 0.20,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: subCategories.length,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: InkWell(
-                          onTap: () {
-                            onSubCategorySelected(
-                              subCategories[index].id!,
-                              subCategories[index].services ?? [],
-                            );
-                          },
-                          child: Column(
-                            children: [
-                              CircleAvatar(
-                                radius: screenWidth * 0.12,
-                                backgroundColor: Colors.grey.shade300,
-                                child: ClipOval(
-                                  child: CachedNetworkImage(
-                                    imageUrl: subCategories[index].photo ?? '',
-                                    placeholder: (context, url) =>
-                                    const CupertinoActivityIndicator(
-                                      color: Colors.blueAccent,
-                                    ),
-                                    errorWidget: (context, url, error) => Icon(
-                                      Icons.error,
-                                      size: screenWidth * 0.12,
-                                      color: Colors.grey,
-                                    ),
-                                    width: screenWidth * 0.12 * 2,
-                                    height: screenWidth * 0.12 * 2,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.01),
-                              Text(
-                                subCategories[index].title_ar!,
-                                style: TextStyle(
-                                  fontSize: screenWidth * 0.035,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).translate('services'),
-                        style: GoogleFonts.lato(
-                          textStyle: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: screenWidth * 0.045,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                /// Display services of the selected subcategory
-                if (selectedSubCategoryServices != null)
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  SizedBox(height: screenHeight * 0.02),
+                  /// Sub Categories Section
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.all(screenWidth * 0.04),
-                          itemCount: selectedSubCategoryServices!.length,
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 1,
-                            childAspectRatio: 0.95,
-                            crossAxisSpacing: screenWidth * 0.04,
-                            mainAxisSpacing: screenWidth * 0.04,
+                        Text(
+                          AppLocalizations.of(context).translate('sub_categories'),
+                          style: GoogleFonts.lato(
+                            textStyle: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: screenWidth * 0.045,
+                            ),
                           ),
-                          itemBuilder: (context, index) {
-                            final service = selectedSubCategoryServices![index];
-                            String price = service.cities?[index].price?.toString() ?? 'No Price';
-                            if(selectedSubCategoryServices!.isEmpty) {
-                              return const Center(child: Text("no_services_available_now"));
-                            }
-                            return InkWell(
-                              onTap: () {
-                                navigateTo(
-                                  context,
-                                  ProductScreen(serviceID: service.id!.toString()),
-                                );
-                              },
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    width: 1,
-                                    color: Colors.grey.shade300,
-                                  ),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Expanded(
-                                      flex: 5,
-                                      child: CachedNetworkImage(
-                                        imageUrl: service.photo ?? '',
-                                        placeholder: (context, url) => Shimmer.fromColors(
-                                          baseColor: Colors.grey[300]!,
-                                          highlightColor: Colors.grey[100]!,
-                                          child: Container(),
-                                        ),
-                                        errorWidget: (context, url, error) =>
-                                        const Icon(Icons.error),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsets.all(screenWidth * 0.02),
-                                      child: Column(
-                                        children: [
-                                          Text(
-                                            service.title_ar ?? "No Title",
-                                            style: TextStyle(
-                                              fontSize: screenWidth * 0.035,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          SizedBox(height: screenHeight * 0.01),
-                                          Text(
-                                            "\$ ${price}",
-                                            style: TextStyle(
-                                              color: Colors.amber,
-                                              fontSize: screenWidth * 0.035,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
                         ),
                       ],
                     ),
                   ),
+                  SizedBox(height: screenHeight * 0.02),
+                  SizedBox(
+                    height: screenHeight * 0.20,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: subCategories.length,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: InkWell(
+                            onTap: () {
+                              onSubCategorySelected(
+                                subCategories[index].id!,
+                                subCategories[index].services ?? [],
+                              );
+                            },
+                            child: Column(
+                              children: [
+                                CircleAvatar(
+                                  radius: screenWidth * 0.12,
+                                  backgroundColor: Colors.grey.shade300,
+                                  child: ClipOval(
+                                    child: CachedNetworkImage(
+                                      imageUrl: subCategories[index].photo ?? '',
+                                      placeholder: (context, url) =>
+                                      const CupertinoActivityIndicator(
+                                        color: Colors.blueAccent,
+                                      ),
+                                      errorWidget: (context, url, error) => Icon(
+                                        Icons.error,
+                                        size: screenWidth * 0.12,
+                                        color: Colors.grey,
+                                      ),
+                                      width: screenWidth * 0.12 * 2,
+                                      height: screenWidth * 0.12 * 2,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: screenHeight * 0.01),
+                                Text(
+                                  subCategories[index].title_ar!,
+                                  style: TextStyle(
+                                    fontSize: screenWidth * 0.035,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.02),
 
-                /// Services Section
-                if (services != null && services!.isNotEmpty && selectedSubCategoryServices == null)
-                  Expanded(
-                    child: Padding(
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          AppLocalizations.of(context).translate('services'),
+                          style: GoogleFonts.lato(
+                            textStyle: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: screenWidth * 0.045,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  /// Display services of the selected subcategory
+                  if (selectedSubCategoryServices != null)
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.all(screenWidth * 0.04),
+                            itemCount: selectedSubCategoryServices!.length,
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 1, // Adjust the number of columns
+                              childAspectRatio: 0.8, // Adjust the aspect ratio
+                              crossAxisSpacing: screenWidth * 0.04,
+                              mainAxisSpacing: screenWidth * 0.04,
+                            ),
+                            itemBuilder: (context, index) {
+                              final service = selectedSubCategoryServices![index];
+                              String price = 'No Price'; // Default value
+                              if (service.cities != null && service.cities!.isNotEmpty) {
+                                price = service.cities![0].price?.toString() ?? 'No Price';
+                              }
+
+                              return InkWell(
+                                onTap: () {
+                                  navigateTo(
+                                    context,
+                                    ProductScreen(serviceID: service.id!.toString()),
+                                  );
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      width: 1,
+                                      color: Colors.grey.shade300,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Expanded(
+                                        flex: 5,
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(16),
+                                          child: CachedNetworkImage(
+                                            imageUrl: service.photo ?? '',
+                                            placeholder: (context, url) => Shimmer.fromColors(
+                                              baseColor: Colors.grey[300]!,
+                                              highlightColor: Colors.grey[100]!,
+                                              child: Container(),
+                                            ),
+                                            errorWidget: (context, url, error) =>
+                                            const Icon(Icons.error),
+                                            fit: BoxFit.cover,
+                                            width: double.infinity,
+                                            height: double.infinity,
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: EdgeInsets.all(screenWidth * 0.02),
+                                        child: Column(
+                                          children: [
+                                            Text(
+                                              service.title_ar ?? "No Title",
+                                              style: TextStyle(
+                                                fontSize: screenWidth * 0.035,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            SizedBox(height: screenHeight * 0.01),
+                                            Text(
+                                              "\$ $price",
+                                              style: TextStyle(
+                                                color: Colors.amber,
+                                                fontSize: screenWidth * 0.035,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  /// Services Section
+                  if (services != null && services.isNotEmpty && selectedSubCategoryServices == null)
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
                       child: GridView.builder(
-                        padding: EdgeInsets.all(screenWidth * 0.04),
-                        itemCount: services!.length,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.all(screenWidth * 0.04),
+                        itemCount: services.length,
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 1,
-                          childAspectRatio: 0.95,
+                          crossAxisCount: 1, // Adjust the number of columns
+                          childAspectRatio: 0.8, // Adjust the aspect ratio
                           crossAxisSpacing: screenWidth * 0.04,
                           mainAxisSpacing: screenWidth * 0.04,
                         ),
                         itemBuilder: (context, index) {
-                          final service = services![index];
-                          String price = service.cities?[index].price?.toString() ?? 'No Price';
+                          final service = services[index];
+                          String price = 'No Price'; // Default value
+                          if (service.cities != null && service.cities!.isNotEmpty) {
+                            price = service.cities![0].price?.toString() ?? 'No Price';
+                          }
 
                           return InkWell(
                             onTap: () {
@@ -360,15 +370,21 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                 children: [
                                   Expanded(
                                     flex: 5,
-                                    child: CachedNetworkImage(
-                                      imageUrl: service.photo ?? '',
-                                      placeholder: (context, url) => Shimmer.fromColors(
-                                        baseColor: Colors.grey[300]!,
-                                        highlightColor: Colors.grey[100]!,
-                                        child: Container(),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(16),
+                                      child: CachedNetworkImage(
+                                        imageUrl: service.photo ?? '',
+                                        placeholder: (context, url) => Shimmer.fromColors(
+                                          baseColor: Colors.grey[300]!,
+                                          highlightColor: Colors.grey[100]!,
+                                          child: Container(),
+                                        ),
+                                        errorWidget: (context, url, error) =>
+                                        const Icon(Icons.error),
+                                        fit: BoxFit.cover,
+                                        width: double.infinity,
+                                        height: double.infinity,
                                       ),
-                                      errorWidget: (context, url, error) =>
-                                      const Icon(Icons.error),
                                     ),
                                   ),
                                   Padding(
@@ -384,7 +400,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         ),
                                         SizedBox(height: screenHeight * 0.01),
                                         Text(
-                                          "\$ ${price}",
+                                          "\$ $price",
                                           style: TextStyle(
                                             color: Colors.amber,
                                             fontSize: screenWidth * 0.035,
@@ -400,10 +416,13 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                         },
                       ),
                     ),
-                  ),
-                if (services!.isEmpty)
-                  const Expanded(child: Center(child: Text("no_services_available_now"))),
-              ],
+
+                  if (services!.isEmpty)
+                    Center(
+                      child: Text(AppLocalizations.of(context).translate("no_services_available_now")),
+                    ),
+                ],
+              ),
             ),
           );
         } else if (state is GetSubCategoriesFaluire) {

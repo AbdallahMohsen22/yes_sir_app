@@ -59,6 +59,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
     final cartProvider = Provider.of<CartProvider>(context, listen: false);
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: kMainColor,
         title: Text(AppLocalizations.of(context).translate("make_order")),
       ),
       body: BlocConsumer<OrderCubit, OrderState>(

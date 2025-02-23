@@ -118,6 +118,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         if (state is ProfileFaluire) {
           return Scaffold(
             appBar: AppBar(
+              backgroundColor: kMainColor,
               title: Text(
                 AppLocalizations.of(context).translate("my profile"),
                 style: const TextStyle(

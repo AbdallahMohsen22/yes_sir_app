@@ -9,6 +9,7 @@ import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
 import '../Auth/register.dart';
+import '../root_view.dart';
 import 'order_detail_screen.dart';
 
 class OrdersScreen extends StatefulWidget {
@@ -39,7 +40,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         backgroundColor: kMainColor,
         leading: IconButton(
             onPressed: () {
-              Navigator.of(context).pop();
+              navigateTo(context, const RootView());
             },
             icon: const Icon(Icons.arrow_back_ios)),
         title: Text(
@@ -160,6 +161,7 @@ class OrderItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: kSecondaryColor.withOpacity(.5),
       margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(15),
@@ -241,7 +243,7 @@ class OrderItem extends StatelessWidget {
     switch (status.toLowerCase()) {
       case 'pending':
         return Colors.orange;
-      case 'completed':
+      case 'accepted_by_worker':
         return Colors.green;
       case 'cancelled':
         return Colors.red;

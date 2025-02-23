@@ -134,162 +134,167 @@ class _ProductScreenState extends State<ProductScreen> {
           favorites.AddToFavoriteModel favoriteProduct =
           favorites.AddToFavoriteModel(product_id: product!.id.toString());
 
-          return SafeArea(
-            child: Scaffold(
-              appBar: AppBar(
-                leading: IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(
-                      Icons.arrow_back_ios_new,
-                      size: size.width * 0.1,
-                    )),
-                // actions: [
-                //   IconButton(
-                //     onPressed: () async {
-                //       bool? isSignInDone = false;
-                //
-                //       await SharedPreferences.getInstance().then((prefs) {
-                //         setState(() {
-                //           isSignInDone = prefs.getBool("IsSignInDone") ?? false;
-                //         });
-                //       });
-                //
-                //       if (isSignInDone == true) {
-                //         if (isFavorite) {
-                //           deleteFromFavoriteService(product.id!);
-                //         } else {
-                //           addToFavoriteService(favoriteProduct);
-                //         }
-                //
-                //         updateFavoriteStatus();
-                //       } else {
-                //         navigateTo(context, const ShopLoginScreen());
-                //       }
-                //     },
-                //     icon: Icon(
-                //       isFavorite ? Icons.favorite : Icons.favorite_border,
-                //       size: size.width * 0.085,
-                //     ),
-                //   ),
-                //   SvgPicture.asset(
-                //     "assets/images/home_icons/vertical_dots.svg",
-                //     height: size.height * 0.035,
-                //     color: Colors.white,
-                //   )
-                // ],
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                product.titleAr!,
+                style: TextStyle(
+                    fontSize: size.width * 0.05,
+                    fontWeight: FontWeight.w500),
               ),
-              body: Padding(
-                padding: EdgeInsets.symmetric(horizontal: size.width * 0.04),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade200),
-                          ),
-                          child: CachedNetworkImage(
-                            imageUrl: product.photo ?? "",
-                            errorWidget: (context, url, error) {
-                              return const Icon(Icons.error);
-                            },
-                          )),
-                      Center(
-                        child: Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(size.width * 0.055),
-                          decoration: const BoxDecoration(
-                              borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(22),
-                                  topRight: Radius.circular(22))),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                product.titleAr!,
-                                style: TextStyle(
-                                    fontSize: size.width * 0.05,
-                                    fontWeight: FontWeight.w500),
-                              ),
-                              SizedBox(height: size.height * 0.007),
-                              Text(
-                                product.titleEn!,
-                                style: TextStyle(fontSize: size.width * 0.035),
-                              ),
+              backgroundColor: kMainColor,
+              leading: IconButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: Icon(
+                    Icons.arrow_back_ios_new,
+                    size: size.width * 0.1,
+                  )),
+              // actions: [
+              //   IconButton(
+              //     onPressed: () async {
+              //       bool? isSignInDone = false;
+              //
+              //       await SharedPreferences.getInstance().then((prefs) {
+              //         setState(() {
+              //           isSignInDone = prefs.getBool("IsSignInDone") ?? false;
+              //         });
+              //       });
+              //
+              //       if (isSignInDone == true) {
+              //         if (isFavorite) {
+              //           deleteFromFavoriteService(product.id!);
+              //         } else {
+              //           addToFavoriteService(favoriteProduct);
+              //         }
+              //
+              //         updateFavoriteStatus();
+              //       } else {
+              //         navigateTo(context, const ShopLoginScreen());
+              //       }
+              //     },
+              //     icon: Icon(
+              //       isFavorite ? Icons.favorite : Icons.favorite_border,
+              //       size: size.width * 0.085,
+              //     ),
+              //   ),
+              //   SvgPicture.asset(
+              //     "assets/images/home_icons/vertical_dots.svg",
+              //     height: size.height * 0.035,
+              //     color: Colors.white,
+              //   )
+              // ],
+            ),
+            body: Padding(
+              padding: EdgeInsets.symmetric(horizontal: size.width * 0.04,vertical: size.height * 0.02),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey.shade200),
+                        ),
+                        child: CachedNetworkImage(
+                          imageUrl: product.photo ?? "",
+                          errorWidget: (context, url, error) {
+                            return const Icon(Icons.error);
+                          },
+                        )),
+                    Center(
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(size.width * 0.055),
+                        decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(22),
+                                topRight: Radius.circular(22))),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              product.titleAr!,
+                              style: TextStyle(
+                                  fontSize: size.width * 0.05,
+                                  fontWeight: FontWeight.w500),
+                            ),
+                            SizedBox(height: size.height * 0.007),
+                            Text(
+                              product.titleEn!,
+                              style: TextStyle(fontSize: size.width * 0.035),
+                            ),
 
-                              SizedBox(height: size.height * 0.02),
-                              Text(
-                                AppLocalizations.of(context).translate("price"),
-                                style: TextStyle(fontSize: size.width * 0.04),
-                              ),
-                              SizedBox(height: size.height * 0.012),
-                              Text(
-                                '${product.cities![0].pivot!.price} ${AppLocalizations.of(context).translate("currency")}',
-                                style: TextStyle(
-                                    fontSize: size.width * 0.045,
-                                    fontWeight: FontWeight.bold),
-                              ),
+                            SizedBox(height: size.height * 0.02),
+                            Text(
+                              AppLocalizations.of(context).translate("price"),
+                              style: TextStyle(fontSize: size.width * 0.04),
+                            ),
+                            SizedBox(height: size.height * 0.012),
+                            Text(
+                              '${product.cities![0].pivot!.price} ${AppLocalizations.of(context).translate("currency")}',
+                              style: TextStyle(
+                                  fontSize: size.width * 0.045,
+                                  fontWeight: FontWeight.bold),
+                            ),
 
-                              // Row(
-                              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              //   children: [
-                              //     const TitlesTextWidget(label: "About this service"),
-                              //     SubtitleTextWidget(
-                              //         label: "In ${product.description_ar}"),
-                              //   ],
-                              // ),
-                              SubtitleTextWidget(
-                                  label: "${product.description_ar}"),
+                            // Row(
+                            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            //   children: [
+                            //     const TitlesTextWidget(label: "About this service"),
+                            //     SubtitleTextWidget(
+                            //         label: "In ${product.description_ar}"),
+                            //   ],
+                            // ),
+                            SubtitleTextWidget(
+                                label: "${product.description_ar}"),
 
-                              SizedBox(),
-                              // Row(
-                              //   children: [
-                              //     Text(
-                              //       AppLocalizations.of(context)
-                              //           .translate("quantity"),
-                              //       style: TextStyle(fontSize: size.width * 0.04),
-                              //     ),
-                              //     SizedBox(width: size.width * 0.02),
-                              //     IconButton(
-                              //       onPressed: () {
-                              //         quantityProvider.decreaseQuantity(theProductID!);
-                              //       },
-                              //       icon: Icon(
-                              //         Icons.remove,
-                              //         size: size.width * 0.07,
-                              //       ),
-                              //     ),
-                              //     Text(
-                              //       quantity.toString(),
-                              //       style: TextStyle(fontSize: size.width * 0.05),
-                              //     ),
-                              //     IconButton(
-                              //       onPressed: () {
-                              //         quantityProvider.increaseQuantity(theProductID!);
-                              //       },
-                              //       icon: Icon(
-                              //         Icons.add,
-                              //         size: size.width * 0.07,
-                              //       ),
-                              //     ),
-                              //   ],
-                              // ),
-                              defaultButton(
-                                function: () {
-                                  addToCart(product, quantity);
-                                  log("quantity==>>>$quantity");
-                                  log("price==>>>${product.cities![0].pivot!.price}");
-                                },
-                                text: AppLocalizations.of(context)
-                                    .translate("add to cart"),
-                              ),
-                            ],
-                          ),
+                            SizedBox(),
+                            // Row(
+                            //   children: [
+                            //     Text(
+                            //       AppLocalizations.of(context)
+                            //           .translate("quantity"),
+                            //       style: TextStyle(fontSize: size.width * 0.04),
+                            //     ),
+                            //     SizedBox(width: size.width * 0.02),
+                            //     IconButton(
+                            //       onPressed: () {
+                            //         quantityProvider.decreaseQuantity(theProductID!);
+                            //       },
+                            //       icon: Icon(
+                            //         Icons.remove,
+                            //         size: size.width * 0.07,
+                            //       ),
+                            //     ),
+                            //     Text(
+                            //       quantity.toString(),
+                            //       style: TextStyle(fontSize: size.width * 0.05),
+                            //     ),
+                            //     IconButton(
+                            //       onPressed: () {
+                            //         quantityProvider.increaseQuantity(theProductID!);
+                            //       },
+                            //       icon: Icon(
+                            //         Icons.add,
+                            //         size: size.width * 0.07,
+                            //       ),
+                            //     ),
+                            //   ],
+                            // ),
+                            defaultButton(
+                              function: () {
+                                addToCart(product, quantity);
+                                log("quantity==>>>$quantity");
+                                log("price==>>>${product.cities![0].pivot!.price}");
+                              },
+                              text: AppLocalizations.of(context)
+                                  .translate("add to cart"),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
