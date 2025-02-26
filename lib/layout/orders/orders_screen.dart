@@ -202,7 +202,7 @@ class OrderItem extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              "${AppLocalizations.of(context).translate("order_createdAt")}: ${formatDate(order.createdAt!)}",
+              "${AppLocalizations.of(context).translate("order_createdAt")}: ${order.createdAt!}",
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 color: Colors.grey[700],

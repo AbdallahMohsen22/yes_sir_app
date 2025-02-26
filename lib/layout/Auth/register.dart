@@ -8,6 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/models/trade_model.dart';
+import 'package:yes_sir/services/trade_service.dart';
 import '../../cubits/auth_cubit/auth_cubit.dart';
 import '../../cubits/cities/city_model.dart';
 import '../../cubits/cities/city_service.dart';
@@ -150,7 +152,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   CityData? _selectedCityClient,_selectedCityWorker;
   List<CityData> _citiesClient = [];
   List<CityData> _citiesWorker = [];
-
+  List<Trade> _trades = [];
+  Trade? _selectedTrade;
   // Method to fetch cities based on selected country
   Future<void> _fetchCitiesClient(int countryId) async {
     CityService cityService = CityService();
@@ -166,11 +169,21 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
       _citiesWorker = cities;
     });
   }
-
+  Future<void> _fetchTrades() async {
+    try {
+      final trades = await fetchTrades();
+      setState(() {
+        _trades = trades;
+      });
+    } catch (e) {
+      print('Error fetching trades: $e');
+    }
+  }
   @override
   void initState() {
     super.initState();
     _loadCountries();
+    _fetchTrades();
   }
   @override
   Widget build(BuildContext context) {
@@ -846,6 +859,51 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 const SizedBox(height: 15),
                                 Container(
                                   decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: const Color(0xFFE8EFF3),
+                                  ),
+                                  child: DropdownButtonFormField<Trade>(
+                                    value: _selectedTrade,
+                                    decoration: InputDecoration(
+                                      labelText: AppLocalizations.of(context).translate("select trade"),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                      ),
+                                    ),
+                                    items: _trades.map((Trade trade) {
+                                      return DropdownMenuItem<Trade>(
+                                        value: trade,
+                                        child: Text(trade.titleAr ?? ''),
+                                      );
+                                    }).toList(),
+                                    onChanged: (Trade? newValue) {
+                                      setState(() {
+                                        _selectedTrade = newValue;
+                                      });
+                                      log("_selectedTrade==>>${_selectedTrade?.id}");
+                                      //widget.onTradeSelected(newValue?.id); // Pass the selected trade ID to the parent
+                                    },
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return 'Please select a trade';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(height: 15),
+
+                                Container(
+                                  decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
                                     color: const Color(0xFFE8EFF3),
                                   ),
@@ -993,7 +1051,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         email: workerEmailController.text,
                                         deviceToken: deviceToken,
                                         cityId: _selectedCityWorker!.id.toString(),
-                                        //clientId: "2", // Differentiate between client and worker
+                                        tradeId: _selectedTrade!.id.toString(),
                                         latitude: _latitude,
                                         longitude: _longitude,
                                       );

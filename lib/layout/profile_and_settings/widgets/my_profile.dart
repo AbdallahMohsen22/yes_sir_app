@@ -10,6 +10,10 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:yes_sir/cubits/cities/city_model.dart';
+import 'package:yes_sir/cubits/cities/city_service.dart';
+import 'package:yes_sir/cubits/countries/country_model.dart';
+import 'package:yes_sir/cubits/countries/country_service.dart';
 import '../../../cubits/profile_cubit/profile_cubit.dart';
 import '../../../models/user_model.dart';
 import '../../../shared/shared/app_colors.dart';
@@ -95,6 +99,38 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     }
   }
 
+
+  final CountryService _countryService = CountryService();
+  List<CountryData> _countries = [];
+
+
+  Future<void> _loadCountries() async {
+    List<CountryData> countries = await _countryService.fetchCountries();
+    setState(() {
+      _countries = countries;
+    });
+  }
+  CountryData? _selectedCountryClient,_selectedCountryWorker;
+  CityData? _selectedCityClient,_selectedCityWorker;
+  List<CityData> _citiesClient = [];
+  List<CityData> _citiesWorker = [];
+
+  // Method to fetch cities based on selected country
+  Future<void> _fetchCitiesClient(int countryId) async {
+    CityService cityService = CityService();
+    List<CityData> cities = await cityService.fetchCities(countryId);
+    setState(() {
+      _citiesClient = cities;
+    });
+  }
+  Future<void> _fetchCitiesWorker(int countryId) async {
+    CityService cityService = CityService();
+    List<CityData> cities = await cityService.fetchCities(countryId);
+    setState(() {
+      _citiesWorker = cities;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -104,6 +140,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       BlocProvider.of<ProfileCubit>(context).getProfileWorker() :
       BlocProvider.of<ProfileCubit>(context).getProfileClient();
     });
+    _loadCountries();
   }
 
   @override
@@ -219,7 +256,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           nameController.text = profile.name ?? "";
           phoneController.text = profile.phone ?? "";
           emailController.text = profile.email ?? "";
-
+          _latitude = profile.latitude.toString();
+          _longitude = profile.longitude.toString();
           return Scaffold(
             appBar: AppBar(
               backgroundColor: kMainColor,
@@ -245,6 +283,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     email: profile.email,
                     phone: profile.phone,
                     photo: profile.photo,
+                    cityId: profile.cityId.toString(),
+                    lng: profile.longitude.toString(),
+                    lat: profile.latitude.toString()
                   ),
                   Container(
                     width: double.infinity,
@@ -310,6 +351,98 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                 labelText: AppLocalizations.of(context).translate("confirm_password"),
                                 prefixIcon: Icons.lock_outlined,
                               ),
+
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: const Color(0xFFE8EFF3),
+                                ),
+                                child: DropdownButtonFormField<CountryData>(
+                                  value: _selectedCountryWorker,
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(context).translate("select country"),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                      borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                    ),
+                                    //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                  ),
+                                  items: _countries.map((CountryData country) {
+                                    return DropdownMenuItem<CountryData>(
+                                      value: country,
+                                      child: Text(country.title_ar ?? ''),
+                                    );
+                                  }).toList(),
+                                  onChanged: (CountryData? newValue) {
+                                    setState(() {
+                                      _selectedCountryWorker = newValue;
+                                      _selectedCityWorker = null; // Reset selected city when country changes
+                                      if (newValue != null) {
+                                        _fetchCitiesWorker(newValue.id!);
+                                      }
+                                    });
+                                  },
+                                  validator: (value) {
+                                    if (value == null) {
+                                      return 'Please select a country';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: 15),
+
+                              // City Dropdown
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: const Color(0xFFE8EFF3),
+                                ),
+                                child: DropdownButtonFormField<CityData>(
+                                  value: _selectedCityWorker,
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(context).translate("select city"),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                      borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                    ),
+                                    //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                  ),
+                                  items: _citiesWorker.map((CityData city) {
+                                    return DropdownMenuItem<CityData>(
+                                      value: city,
+                                      child: Text(city.title_ar ?? ''),
+                                    );
+                                  }).toList(),
+                                  onChanged: (CityData? newValue) {
+                                    setState(() {
+                                      _selectedCityWorker = newValue;
+                                    });
+                                  },
+                                  validator: (value) {
+                                    if (value == null) {
+                                      return 'Please select a city';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ),
                               const SizedBox(height: 10),
                               ElevatedButton.icon(
                                 style: ButtonStyle(
@@ -341,7 +474,18 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       );
                                       return;
                                     }
-
+                                    if (_latitude.toString().isEmpty &&
+                                        _longitude.toString().isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            AppLocalizations.of(context).translate("determine_your_location_first"),
+                                          ),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
                                     UserModel profile = UserModel(
                                       name: nameController.text,
                                       phone: phoneController.text,
@@ -349,7 +493,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       password: passwordController.text,
                                       latitude: _latitude,
                                       longitude: _longitude,
+                                      cityId: _selectedCityWorker?.id.toString(),
                                     );
+                                    log("_latitude==>>$_latitude || _longitude==>>$_longitude");
                                     worker==true?
                                     BlocProvider.of<ProfileCubit>(context).updateProfileWorker(profile, ""):
                                     BlocProvider.of<ProfileCubit>(context).updateProfileClient(profile, "");
@@ -470,6 +616,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     required String? email,
     required String? phone,
     required String? photo,
+    required String? cityId,
+    required String? lng,
+    required String? lat,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 10),
@@ -512,6 +661,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                           name: name,
                           email: email,
                           phone: phone,
+                          cityId: cityId,
+                          latitude: lat,
+                          longitude: lng,
                         ),
                         image.path,)
                           :
@@ -520,6 +672,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                           name: name,
                           email: email,
                           phone: phone,
+                          cityId: cityId,
+                          latitude: lat,
+                          longitude: lng,
                         ),
                         image.path,);
                     }

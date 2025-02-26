@@ -176,7 +176,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
                       _buildDetailRow(
                         label: AppLocalizations.of(context).translate('order_createdAt'),
-                        value: formatDate(order.createdAt!),
+                        value: order.createdAt!,
                       ),
                     ],
                   ),

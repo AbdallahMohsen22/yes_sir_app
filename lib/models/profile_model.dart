@@ -30,63 +30,76 @@ class Data {
   String? name;
   String? email;
   String? phone;
+  dynamic photo;
   String? emailVerifiedAt;
   int? active;
-  Null verifyCode;
+  dynamic verifyCode;
   String? deviceToken;
   String? zipcode;
-  Null address1;
-  Null address2;
-  int? cityId;
-  Null rememberToken;
-  String? createdAt;
-  String? updatedAt;
-  Null deletedAt;
   int? points;
   int? wallet;
-  dynamic photo;
+  dynamic address1;
+  dynamic address2;
+  int? cityId;
+  String? birthDate;
+  int? countryId;
+  double? latitude;
+  double? longitude;
+  dynamic rememberToken;
+  String? createdAt;
+  String? updatedAt;
+  dynamic deletedAt;
 
-  Data(
-      {this.id,
-      this.name,
-      this.email,
-      this.phone,
-      this.emailVerifiedAt,
-      this.active,
-      this.verifyCode,
-      this.deviceToken,
-      this.zipcode,
-      this.address1,
-      this.address2,
-      this.cityId,
-      this.rememberToken,
-      this.createdAt,
-      this.updatedAt,
-      this.deletedAt,
-      this.points,
-      this.wallet,
-      this.photo});
+  Data({
+    this.id,
+    this.name,
+    this.email,
+    this.phone,
+    this.photo,
+    this.emailVerifiedAt,
+    this.active,
+    this.verifyCode,
+    this.deviceToken,
+    this.zipcode,
+    this.points,
+    this.wallet,
+    this.address1,
+    this.address2,
+    this.cityId,
+    this.birthDate,
+    this.countryId,
+    this.latitude,
+    this.longitude,
+    this.rememberToken,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+  });
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     name = json['name'];
     email = json['email'];
     phone = json['phone'];
+    photo = json['photo'];
     emailVerifiedAt = json['email_verified_at'];
     active = json['active'];
     verifyCode = json['verify_code'];
     deviceToken = json['device_token'];
     zipcode = json['zipcode'];
+    points = json['points'];
+    wallet = json['wallet'];
     address1 = json['address_1'];
     address2 = json['address_2'];
     cityId = json['city_id'];
+    birthDate = json['birth_date'];
+    countryId = json['country_id'];
+    latitude = json['latitude']?.toDouble(); // Ensure latitude is a double
+    longitude = json['longitude']?.toDouble(); // Ensure longitude is a double
     rememberToken = json['remember_token'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
-    points = json['points'];
-    wallet = json['wallet'];
-    photo = json['photo'];
   }
 
   Map<String, dynamic> toJson() {
@@ -95,21 +108,25 @@ class Data {
     data['name'] = name;
     data['email'] = email;
     data['phone'] = phone;
+    data['photo'] = photo;
     data['email_verified_at'] = emailVerifiedAt;
     data['active'] = active;
     data['verify_code'] = verifyCode;
     data['device_token'] = deviceToken;
     data['zipcode'] = zipcode;
+    data['points'] = points;
+    data['wallet'] = wallet;
     data['address_1'] = address1;
     data['address_2'] = address2;
     data['city_id'] = cityId;
+    data['birth_date'] = birthDate;
+    data['country_id'] = countryId;
+    data['latitude'] = latitude;
+    data['longitude'] = longitude;
     data['remember_token'] = rememberToken;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['deleted_at'] = deletedAt;
-    data['points'] = points;
-    data['wallet'] = wallet;
-    data['photo'] = photo;
     return data;
   }
 }
