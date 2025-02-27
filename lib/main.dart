@@ -73,10 +73,14 @@ void main() async {
   token = sharedPreferences!.getString("token");
   String? deviceToken = sharedPreferences!.getString("device_token");
   city_id = sharedPreferences!.getInt("city_id");
+  worker=sharedPreferences!.getBool("worker");
+  client=sharedPreferences!.getBool("client");
   if(kDebugMode){
     log("token===>>$token");
     log("deviceToken===>>$deviceToken");
     log("city_id===>>$city_id");
+    log("Worker===>>$worker");
+    log("Client===>>$client");
   }
 
   final firebaseNotifications = FirebaseNotifications();

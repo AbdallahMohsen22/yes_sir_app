@@ -43,3 +43,21 @@ Future<OneOrderModel> fetchOrder(int orderID) async {
     throw Exception("Failed to load order");
   }
 }
+
+Future<OneOrderModel> fetchAvailableOrder(int orderID) async {
+  String? token;
+  await SharedPreferences.getInstance().then((value) {
+    token = value.getString("token");
+  });
+  final url = Uri.parse("$BASE_URL$oneAvailableOrders$orderID");
+  final response = await http.get(url, headers: {
+    "Accept": "application/json",
+    'Authorization': 'Bearer $token'
+  });
+  if (response.statusCode == 200) {
+    final jsonResponse = jsonDecode(response.body);
+    return OneOrderModel.fromJson(jsonResponse);
+  } else {
+    throw Exception("Failed to load order===>>${response.body}");
+  }
+}

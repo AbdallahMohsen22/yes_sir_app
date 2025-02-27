@@ -47,9 +47,22 @@ final class GetOneOrderSuccess extends OrdersState {
   GetOneOrderSuccess(this.order);
 }
 
-final class GetOneOrderSuccessFaluire extends OrdersState {
+final class GetOneOrderFaluire extends OrdersState {
   final String getOneFaluireMessage;
-  GetOneOrderSuccessFaluire(this.getOneFaluireMessage);
+  GetOneOrderFaluire(this.getOneFaluireMessage);
+}
+
+
+final class GetOneAvailableOrderLoading extends OrdersState {}
+
+final class GetOneAvailableOrderSuccess extends OrdersState {
+  final OneOrderModel order;
+  GetOneAvailableOrderSuccess(this.order);
+}
+
+final class GetOneAvailableOrderFaluire extends OrdersState {
+  final String getOneFaluireMessage;
+  GetOneAvailableOrderFaluire(this.getOneFaluireMessage);
 }
 
 

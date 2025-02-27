@@ -137,9 +137,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
           } else if (snapshot.hasData) {
             final orders = snapshot.data!.data;
-            if(orders!.isEmpty)
+            if(orders!.isEmpty) {
               return Center(
                   child: Text(AppLocalizations.of(context).translate("orders empty")));
+            }
             return ListView.builder(
               itemCount: orders.length ?? 0,
               itemBuilder: (context, index) {

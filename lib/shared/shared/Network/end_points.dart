@@ -19,6 +19,8 @@ const PROFILE_worker = '/workers/profile';
 const LOGOUT_worker = '/workers/logout';
 const RESET_Password_workers = '/workers/password/reset';
 const reset_with_code_workers = '/workers/password/reset_with_code';
+const available_order = '/workers/orders/available';
+const oneAvailableOrders = '/workers/orders/available/';
 
 
 const ALLBANNERS = '/all/banners';
@@ -29,6 +31,7 @@ const ONETradeWithID = '/one/trade/';
 const Myorders = '/my-orders';
 const OneOrders = '/my-order/';
 const CreateOrder = '/make-order';
+
 
 const get_one_service = '/get-one-service';
 

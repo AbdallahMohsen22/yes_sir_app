@@ -4,7 +4,6 @@ import 'package:http/http.dart' as http;
 import 'package:bloc/bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/all_orders_model.dart';
-import '../../models/create_order_model.dart';
 import '../../models/one_order_model.dart';
 import '../../services/orders_services.dart';
 import '../../shared/shared/Network/end_points.dart';
@@ -27,6 +26,7 @@ class OrdersCubit extends Cubit<OrdersState> {
 
 
   ////////////////////////////////////////////////////////////
+  ///client
   Future<void> getOneOrdere(int orderID) async {
     try {
       emit(GetOneOrderLoading());
@@ -35,7 +35,20 @@ class OrdersCubit extends Cubit<OrdersState> {
     } catch (e,stackTrace) {
       log(e.toString());
       log(stackTrace.toString());
-      emit(GetOrdersFaluire(e.toString()));
+      emit(GetOneOrderFaluire(e.toString()));
+    }
+  }
+  ////////////////////////////////////////////////////////////
+///worker
+  Future<void> getOneAvailableOrder(int orderID) async {
+    try {
+      emit(GetOneAvailableOrderLoading());
+      final order = await fetchAvailableOrder(orderID);
+      emit(GetOneAvailableOrderSuccess(order));
+    } catch (e,stackTrace) {
+      log(e.toString());
+      log(stackTrace.toString());
+      emit(GetOneAvailableOrderFaluire(e.toString()));
     }
   }
   ////////////////////////////////////////////////////////////

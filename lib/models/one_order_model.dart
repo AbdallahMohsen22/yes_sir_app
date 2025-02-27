@@ -41,7 +41,16 @@ class Data {
   String? updatedAt;
   String? totalPrice;
   String? visitDate;
+  String? visitTime;
+  String? realAddress;
+  String? lat;
+  String? lng;
+  int? workerApproval;
+  int? cityId;
+  int? countryId;
+  String? finishedAt;
   List<Service>? services;
+  Client? client;
 
   Data({
     this.id,
@@ -59,7 +68,16 @@ class Data {
     this.updatedAt,
     this.totalPrice,
     this.visitDate,
+    this.visitTime,
+    this.realAddress,
+    this.lat,
+    this.lng,
+    this.workerApproval,
+    this.cityId,
+    this.countryId,
+    this.finishedAt,
     this.services,
+    this.client,
   });
 
   Data.fromJson(Map<String, dynamic> json) {
@@ -78,12 +96,21 @@ class Data {
     updatedAt = json['updated_at'];
     totalPrice = json['total_price'];
     visitDate = json['visit_date'];
+    visitTime = json['visit_time'];
+    realAddress = json['real_address'];
+    lat = json['lat'];
+    lng = json['lng'];
+    workerApproval = json['worker_approval'];
+    cityId = json['city_id'];
+    countryId = json['country_id'];
+    finishedAt = json['finished_at'];
     if (json['services'] != null) {
       services = <Service>[];
       json['services'].forEach((v) {
         services!.add(Service.fromJson(v));
       });
     }
+    client = json['client'] != null ? Client.fromJson(json['client']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -103,8 +130,19 @@ class Data {
     data['updated_at'] = updatedAt;
     data['total_price'] = totalPrice;
     data['visit_date'] = visitDate;
+    data['visit_time'] = visitTime;
+    data['real_address'] = realAddress;
+    data['lat'] = lat;
+    data['lng'] = lng;
+    data['worker_approval'] = workerApproval;
+    data['city_id'] = cityId;
+    data['country_id'] = countryId;
+    data['finished_at'] = finishedAt;
     if (services != null) {
       data['services'] = services!.map((v) => v.toJson()).toList();
+    }
+    if (client != null) {
+      data['client'] = client!.toJson();
     }
     return data;
   }
@@ -120,6 +158,8 @@ class Service {
   int? categoryId;
   String? createdAt;
   String? updatedAt;
+  String? descriptionEn;
+  String? descriptionAr;
   Pivot? pivot;
 
   Service({
@@ -132,6 +172,8 @@ class Service {
     this.categoryId,
     this.createdAt,
     this.updatedAt,
+    this.descriptionEn,
+    this.descriptionAr,
     this.pivot,
   });
 
@@ -145,6 +187,8 @@ class Service {
     categoryId = json['category_id'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
+    descriptionEn = json['description_en'];
+    descriptionAr = json['description_ar'];
     pivot = json['pivot'] != null ? Pivot.fromJson(json['pivot']) : null;
   }
 
@@ -159,6 +203,8 @@ class Service {
     data['category_id'] = categoryId;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
+    data['description_en'] = descriptionEn;
+    data['description_ar'] = descriptionAr;
     if (pivot != null) {
       data['pivot'] = pivot!.toJson();
     }
@@ -192,6 +238,112 @@ class Pivot {
     data['service_id'] = serviceId;
     data['quantity'] = quantity;
     data['price'] = price;
+    return data;
+  }
+}
+
+class Client {
+  int? id;
+  String? name;
+  String? email;
+  String? phone;
+  String? photo;
+  String? emailVerifiedAt;
+  int? active;
+  dynamic verifyCode;
+  String? deviceToken;
+  String? zipcode;
+  int? points;
+  int? wallet;
+  dynamic address1;
+  dynamic address2;
+  int? cityId;
+  String? birthDate;
+  int? countryId;
+  double? latitude;
+  double? longitude;
+  dynamic rememberToken;
+  String? createdAt;
+  String? updatedAt;
+  dynamic deletedAt;
+
+  Client({
+    this.id,
+    this.name,
+    this.email,
+    this.phone,
+    this.photo,
+    this.emailVerifiedAt,
+    this.active,
+    this.verifyCode,
+    this.deviceToken,
+    this.zipcode,
+    this.points,
+    this.wallet,
+    this.address1,
+    this.address2,
+    this.cityId,
+    this.birthDate,
+    this.countryId,
+    this.latitude,
+    this.longitude,
+    this.rememberToken,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+  });
+
+  Client.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    name = json['name'];
+    email = json['email'];
+    phone = json['phone'];
+    photo = json['photo'];
+    emailVerifiedAt = json['email_verified_at'];
+    active = json['active'];
+    verifyCode = json['verify_code'];
+    deviceToken = json['device_token'];
+    zipcode = json['zipcode'];
+    points = json['points'];
+    wallet = json['wallet'];
+    address1 = json['address_1'];
+    address2 = json['address_2'];
+    cityId = json['city_id'];
+    birthDate = json['birth_date'];
+    countryId = json['country_id'];
+    latitude = json['latitude']?.toDouble();
+    longitude = json['longitude']?.toDouble();
+    rememberToken = json['remember_token'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+    deletedAt = json['deleted_at'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['name'] = name;
+    data['email'] = email;
+    data['phone'] = phone;
+    data['photo'] = photo;
+    data['email_verified_at'] = emailVerifiedAt;
+    data['active'] = active;
+    data['verify_code'] = verifyCode;
+    data['device_token'] = deviceToken;
+    data['zipcode'] = zipcode;
+    data['points'] = points;
+    data['wallet'] = wallet;
+    data['address_1'] = address1;
+    data['address_2'] = address2;
+    data['city_id'] = cityId;
+    data['birth_date'] = birthDate;
+    data['country_id'] = countryId;
+    data['latitude'] = latitude;
+    data['longitude'] = longitude;
+    data['remember_token'] = rememberToken;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    data['deleted_at'] = deletedAt;
     return data;
   }
 }

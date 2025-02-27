@@ -4,12 +4,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/my_profile.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/settings_screen.dart';
 import 'package:yes_sir/layout/root_view.dart';
+import 'package:yes_sir/layout/worker_orders/available_orders.dart';
 import '../../cubits/cart_cubit/cart_cubit.dart';
 import '../../cubits/profile_cubit/profile_cubit.dart';
 import '../../models/user_model.dart';
@@ -258,7 +260,19 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
               );
             },
           ),
-          _buildSettingItem(
+         worker ==true ?
+         _buildSettingItem(
+           icon: FontAwesomeIcons.listCheck,
+           label: AppLocalizations.of(context).translate("available_orders"),
+           onTap: () {
+             Navigator.push(
+               context,
+               MaterialPageRoute(builder: (context) => const AvailableOrders()),
+             );
+           },
+         )
+             :
+         _buildSettingItem(
             icon: Icons.shopping_basket_outlined,
             label: AppLocalizations.of(context).translate("my orders"),
             onTap: () {

@@ -224,8 +224,6 @@ class AuthCubit extends Cubit<AuthState> {
           email = responseBody["data"]["email"];
           phone = responseBody["data"]["phone"];
           cityId = responseBody["data"]["city_id"];
-          worker=false;
-          client=true;
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -234,7 +232,11 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("token", _token ?? "");
           await prefs.setInt("city_id", cityId ?? 1);
           await prefs.setBool("IsSignInDone", true);
+          await prefs.setBool("worker", false);
+          await prefs.setBool("client", true);
 
+          worker=prefs.getBool("worker");
+          client=prefs.getBool("client");
           token = prefs.getString("token");
           city_id = prefs.getInt("city_id");
           log("Token Saved: $token");
@@ -279,8 +281,7 @@ class AuthCubit extends Cubit<AuthState> {
           phone = responseBody["data"]["phone"];
           id_number = responseBody["data"]["id_number"];
           cityId = responseBody["data"]["city_id"];
-          worker=true;
-          client=false;
+
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -289,7 +290,11 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("token", _token ?? "");
           await prefs.setInt("city_id", cityId ?? 1);
           await prefs.setBool("IsSignInDone", true);
+          await prefs.setBool("worker", true);
+          await prefs.setBool("client", false);
 
+          worker=prefs.getBool("worker");
+          client=prefs.getBool("client");
           token = prefs.getString("token");
           city_id = prefs.getInt("city_id");
           log("Token Saved: $token");
