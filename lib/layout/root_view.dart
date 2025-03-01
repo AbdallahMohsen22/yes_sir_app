@@ -4,6 +4,7 @@ import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:yes_sir/layout/profile_and_settings/settings_and_profile_screen.dart';
+import 'package:yes_sir/layout/worker_orders/accepted_all_orders.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 import '../shared/shared/components/components.dart';
 import 'worker_orders/available_orders.dart';
@@ -30,7 +31,7 @@ class _RootViewState extends State<RootView> {
     // Initialize the screens list
     worker ==true ?
     screens = [
-      const CartScreen(),
+      const AcceptedAllOrders(),
       const NotificationsScreen(),
       const HomePage(),
       const AvailableOrders(),
@@ -114,8 +115,8 @@ class _RootViewState extends State<RootView> {
         children: screens,
       ),
       bottomNavigationBar: CurvedNavigationBar(
-        color: kMainColor, // Background color of the navigation bar
-        buttonBackgroundColor: kMainColor, // Color of the selected button
+        color:  worker==true ? kMainColorWorker : kMainColor, // Background color of the navigation bar
+        buttonBackgroundColor: worker==true ? kMainColorWorker : kMainColor, // Color of the selected button
         backgroundColor: Colors.transparent, // Transparent background
         index: currentScreen, // Current selected index
         height: kBottomNavigationBarHeight, // Height of the navigation bar

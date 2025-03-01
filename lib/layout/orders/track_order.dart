@@ -4,68 +4,78 @@ import 'package:timeline_tile/timeline_tile.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 
-
 class TrackOrderView extends StatelessWidget {
   TrackOrderView({super.key, required this.orderStatus});
-  final int orderStatus;
+  final String orderStatus;
 
   late final List<String> statusTexts;
 
   void _initStatusTexts(BuildContext context) {
     statusTexts = [
-      AppLocalizations.of(context).translate("order placed"),
-      AppLocalizations.of(context).translate("order confirmed"),
-      AppLocalizations.of(context).translate("order shipped"),
-      AppLocalizations.of(context).translate("order out of delivery"),
-      AppLocalizations.of(context).translate("order delivered"),
+      AppLocalizations.of(context).translate("pending"),
+      AppLocalizations.of(context).translate("accepted"),
+      AppLocalizations.of(context).translate("finished"),
+      // AppLocalizations.of(context).translate("order out of delivery"),
+      // AppLocalizations.of(context).translate("order delivered"),
     ];
+  }
+
+  int _getStatusIndex(String status) {
+    switch (status) {
+      case "pending":
+        return 0;
+      case "accepted_by_worker":
+        return 1;
+      case "finished":
+        return 2;
+      default:
+        return 0;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     _initStatusTexts(context);
     final height = MediaQuery.of(context).size.height;
+    final statusIndex = _getStatusIndex(orderStatus);
 
-    return SafeArea(
-      child: Scaffold(
-        floatingActionButton: const MovableFloatingButton(),
-        appBar: AppBar(
-          leading: IconButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              icon: const Icon(Icons.arrow_back_ios)),
-          title: Text(
-            AppLocalizations.of(context).translate("track order"),
-          ),
-          centerTitle: true,
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: kMainColor,
+        leading: IconButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            icon: const Icon(Icons.arrow_back_ios)),
+        title: Text(
+          AppLocalizations.of(context).translate("track order"),
         ),
-        backgroundColor: Colors.grey.shade300,
-        body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [
-              const SizedBox(height: 18),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Column(
-                  children: List.generate(statusTexts.length, (index) {
-                    return TimeLineWidget(
-                      isFirst: index == 0,
-                      isLast: index == statusTexts.length - 1,
-                      isPast: index <= orderStatus,
-                      eventText: statusTexts[index],
-                    );
-                  }),
-                ),
+      ),
+      backgroundColor: Colors.grey.shade300,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          children: [
+            const SizedBox(height: 18),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
               ),
-            ],
-          ),
+              padding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                children: List.generate(statusTexts.length, (index) {
+                  return TimeLineWidget(
+                    isFirst: index == 0,
+                    isLast: index == statusTexts.length - 1,
+                    isPast: index <= statusIndex,
+                    eventText: statusTexts[index],
+                  );
+                }),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,12 +1,18 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../cubits/approve_order_worker/approve_order_worker.dart';
+import '../../cubits/approve_order_worker/approve_order_worker_state.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
+import '../../shared/shared/constants.dart';
+import '../../shared/shared/shared_constants.dart';
+import '../root_view.dart';
 
 class AvailableOrderDetailScreen extends StatefulWidget {
   final int? orderId;
@@ -25,6 +31,7 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
 
   @override
   void initState() {
+
     // determineOrderID();
     // isOrderDeleted = false;
     // removeOrderNotificationID();
@@ -69,18 +76,6 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
     );
   }
 
-  String _getStatusText(String? status) {
-    switch (status) {
-      case "pending":
-        return AppLocalizations.of(context).translate('pending');
-      case "completed":
-        return AppLocalizations.of(context).translate('completed');
-      case "cancelled":
-        return AppLocalizations.of(context).translate('cancelled');
-      default:
-        return AppLocalizations.of(context).translate('unknown status');
-    }
-  }
 
   Color _getStatusColor(String? status) {
     switch (status) {
@@ -90,6 +85,8 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
         return Colors.green;
       case "cancelled":
         return Colors.red;
+      case "finished":
+        return Colors.purple;
       default:
         return Colors.grey;
     }
@@ -136,7 +133,7 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
           final order = state.order.data;
           return Scaffold(
             appBar: AppBar(
-              backgroundColor: kMainColor,
+              backgroundColor: worker==true ? kMainColorWorker : kMainColor,
               leading: IconButton(
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.arrow_back_ios),
@@ -174,7 +171,15 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                       ),
                       _buildDetailRow(
                         label: AppLocalizations.of(context).translate('status'),
-                        value: order.status!,
+                        value: order.status! == "accepted_by_worker"
+                            ? AppLocalizations.of(context).translate("accepted")
+                            : order.status! == "pending"
+                            ? AppLocalizations.of(context).translate("pending")
+                            : order.status! == "finished"
+                            ? AppLocalizations.of(context).translate("finished")
+                            : order.status! == "cancelled"
+                            ? AppLocalizations.of(context).translate("cancelled")
+                            : AppLocalizations.of(context).translate("unknown"),
                         valueColor: _getStatusColor(order.status),
                       ),
                       _buildDetailRow(
@@ -183,11 +188,11 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                       ),
                       _buildDetailRow(
                         label: AppLocalizations.of(context).translate('visit_date'),
-                        value: order.visitDate!,
+                        value: order.visitDate ?? "",
                       ),
                       _buildDetailRow(
                         label: AppLocalizations.of(context).translate('visit_time'),
-                        value: order.visitTime!,
+                        value: order.visitTime ?? "",
                       ),
 
                     ],
@@ -306,6 +311,40 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                         ),
                     ],
                   ),
+
+                  const SizedBox(height: 10),
+
+                  order.status == "pending" ?
+                  BlocConsumer<ApproveOrderWorkerCubit,ApproveOrderWorkerState>(
+                    listener: (context, state) {
+                      if (state is ApproveOrderWorkerSuccess) {
+
+                        Constants.showToast(
+                          msg: AppLocalizations.of(context).translate('approve_order_by_worker'),
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.green,
+                        );
+                        navigateAndFinish(context, const RootView());
+                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                      } else if (state is ApproveOrderWorkerFailure) {
+
+                        Constants.showToast(
+                          msg: state.error,
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.red,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      return defaultButton(
+                          buttonColor: Colors.green,
+                          function: () async{
+                            await BlocProvider.of<ApproveOrderWorkerCubit>(context).approveOrderWorker(order.id!);
+                          },
+                          text: AppLocalizations.of(context).translate('approve_order')
+                      );
+                    },
+                  ) : Container(),
                 ],
               ),
             ),

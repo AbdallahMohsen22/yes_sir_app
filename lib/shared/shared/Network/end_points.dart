@@ -8,6 +8,9 @@ const PROFILE_client = '/clients/profile';
 const LOGOUT = '/clients/logout';
 const RESET_Password_clients = '/clients/password/reset';
 const reset_with_code_client = '/clients/password/reset_with_code';
+const CreateOrder = '/clients/make-order';
+const finish_order = '/clients/finish-order/';
+const cancel_order = '/clients/cancel-order/';
 
 
 ///Workers
@@ -21,6 +24,9 @@ const RESET_Password_workers = '/workers/password/reset';
 const reset_with_code_workers = '/workers/password/reset_with_code';
 const available_order = '/workers/orders/available';
 const oneAvailableOrders = '/workers/orders/available/';
+const accepted_worker_orders = '/workers/all-orders';
+const accepted_worker_one_order = '/workers/one-order/';
+const approve_worker = 'approve-worker';
 
 
 const ALLBANNERS = '/all/banners';
@@ -30,7 +36,6 @@ const ALLTrades = '/all/trades';
 const ONETradeWithID = '/one/trade/';
 const Myorders = '/my-orders';
 const OneOrders = '/my-order/';
-const CreateOrder = '/make-order';
 
 
 const get_one_service = '/get-one-service';

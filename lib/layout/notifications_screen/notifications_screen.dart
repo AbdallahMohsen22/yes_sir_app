@@ -3,6 +3,7 @@ import 'package:yes_sir/layout/notifications_screen/widgets/noti_item.dart';
 
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
+import '../../shared/shared/constants.dart';
 import '../root_view.dart';
 
 
@@ -16,7 +17,7 @@ class NotificationsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kMainColor,
+        backgroundColor: worker==true ? kMainColorWorker : kMainColor,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {

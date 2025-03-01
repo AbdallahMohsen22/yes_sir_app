@@ -53,7 +53,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kMainColor,
+        backgroundColor: worker==true ? kMainColorWorker : kMainColor,
         title: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
@@ -461,7 +461,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: kSecondaryColor,
+          color: worker==true ? kMainColorWorker : kMainColor,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(

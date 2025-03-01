@@ -1,4 +1,3 @@
-// import 'package:conditional_builder/conditional_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,15 +5,14 @@ import 'package:provider/provider.dart';
 import '../../../layout/chat/chat_screen.dart';
 import '../../../services/floating_action_provider.dart';
 import '../../Shared/colors.dart';
-// import 'package:udemy_flutter/layout/shop_app/cubit/cubit.dart';
-// import 'package:udemy_flutter/modules/news_app/web_view/web_view_screen.dart';
-// import 'package:udemy_flutter/shared/cubit/cubit.dart';
-// import 'package:udemy_flutter/shared/styles/colors.dart';
 
 // const kMainColor = Color(0xFF027335);
 // const kSecondaryColor = Color(0xFFFFE6AC);
-const kMainColor = Color(0xFFFAC914);
+const kMainColor =  Color(0xFFFAC914);
 const kSecondaryColor = Color(0xFFE9E19C);   // D0E4A4  // E9E19C
+
+const kMainColorWorker =  Color(0xFF027335);
+const kSecondaryColorWorker = Color(0xFFFFE6AC);
 
 // Widget defaultFloatingButton(BuildContext context) {
 //   // final buttonPositionProvider = Provider.of<ButtonPositionProvider>(context);
@@ -110,6 +108,7 @@ class MovableFloatingButton extends StatelessWidget {
 Widget defaultButton(
         {double width = double.infinity,
         Color background = Colors.blue,
+        Color? buttonColor = kMainColor,
         bool isUpperCase = true,
         double? radius,
         double? height,
@@ -121,7 +120,7 @@ Widget defaultButton(
       height: height ?? 70.0,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius ?? 16),
-        color: kMainColor,
+        color: buttonColor,
       ),
       child: MaterialButton(
         onPressed: function as void Function()?,

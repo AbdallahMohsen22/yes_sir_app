@@ -260,7 +260,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           _longitude = profile.longitude.toString();
           return Scaffold(
             appBar: AppBar(
-              backgroundColor: kMainColor,
+              backgroundColor: worker==true ? kMainColorWorker : kMainColor,
               leading: IconButton(
                   onPressed: () {
                     Navigator.of(context).pop();
@@ -446,17 +446,20 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               const SizedBox(height: 10),
                               ElevatedButton.icon(
                                 style: ButtonStyle(
-                                  backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
+                                  backgroundColor: MaterialStateProperty.all<Color>(worker==true ? kMainColorWorker : kMainColor,),
                                   padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
                                     const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                                   ),
                                 ),
                                 onPressed: _getCurrentLocation,
                                 label: Text(
-                                  AppLocalizations.of(context)
-                                      .translate("update current location"),
+                                  AppLocalizations.of(context).translate("update current location"),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                  ),
                                 ),
-                                icon: const Icon(Icons.location_on),
+                                icon: const Icon(Icons.location_on,color: Colors.white,),
                               ),
                               const SizedBox(height: 20.0),
                               defaultButton(
@@ -569,7 +572,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           border: InputBorder.none,
           prefixIcon: Icon(
             prefixIcon,
-            color: kMainColor,
+            color: worker==true ? kMainColorWorker : kMainColor,
             size: 30,
           ),
           contentPadding: const EdgeInsets.fromLTRB(18.0, 10.0, 18.0, 10.0),

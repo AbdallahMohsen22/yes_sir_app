@@ -52,6 +52,28 @@ class OrdersCubit extends Cubit<OrdersState> {
     }
   }
   ////////////////////////////////////////////////////////////
+  Future<void> getAcceptedOrdersWorker() async {
+    try {
+      emit(GetOrdersLoading());
+      final allOrders = await fetchAllOrders();
+      emit(GetOrdersSuccess(allOrders));
+    } catch (e) {
+      emit(GetOrdersFaluire(e.toString()));
+    }
+  }
+  ////////////////////////////////////////////////////////////
+  Future<void> getOneAcceptedOrder(int orderID) async {
+    try {
+      emit(GetOneOrderLoading());
+      final order = await fetchAcceptedOrder(orderID);
+      emit(GetOneOrderSuccess(order));
+    } catch (e,stackTrace) {
+      log(e.toString());
+      log(stackTrace.toString());
+      emit(GetOneOrderFaluire(e.toString()));
+    }
+  }
+  ////////////////////////////////////////////////////////////
 
   Future<void> deleteOrder(int orderID) async {
     try {

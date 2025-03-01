@@ -60,7 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kMainColor,
+        backgroundColor: worker==true ? kMainColorWorker : kMainColor,
         title: Text(
           AppLocalizations.of(context).translate("settings"),
           style: GoogleFonts.lato(
@@ -302,7 +302,7 @@ class SettingsSection extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  color: kMainColor,
+                  color: worker==true ? kMainColorWorker : kMainColor,
                   size: screenSize.width * 0.055,
                 ),
                 SizedBox(

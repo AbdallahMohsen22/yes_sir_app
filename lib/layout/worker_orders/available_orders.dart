@@ -36,7 +36,7 @@ class _AvailableOrdersState extends State<AvailableOrders> {
     final screenWidth = screenSize.width;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kMainColor,
+        backgroundColor: worker==true ? kMainColorWorker : kMainColor,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
@@ -189,7 +189,13 @@ class OrderItem extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    order.status!,
+                    order.status! == "accepted_by_worker"
+                        ? AppLocalizations.of(context).translate("accepted")
+                        : order.status! == "pending"
+                        ? AppLocalizations.of(context).translate("pending")
+                        : order.status! == "cancelled"
+                        ? AppLocalizations.of(context).translate("cancelled")
+                        : AppLocalizations.of(context).translate("unknown"),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -208,7 +214,7 @@ class OrderItem extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              "${AppLocalizations.of(context).translate("visit_date")}: ${order.visitDate!}",
+              "${AppLocalizations.of(context).translate("visit_date")}: ${order.visitDate ?? ""}",
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 color: Colors.grey[700],
@@ -216,7 +222,7 @@ class OrderItem extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              "${AppLocalizations.of(context).translate("visit_time")}: ${order.visitTime!}",
+              "${AppLocalizations.of(context).translate("visit_time")}: ${order.visitTime ?? ""}",
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 color: Colors.grey[700],

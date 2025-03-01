@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +19,7 @@ class OrderCubit extends Cubit<OrderState> {
     required String realAddress,
     required String lng,
     required String lat,
+    File? photo,
     required List<Map<String, dynamic>> services,
   }) async {
     String? token;
@@ -35,30 +37,37 @@ class OrderCubit extends Cubit<OrderState> {
     const String url = '$BASE_URL$CreateOrder';
 
     final headers = {
-      'Content-Type': 'application/json',
       'Accept': 'application/json',
       'Authorization': 'Bearer $token', // Ensure the token is prefixed with 'Bearer'
     };
 
-    final data = {
+    // Create a FormData object for multipart/form-data
+    final formData = FormData.fromMap({
       "trade_id": tradeId,
       "note": note,
       "visit_date": visitDate,
       "visit_time": visitTime,
       "services": services,
       "real_address": realAddress,
-      "lat": lat, // You can add logic to get lat/lng
+      "lat": lat,
       "lng": lng,
-    };
+      // Add the photo file if it exists
+      if (photo != null)
+        "photo": await MultipartFile.fromFile(
+          photo.path,
+          filename: photo.path.split('/').last, // Use the file name
+        ),
+    });
+
 
     // Log the request payload for debugging
-    log("Request Payload: $data");
+    log("Request Payload: $formData");
 
     try {
       final response = await dio.post(
         url,
         options: Options(headers: headers),
-        data: data,
+        data: formData,
       );
 
       if (response.statusCode == 200) {

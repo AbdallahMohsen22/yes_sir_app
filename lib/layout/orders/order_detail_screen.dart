@@ -1,17 +1,24 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/cubits/finish_order_cuibt/finish_order_cuibt.dart';
+import 'package:yes_sir/cubits/finish_order_cuibt/finish_order_state.dart';
+import 'package:yes_sir/layout/orders/track_order.dart';
+import 'package:yes_sir/layout/root_view.dart';
+import '../../cubits/cancel_order_cubit/cancel_order_cubit.dart';
+import '../../cubits/cancel_order_cubit/cancel_order_state.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
+import '../../shared/shared/shared_constants.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final int? orderId;
   final String? status;
-
   const OrderDetailScreen({super.key, this.orderId, this.status});
 
   @override
@@ -89,6 +96,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         return Colors.green;
       case "cancelled":
         return Colors.red;
+      case "finished":
+        return Colors.purple;
       default:
         return Colors.grey;
     }
@@ -169,7 +178,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
                       _buildDetailRow(
                         label: AppLocalizations.of(context).translate('status'),
-                        value: order.status!,
+                        value: order.status! == "accepted_by_worker"
+                            ? AppLocalizations.of(context).translate("accepted")
+                            : order.status! == "pending"
+                            ? AppLocalizations.of(context).translate("pending")
+                            : order.status! == "finished"
+                            ? AppLocalizations.of(context).translate("finished")
+                            : order.status! == "cancelled"
+                            ? AppLocalizations.of(context).translate("cancelled")
+                            : AppLocalizations.of(context).translate("unknown"),
                         valueColor: _getStatusColor(order.status),
                       ),
                       _buildDetailRow(
@@ -239,6 +256,83 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 20),
+
+                  order.status == "accepted_by_worker" ?
+                  BlocConsumer<FinishOrderCubit,FinishOrderState>(
+                    listener: (context, state) {
+                      if (state is FinishOrderSuccess) {
+                        Constants.showToast(
+                          msg: state.response['msg'],
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.green,
+                        );
+
+                        navigateAndFinish(context, const RootView());
+                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                      } else if (state is FinishOrderFailure) {
+
+                        Constants.showToast(
+                          msg: state.error,
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.red,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      return defaultButton(
+                          buttonColor: Colors.green,
+                          function: () async{
+                            await BlocProvider.of<FinishOrderCubit>(context).finishOrder(order.id!);
+                          },
+                          text: AppLocalizations.of(context).translate('finish_order')
+                      );
+                    },
+                  ) : Container(),
+
+                  const SizedBox(height: 10),
+
+                  defaultButton(
+                      buttonColor: Colors.green,
+                      function: () {
+                        navigateTo(context, TrackOrderView(orderStatus: order.status!));
+                      },
+                      text: AppLocalizations.of(context).translate('track order')
+                  ),
+                  const SizedBox(height: 10),
+
+                  order.status != "canceled" ?
+                  BlocConsumer<CancelOrderCubit,CancelOrderState>(
+                    listener: (context, state) {
+                      if (state is CancelOrderSuccess) {
+
+                        Constants.showToast(
+                          msg: state.response['msg'],
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.green,
+                        );
+                        navigateAndFinish(context, const RootView());
+                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                      } else if (state is CancelOrderFailure) {
+
+                        Constants.showToast(
+                          msg: state.error,
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.red,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      return defaultButton(
+                          buttonColor: Colors.red,
+                          function: () async{
+                            await BlocProvider.of<CancelOrderCubit>(context).cancelOrder(order.id!);
+                          },
+                          text: AppLocalizations.of(context).translate('cancel_order')
+                      );
+                    },
+                  ) : Container(),
+
                 ],
               ),
             ),

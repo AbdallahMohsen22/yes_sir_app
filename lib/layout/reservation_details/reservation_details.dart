@@ -1,8 +1,10 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:yes_sir/layout/root_view.dart';
@@ -30,6 +32,8 @@ class _ReservationDetailsState extends State<ReservationDetails> {
   TextEditingController dateController = TextEditingController();
   TextEditingController timeController = TextEditingController();
   TextEditingController noteController = TextEditingController();
+  File? _selectedImage; // To store the selected image
+  final ImagePicker _picker = ImagePicker();
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -54,6 +58,15 @@ class _ReservationDetailsState extends State<ReservationDetails> {
       setState(() {
         // Format the time as HH:mm
         timeController.text = "${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}";
+      });
+    }
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    final pickedFile = await _picker.pickImage(source: source);
+    if (pickedFile != null) {
+      setState(() {
+        _selectedImage = File(pickedFile.path);
       });
     }
   }
@@ -132,9 +145,9 @@ class _ReservationDetailsState extends State<ReservationDetails> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'تفاصيل الطلب',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                   Text(
+                    AppLocalizations.of(context).translate("order details"),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                    Text(
@@ -216,14 +229,58 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     maxLines: 3,
                   ),
                   const SizedBox(height: 16),
+                  // Photo Upload Section
+                  Text(
+                    AppLocalizations.of(context).translate("upload_photo"),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      ElevatedButton(
+                        onPressed: () => _pickImage(ImageSource.camera),
+                        child: Text(AppLocalizations.of(context).translate("camera")),
+                      ),
+                      const SizedBox(width: 16),
+                      ElevatedButton(
+                        onPressed: () => _pickImage(ImageSource.gallery),
+                        child: Text(AppLocalizations.of(context).translate("gallery")),
+                      ),
+                    ],
+                  ),
+                  if (_selectedImage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: Image.file(
+                        _selectedImage!,
+                        height: 100,
+                        width: 100,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   defaultButton(
                     function: () async {
+                      if (addressController.text.isEmpty ||
+                          dateController.text.isEmpty ||
+                          timeController.text.isEmpty ||
+                          noteController.text.isEmpty ||
+                          _latitude == null ||
+                          _longitude == null) {
+                        Constants.showToast(
+                          msg: 'Please enter all fields',
+                          gravity: ToastGravity.BOTTOM,
+                          color: AppColors.red,
+                        );
+                        return;
+                      }
+
                       // Create orders for each group of services
                       for (var tradeId in groupedServices.keys) {
                         final services = groupedServices[tradeId]!;
                         await context.read<OrderCubit>().makeOrder(
                           tradeId: tradeId,
                           note: noteController.text,
+                          photo: _selectedImage,
                           visitDate: dateController.text,
                           visitTime: timeController.text,
                           realAddress: addressController.text,

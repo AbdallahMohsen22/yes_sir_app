@@ -192,7 +192,15 @@ class OrderItem extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    order.status!,
+                    order.status! == "accepted_by_worker"
+                        ? AppLocalizations.of(context).translate("accepted")
+                        : order.status! == "pending"
+                        ? AppLocalizations.of(context).translate("pending")
+                        : order.status! == "finished"
+                        ? AppLocalizations.of(context).translate("finished")
+                        : order.status! == "cancelled"
+                        ? AppLocalizations.of(context).translate("cancelled")
+                        : AppLocalizations.of(context).translate("unknown"),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -242,16 +250,18 @@ class OrderItem extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'pending':
+  Color _getStatusColor(String? status) {
+    switch (status) {
+      case "pending":
         return Colors.orange;
-      case 'accepted_by_worker':
+      case "accepted_by_worker":
         return Colors.green;
-      case 'cancelled':
+      case "cancelled":
         return Colors.red;
+      case "finished":
+        return Colors.purple;
       default:
-        return Colors.blueGrey;
+        return Colors.grey;
     }
   }
 

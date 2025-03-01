@@ -7,6 +7,7 @@ import '../models/all_orders_model.dart';
 import '../models/one_order_model.dart';
 import '../shared/shared/Network/end_points.dart';
 
+///Client
 Future<AllOrdersModel> fetchAllOrders() async {
   String? token;
   await SharedPreferences.getInstance().then((value) {
@@ -44,6 +45,7 @@ Future<OneOrderModel> fetchOrder(int orderID) async {
   }
 }
 
+///Workers
 Future<OneOrderModel> fetchAvailableOrder(int orderID) async {
   String? token;
   await SharedPreferences.getInstance().then((value) {
@@ -59,5 +61,42 @@ Future<OneOrderModel> fetchAvailableOrder(int orderID) async {
     return OneOrderModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load order===>>${response.body}");
+  }
+}
+
+Future<AllOrdersModel> fetchAcceptedOrdersWorker() async {
+  String? token;
+  await SharedPreferences.getInstance().then((value) {
+    token = value.getString("token");
+  });
+  final url = Uri.parse("$BASE_URL$accepted_worker_orders");
+  final response = await http.get(url, headers: {
+    "Accept": "application/json",
+    'Authorization': 'Bearer $token'
+  });
+  if (response.statusCode == 200) {
+    final jsonResponse = jsonDecode(response.body);
+    log("All orders==>>${jsonResponse}");
+    return AllOrdersModel.fromJson(jsonResponse);
+  } else {
+    throw Exception("Failed to load orders");
+  }
+}
+
+Future<OneOrderModel> fetchAcceptedOrder(int orderID) async {
+  String? token;
+  await SharedPreferences.getInstance().then((value) {
+    token = value.getString("token");
+  });
+  final url = Uri.parse("$BASE_URL$accepted_worker_one_order$orderID");
+  final response = await http.get(url, headers: {
+    "Accept": "application/json",
+    'Authorization': 'Bearer $token'
+  });
+  if (response.statusCode == 200) {
+    final jsonResponse = jsonDecode(response.body);
+    return OneOrderModel.fromJson(jsonResponse);
+  } else {
+    throw Exception("Failed to load order");
   }
 }
