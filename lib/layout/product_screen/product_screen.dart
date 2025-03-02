@@ -90,7 +90,7 @@ class _ProductScreenState extends State<ProductScreen> {
     prefs.remove('product_id');
   }
 
-  void addToCart(ServiceData service, int quantity, {String isPackaging = "0"}) async {
+  void addToCart(ServiceData service, int quantity) async {
     bool isSignInDone = await SharedPreferences.getInstance()
         .then((prefs) => prefs.getBool("IsSignInDone") ?? false);
 

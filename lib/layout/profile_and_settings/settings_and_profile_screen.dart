@@ -86,13 +86,15 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     padding:  EdgeInsets.symmetric(vertical: 20.h,horizontal: 5.h),
                     child: Column(
                       children: [
-                        // _buildProfileHeader(
-                        //   name: profile.name,
-                        //   email: profile.email,
-                        //   phone: profile.phone,
-                        //   photo: profile.photo,
-                        //   maxWidth: constraints.maxWidth,
-                        // ),
+                        buildProfileHeader(
+                            name: profile.name,
+                            email: profile.email,
+                            phone: profile.phone,
+                            photo: profile.photo,
+                            cityId: profile.cityId.toString(),
+                            lng: profile.longitude.toString(),
+                            lat: profile.latitude.toString()
+                        ),
                         _buildSettingsList(constraints.maxWidth),
                       ],
                     ),
@@ -120,127 +122,119 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
     );
   }
 
-  Widget _buildProfileHeader({
+  Widget buildProfileHeader({
     required String? name,
     required String? email,
     required String? phone,
     required String? photo,
-    required double maxWidth,
+    required String? cityId,
+    required String? lng,
+    required String? lat,
   }) {
-    double avatarRadius = maxWidth * 0.12;
-    double editButtonSize = maxWidth * 0.09;
-    double fontSize = maxWidth * 0.045;
-    double emailFontSize = maxWidth * 0.035;
-
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: maxWidth * 0.04),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: kMainColor,
-        ),
-        padding: EdgeInsets.all(maxWidth * 0.04),
-        child: Column(
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                CircleAvatar(
-                  radius: avatarRadius,
-                  backgroundColor: Colors.grey.shade300,
-                  child: ClipOval(
-                    child: CachedNetworkImage(
-                      imageUrl: photo ?? '',
-                      placeholder: (context, url) =>
-                      const CupertinoActivityIndicator(
-                        color: Colors.blueAccent,
-                      ),
-                      errorWidget: (context, url, error) => Icon(
-                        Icons.person,
-                        size: avatarRadius,
-                        color: Colors.grey,
-                      ),
-                      width: avatarRadius * 2,
-                      height: avatarRadius * 2,
-                      fit: BoxFit.cover,
+      padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 10),
+      child: Column(
+        children: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              CircleAvatar(
+                radius: 50,
+                backgroundColor: Colors.grey.shade300,
+                child: ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: photo ?? '',
+                    placeholder: (context, url) => const CupertinoActivityIndicator(
+                      color: Colors.blueAccent,
                     ),
+                    errorWidget: (context, url, error) => const Icon(
+                      Icons.person,
+                      size: 50,
+                      color: Colors.grey,
+                    ),
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.cover,
                   ),
                 ),
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: GestureDetector(
-                    onTap: () async {
-                      final ImagePicker picker = ImagePicker();
-                      final XFile? image =
-                      await picker.pickImage(source: ImageSource.gallery);
+              ),
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: GestureDetector(
+                  onTap: () async {
+                    final ImagePicker picker = ImagePicker();
+                    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
-                      if (image != null) {
-                        worker ==true ? context.read<ProfileCubit>().updateProfileWorker(
-                          UserModel(
-                            name: name,
-                            email: email,
-                            phone: phone,
-                          ),
-                          image.path,
-                        ) :
-                        context.read<ProfileCubit>().updateProfileClient(
-                          UserModel(
-                            name: name,
-                            email: email,
-                            phone: phone,
-                          ),
-                          image.path,
-                        );
-                      }
-                    },
-                    child: Container(
-                      width: editButtonSize,
-                      height: editButtonSize,
-                      decoration: BoxDecoration(
-                        color: Colors.blueAccent,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.camera_alt,
-                        color: Colors.white,
-                        size: editButtonSize * 0.6,
-                      ),
+                    if (image != null) {
+                      worker ==true ? context.read<ProfileCubit>().updateProfileWorker(
+                        UserModel(
+                          name: name,
+                          email: email,
+                          phone: phone,
+                          cityId: cityId,
+                          latitude: lat,
+                          longitude: lng,
+                        ),
+                        image.path,)
+                          :
+                      context.read<ProfileCubit>().updateProfileClient(
+                        UserModel(
+                          name: name,
+                          email: email,
+                          phone: phone,
+                          cityId: cityId,
+                          latitude: lat,
+                          longitude: lng,
+                        ),
+                        image.path,);
+                    }
+                  },
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.blueAccent,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt,
+                      color: Colors.white,
+                      size: 20,
                     ),
                   ),
                 ),
-              ],
-            ),
-            SizedBox(height: maxWidth * 0.025),
-            Text(
-              name ?? "Name",
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  color: Colors.white,
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.bold,
-                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            name ?? "Name",
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
               ),
             ),
-            Text(
-              email ?? 'example@email.com',
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  color: Colors.white70,
-                  fontSize: emailFontSize,
-                ),
+          ),
+          Text(
+            email ?? 'example@email.com',
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

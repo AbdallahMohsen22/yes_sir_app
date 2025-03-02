@@ -117,11 +117,10 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => MapScreen(
-          onLocationSelected: (location, address) {
+          onLocationSelected: (location) {
             setState(() {
               _latitude = location.latitude.toString();
               _longitude = location.longitude.toString();
-              _address = address; // Assuming you have a variable _address to store the address
             });
           },
         ),

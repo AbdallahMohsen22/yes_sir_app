@@ -4,7 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:yes_sir/shared/shared/components/components.dart';
 
 class MapScreen extends StatefulWidget {
-  final Function(LatLng, String) onLocationSelected;
+  final Function(LatLng) onLocationSelected;
 
   const MapScreen({Key? key, required this.onLocationSelected}) : super(key: key);
 
@@ -15,7 +15,7 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   late GoogleMapController mapController;
   LatLng? _selectedLocation;
-  TextEditingController _addressController = TextEditingController();
+  //TextEditingController _addressController = TextEditingController();
   LatLng? _currentLocation;
 
   @override
@@ -93,22 +93,22 @@ class _MapScreenState extends State<MapScreen> {
                   : {},
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: TextField(
-              controller: _addressController,
-              decoration: const InputDecoration(
-                labelText: 'Enter Address',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ),
+          // Padding(
+          //   padding: const EdgeInsets.all(16.0),
+          //   child: TextField(
+          //     controller: _addressController,
+          //     decoration: const InputDecoration(
+          //       labelText: 'Enter Address',
+          //       border: OutlineInputBorder(),
+          //     ),
+          //   ),
+          // ),
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: ElevatedButton(
               onPressed: () {
-                if (_selectedLocation != null && _addressController.text.isNotEmpty) {
-                  widget.onLocationSelected(_selectedLocation!, _addressController.text);
+                if (_selectedLocation != null) {
+                  widget.onLocationSelected(_selectedLocation!);
                   Navigator.pop(context);
                 }
               },

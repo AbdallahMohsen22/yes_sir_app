@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
@@ -8,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/layout/cart/success_view.dart';
 import 'package:yes_sir/models/one_service_model.dart';
 import 'dart:convert';
-import '../../cubits/cart_cubit/cart_cubit.dart';
 import '../../provider/cart_provider.dart';
 import '../../services/address_services.dart';
 import '../../shared/shared/Network/end_points.dart';
@@ -21,7 +19,6 @@ import '../orders/payment_form_screen.dart';
 import '../orders/shipping_address_screen.dart';
 import '../orders/webview_screen.dart';
 import 'package:provider/provider.dart';
-
 import '../reservation_details/reservation_details.dart';
 import '../root_view.dart';
 
@@ -37,228 +34,6 @@ class _CartScreenState extends State<CartScreen> {
   bool isDonateSelected = false;
   double vaccumPrice = 0.0;
   bool isVaccumSelected = false;
-
-  Future<void> createOrder(
-      String addressId,
-      String paymentType,
-      ) async {
-    if (!context.mounted) return;
-
-    final cartProvider = Provider.of<CartProvider>(context, listen: false);
-    if (cartProvider.getCartItems.isEmpty) {
-      return;
-    }
-
-    String? token = await SharedPreferences.getInstance()
-        .then((value) => value.getString("token"));
-
-    var requestData = {
-      'address_id': addressId,
-      'payment_type': paymentType,
-    };
-
-    final services = cartProvider.getCartItems.values.toList();
-    for (int i = 0; i < services.length; i++) {
-      requestData['services[$i][id]'] = services[i].data!.id.toString();
-      requestData['services[$i][amount]'] = services[i].data!.quantity.toString();
-    }
-
-    try {
-      final response = await http.post(
-        Uri.parse('$BASE_URL/order'),
-        body: requestData,
-        headers: {
-          "Accept": "application/json",
-          'Authorization': 'Bearer $token'
-        },
-      );
-
-      if (response.statusCode == 200) {
-        final responseData = jsonDecode(response.body);
-        if (responseData['status'] == true) {
-          cartProvider.clearCart();
-
-          if (paymentType == 'online') {
-            String paymentLink = responseData['data']['link'];
-            if (context.mounted) {
-              _openPaymentLink(paymentLink);
-            }
-          }
-        }
-      }
-    } catch (e, stackTrace) {
-      print('Error: ${e.toString()}');
-      print('Error: ${stackTrace.toString()}');
-    }
-  }
-
-  void _openPaymentLink(String link) {
-    if (!context.mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => WebViewScreen(link: link),
-      ),
-    );
-  }
-
-  void _showPaymentTypeSelection(BuildContext context, String addressId) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(AppLocalizations.of(context).translate('payment method')),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Card(
-                child: ListTile(
-                  title: Text(AppLocalizations.of(context)
-                      .translate('cash on delivery')),
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () async {
-                    Navigator.pop(context);
-                    navigateTo(context, const SuccessView());
-
-                    await Future.delayed(const Duration(milliseconds: 100));
-                    createOrder(
-                      addressId,
-                      'cash',
-                    );
-                  },
-                ),
-              ),
-              Card(
-                child: ListTile(
-                  title: Text(
-                      AppLocalizations.of(context).translate('online payment')),
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () async {
-                    Navigator.pop(context);
-                    navigateTo(context, const PaymentFormScreen());
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _showAddressSelectionBottomSheet(
-      BuildContext context, bool isDonate) async {
-    final addresses = await fetchAllAddresses();
-    if (!mounted) return;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.6,
-          minChildSize: 0.3,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)
-                        .translate('choose an address or payment method'),
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Center(
-                      child: defaultButton(
-                          function: () {
-                            Navigator.pop(context);
-                            navigateTo(
-                                context, const ShippingAddressScreen());
-                          },
-                          text: AppLocalizations.of(context)
-                              .translate('add new address'))),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Expanded(
-                            child: isDonate == true
-                                ? ListView.builder(
-                              controller: scrollController,
-                              itemCount: addresses.data!.length,
-                              itemBuilder: (context, index) {
-                                final address = addresses.data![index];
-                                return Column(
-                                  children: [
-                                    Card(
-                                      margin:
-                                      const EdgeInsets.symmetric(
-                                          vertical: 8.0),
-                                      child: ListTile(
-                                        title: Text(
-                                          address.address!,
-                                          style: const TextStyle(
-                                              fontWeight:
-                                              FontWeight.w600),
-                                        ),
-                                        trailing: const Icon(
-                                            Icons.arrow_forward_ios),
-                                        onTap: () {
-                                          Navigator.pop(context);
-                                          _showPaymentTypeSelection(
-                                              context,
-                                              address.id!.toString());
-                                        },
-                                      ),
-                                    ),
-                                    const SizedBox(height: 40),
-                                    defaultButton(
-                                      function: () {
-                                        _showAddressSelectionBottomSheet(
-                                            context, false);
-                                      },
-                                      text: AppLocalizations.of(context)
-                                          .translate('Donate'),
-                                    ),
-                                  ],
-                                );
-                              },
-                            )
-                                : ListView.builder(
-                              padding: const EdgeInsets.symmetric(vertical: 20),
-                              controller: scrollController,
-                              itemCount: 1,
-                              itemBuilder: (context, index) {
-                                final address = addresses.data![index];
-                                return defaultButton(
-                                    function: () {
-                                      Navigator.pop(context);
-                                      _showPaymentTypeSelection(context,
-                                          address.id!.toString());
-                                    },
-                                    text: AppLocalizations.of(context)
-                                        .translate('donate now'));
-                              },
-                            )),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {

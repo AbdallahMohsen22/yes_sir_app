@@ -23,6 +23,7 @@ import '../../../shared/shared/constants.dart';
 import '../../../shared/shared/shared_constants.dart';
 import '../../Auth/login.dart';
 import '../../Auth/register.dart';
+import '../../maps/map_screen.dart';
 
 class MyProfileScreen extends StatefulWidget {
   const MyProfileScreen({super.key});
@@ -44,58 +45,79 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   String? _longitude;
 
   // Function to get the current position
+  // Future<void> _getCurrentLocation() async {
+  //   // Check if location services are enabled
+  //   bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  //   if (!serviceEnabled) {
+  //
+  //     Constants.showToast(msg:'Location services are disabled. Please enable them',
+  //         gravity: ToastGravity.BOTTOM,
+  //         color: AppColors.red);
+  //     return;
+  //   }
+  //
+  //   // Check location permissions
+  //   LocationPermission permission = await Geolocator.checkPermission();
+  //   if (permission == LocationPermission.denied) {
+  //     permission = await Geolocator.requestPermission();
+  //     if (permission == LocationPermission.denied) {
+  //
+  //       Constants.showToast(msg:'Location permissions are denied.',
+  //           gravity: ToastGravity.BOTTOM,
+  //           color: AppColors.red);
+  //       return;
+  //     }
+  //   }
+  //
+  //   if (permission == LocationPermission.deniedForever) {
+  //
+  //     Constants.showToast(msg:'Location permissions are permanently denied.',
+  //         gravity: ToastGravity.BOTTOM,
+  //         color: AppColors.red);
+  //
+  //     return;
+  //   }
+  //
+  //   // Fetch the current position
+  //   try {
+  //     Position position = await Geolocator.getCurrentPosition(
+  //       desiredAccuracy: LocationAccuracy.high,
+  //     );
+  //
+  //     setState(() {
+  //       _latitude = position.latitude.toString();
+  //       _longitude = position.longitude.toString();
+  //     });
+  //
+  //     Constants.showToast(msg:'تم الحصول علي موقعك',
+  //         gravity: ToastGravity.BOTTOM,
+  //         color: AppColors.green);
+  //   } catch (e) {
+  //
+  //     Constants.showToast(msg:'Failed to fetch location: $e',
+  //         gravity: ToastGravity.BOTTOM,
+  //         color: AppColors.red);
+  //   }
+  // }
   Future<void> _getCurrentLocation() async {
-    // Check if location services are enabled
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MapScreen(
+          onLocationSelected: (location) {
+            setState(() {
+              _latitude = location.latitude.toString();
+              _longitude = location.longitude.toString();
+            });
+          },
+        ),
+      ),
+    );
 
-      Constants.showToast(msg:'Location services are disabled. Please enable them',
-          gravity: ToastGravity.BOTTOM,
-          color: AppColors.red);
-      return;
-    }
-
-    // Check location permissions
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-
-        Constants.showToast(msg:'Location permissions are denied.',
-            gravity: ToastGravity.BOTTOM,
-            color: AppColors.red);
-        return;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-
-      Constants.showToast(msg:'Location permissions are permanently denied.',
-          gravity: ToastGravity.BOTTOM,
-          color: AppColors.red);
-
-      return;
-    }
-
-    // Fetch the current position
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
-      setState(() {
-        _latitude = position.latitude.toString();
-        _longitude = position.longitude.toString();
-      });
-
+    if (result != null) {
       Constants.showToast(msg:'تم الحصول علي موقعك',
           gravity: ToastGravity.BOTTOM,
           color: AppColors.green);
-    } catch (e) {
-
-      Constants.showToast(msg:'Failed to fetch location: $e',
-          gravity: ToastGravity.BOTTOM,
-          color: AppColors.red);
     }
   }
 

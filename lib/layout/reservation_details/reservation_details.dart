@@ -81,11 +81,10 @@ class _ReservationDetailsState extends State<ReservationDetails> {
       context,
       MaterialPageRoute(
         builder: (context) => MapScreen(
-          onLocationSelected: (location, address) {
+          onLocationSelected: (location) {
             setState(() {
               _latitude = location.latitude.toString();
               _longitude = location.longitude.toString();
-              addressController.text = address; // Assuming you have a variable _address to store the address
             });
           },
         ),
