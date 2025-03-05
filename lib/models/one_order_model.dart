@@ -53,10 +53,11 @@ class Data {
   int? addToReport;
   List<Service>? services;
   Client? client;
-  List<dynamic>? logs; // List of logs (currently empty)
-  Worker? worker; // Worker details
-  Trade? trade; // Trade details
-  List<dynamic>? products; // List of products (currently empty)
+  List<Log>? logs; // Updated to use the Log class
+  Worker? worker;
+  Trade? trade;
+  List<Product>? products; // Updated to use the Product class
+
 
   Data({
     this.id,
@@ -124,11 +125,21 @@ class Data {
         services!.add(Service.fromJson(v));
       });
     }
-    logs = json['logs'] ?? []; // Initialize logs as an empty list
+    if (json['logs'] != null) {
+      logs = <Log>[];
+      json['logs'].forEach((v) {
+        logs!.add(Log.fromJson(v));
+      });
+    }
     worker = json['worker'] != null ? Worker.fromJson(json['worker']) : null;
     client = json['client'] != null ? Client.fromJson(json['client']) : null;
     trade = json['trade'] != null ? Trade.fromJson(json['trade']) : null;
-    products = json['products'] ?? []; // Initialize products as an empty list
+    if (json['products'] != null) {
+      products = <Product>[];
+      json['products'].forEach((v) {
+        products!.add(Product.fromJson(v));
+      });
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -161,7 +172,9 @@ class Data {
     if (services != null) {
       data['services'] = services!.map((v) => v.toJson()).toList();
     }
-    data['logs'] = logs;
+    if (logs != null) {
+      data['logs'] = logs!.map((v) => v.toJson()).toList();
+    }
     if (worker != null) {
       data['worker'] = worker!.toJson();
     }
@@ -171,7 +184,9 @@ class Data {
     if (trade != null) {
       data['trade'] = trade!.toJson();
     }
-    data['products'] = products;
+    if (products != null) {
+      data['products'] = products!.map((v) => v.toJson()).toList();
+    }
     return data;
   }
 }
@@ -552,6 +567,106 @@ class Client {
     data['updated_at'] = updatedAt;
     data['deleted_at'] = deletedAt;
     data['rate'] = rate;
+    return data;
+  }
+}
+
+class Log {
+  int? id;
+  int? orderId;
+  String? orderStatus;
+  String? status;
+  String? changedAt;
+  String? changerType;
+  int? changerId;
+  String? createdAt;
+  String? updatedAt;
+
+  Log({
+    this.id,
+    this.orderId,
+    this.orderStatus,
+    this.status,
+    this.changedAt,
+    this.changerType,
+    this.changerId,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  Log.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    orderId = json['order_id'];
+    orderStatus = json['order_status'];
+    status = json['status'];
+    changedAt = json['changed_at'];
+    changerType = json['changer_type'];
+    changerId = json['changer_id'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['order_id'] = orderId;
+    data['order_status'] = orderStatus;
+    data['status'] = status;
+    data['changed_at'] = changedAt;
+    data['changer_type'] = changerType;
+    data['changer_id'] = changerId;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    return data;
+  }
+}
+
+class Product {
+  int? id;
+  int? orderId;
+  int? workerId;
+  String? name;
+  dynamic amount;
+  String? price;
+  int? clientApproved;
+  String? createdAt;
+  String? updatedAt;
+
+  Product({
+    this.id,
+    this.orderId,
+    this.workerId,
+    this.name,
+    this.amount,
+    this.price,
+    this.clientApproved,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  Product.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    orderId = json['order_id'];
+    workerId = json['worker_id'];
+    name = json['name'];
+    amount = json['amount'];
+    price = json['price'];
+    clientApproved = json['client_approved'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['order_id'] = orderId;
+    data['worker_id'] = workerId;
+    data['name'] = name;
+    data['amount'] = amount;
+    data['price'] = price;
+    data['client_approved'] = clientApproved;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
     return data;
   }
 }

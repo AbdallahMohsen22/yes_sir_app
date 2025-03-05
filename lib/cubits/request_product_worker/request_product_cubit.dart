@@ -12,7 +12,7 @@ class RequestProductCubit extends Cubit<RequestProductState> {
 
   Future<void> requestProductWorker({
     required int orderId,
-    required int price,
+    required double price,
     required String name,
   }) async {
     String? token;
@@ -51,6 +51,7 @@ class RequestProductCubit extends Cubit<RequestProductState> {
       );
 
       if (response.statusCode == 200) {
+        log("Request product ==>> ${response.data}");
         emit(RequestProductSuccess(response.data));
       } else {
         emit(RequestProductFailure(response.statusMessage ?? "Unknown error"));

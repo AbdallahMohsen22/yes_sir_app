@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/approve_order_worker/approve_order_worker_state.dart';
+import 'package:yes_sir/cubits/request_product_worker/request_product_state.dart';
 import 'package:yes_sir/layout/orders/track_order.dart';
 import 'package:yes_sir/layout/rating/rate_client.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
@@ -323,62 +324,84 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
 
                   /// Add the Request Tools Section
                   order.status == "accepted_by_worker" && order.canAddProduct == 1 ?
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('request_tools'),
-                    children: [
-                      TextFormField(
-                        controller: _requestDescriptionController,
-                        maxLines: 4,
+                  BlocConsumer<RequestProductCubit,RequestProductState>(
+                    listener: (context, state) {
+                      if (state is RequestProductSuccess) {
 
-                        decoration: InputDecoration(
-                          alignLabelWithHint: true,
-                          labelText: AppLocalizations.of(context).translate('description'),
-                          border: const OutlineInputBorder(),
-                          hintText: "\n مثال: مسامير10 سم = 20 ج",
-                          hintStyle: TextStyle(color: Colors.grey),
-                          hintMaxLines: 4
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      TextFormField(
-                        controller: _requestPriceController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).translate('total_price'),
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Center(
-                        child: defaultButton(
-                          buttonColor: Colors.blue,
-                          function: () async {
-                            if (_requestDescriptionController.text.isEmpty || _requestPriceController.text.isEmpty) {
-                              _showMessage(AppLocalizations.of(context).translate('fill_all_fields'));
-                              return;
-                            }
+                        Constants.showToast(
+                          msg: state.response['msg'],
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.green,
+                        );
 
-                            final price = int.tryParse(_requestPriceController.text);
-                            if (price == null) {
-                              _showMessage(AppLocalizations.of(context).translate('invalid_price'));
-                              return;
-                            }
+                      } else if (state is RequestProductFailure) {
 
-                            // Call the RequestProductCubit to send the request
-                            await context.read<RequestProductCubit>().requestProductWorker(
-                              orderId: order.id!,
-                              price: price,
-                              name: _requestDescriptionController.text,
-                            );
-                            log("name= ${_requestDescriptionController.text} || price= $price");
-                            // Clear the fields after submission
-                            _requestDescriptionController.clear();
-                            _requestPriceController.clear();
-                          },
-                          text: AppLocalizations.of(context).translate('submit_request'),
-                        ),
-                      ),
-                    ],
+                        Constants.showToast(
+                          msg: state.error,
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.red,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      return _buildSection(
+                        title: AppLocalizations.of(context).translate('request_tools'),
+                        children: [
+                          TextFormField(
+                            controller: _requestDescriptionController,
+                            maxLines: 4,
+
+                            decoration: InputDecoration(
+                                alignLabelWithHint: true,
+                                labelText: AppLocalizations.of(context).translate('description'),
+                                border: const OutlineInputBorder(),
+                                hintText: "\n مثال: مسامير10 سم = 20 ج",
+                                hintStyle: TextStyle(color: Colors.grey),
+                                hintMaxLines: 4
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextFormField(
+                            controller: _requestPriceController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context).translate('total_price'),
+                              border: const OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Center(
+                            child: defaultButton(
+                              buttonColor: Colors.blue,
+                              function: () async {
+                                if (_requestDescriptionController.text.isEmpty || _requestPriceController.text.isEmpty) {
+                                  _showMessage(AppLocalizations.of(context).translate('fill_all_fields'));
+                                  return;
+                                }
+
+                                final price = double.tryParse(_requestPriceController.text);
+                                if (price == null) {
+                                  _showMessage(AppLocalizations.of(context).translate('invalid_price'));
+                                  return;
+                                }
+
+                                // Call the RequestProductCubit to send the request
+                                await context.read<RequestProductCubit>().requestProductWorker(
+                                  orderId: order.id!,
+                                  price: price,
+                                  name: _requestDescriptionController.text,
+                                );
+                                log("name= ${_requestDescriptionController.text} || price= $price");
+                                // Clear the fields after submission
+                                _requestDescriptionController.clear();
+                                _requestPriceController.clear();
+                              },
+                              text: AppLocalizations.of(context).translate('submit_request'),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ) : Container(),
 
                   const SizedBox(height: 20),
