@@ -1,6 +1,6 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=D:\Flutter\flutter_sdk\flutter_windows_3.27.4-stable\flutter"
+export "FLUTTER_ROOT=D:\Flutter\flutter_sdk\flutter_windows_3.29.0-stable\flutter"
 export "FLUTTER_APPLICATION_PATH=D:\Flutter\flutter_project\yes_sir_app\yes_sir_app"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_BUILD_DIR=build"

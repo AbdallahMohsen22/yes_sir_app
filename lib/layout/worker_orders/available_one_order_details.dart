@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../cubits/approve_order_worker/approve_order_worker.dart';
+import '../../cubits/approve_order_worker/approve_order_worker_cubit.dart';
 import '../../cubits/approve_order_worker/approve_order_worker_state.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
 import '../../shared/shared/app_localization.dart';
@@ -73,22 +73,6 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
-  }
-
-
-  Color _getStatusColor(String? status) {
-    switch (status) {
-      case "pending":
-        return Colors.orange;
-      case "accepted_by_worker":
-        return Colors.green;
-      case "cancelled":
-        return Colors.red;
-      case "finished":
-        return Colors.purple;
-      default:
-        return Colors.grey;
-    }
   }
 
   @override
@@ -174,6 +158,10 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                             ? AppLocalizations.of(context).translate("accepted")
                             : order.status! == "pending"
                             ? AppLocalizations.of(context).translate("pending")
+                            : order.status! == "start"
+                            ? AppLocalizations.of(context).translate("start")
+                            : order.status! == "end"
+                            ? AppLocalizations.of(context).translate("end")
                             : order.status! == "finished"
                             ? AppLocalizations.of(context).translate("finished")
                             : order.status! == "cancelled"
@@ -198,7 +186,7 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                   ),
                   const SizedBox(height: 20),
 
-                  // Note Section
+                  /// Note Section
                   _buildSection(
                     title: AppLocalizations.of(context).translate('note_client'),
                     children: [
@@ -260,7 +248,7 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
 
                   const SizedBox(height: 20),
 
-                  // Client Information Section
+                  /// Client Information Section
                   _buildSection(
                     title: AppLocalizations.of(context).translate('client_information'),
                     children: [
@@ -288,14 +276,6 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                               label: AppLocalizations.of(context).translate('phone'),
                               value: order.client!.phone ?? 'Unknown',
                             ),
-                            // _buildDetailRow(
-                            //   label: AppLocalizations.of(context).translate('city_id'),
-                            //   value: order.client!.cityId?.toString() ?? 'Unknown',
-                            // ),
-                            // _buildDetailRow(
-                            //   label: AppLocalizations.of(context).translate('country_id'),
-                            //   value: order.client!.countryId?.toString() ?? 'Unknown',
-                            // ),
                           ],
                         )
                       else
@@ -313,13 +293,14 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
 
                   const SizedBox(height: 10),
 
+                  /// Approve Order Worker
                   order.status == "pending" ?
                   BlocConsumer<ApproveOrderWorkerCubit,ApproveOrderWorkerState>(
                     listener: (context, state) {
                       if (state is ApproveOrderWorkerSuccess) {
 
                         Constants.showToast(
-                          msg: AppLocalizations.of(context).translate('approve_order_by_worker'),
+                          msg: state.response['msg'],
                           gravity: ToastGravity.BOTTOM,
                           color: Colors.green,
                         );
@@ -344,6 +325,8 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                       );
                     },
                   ) : Container(),
+
+
                 ],
               ),
             ),
@@ -420,5 +403,24 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
         ],
       ),
     );
+  }
+
+  Color _getStatusColor(String? status) {
+    switch (status) {
+      case "pending":
+        return Colors.orange;
+      case "accepted_by_worker":
+        return Colors.green;
+      case "start":
+        return Colors.greenAccent;
+      case "end":
+        return Colors.blue;
+      case "cancelled":
+        return Colors.red;
+      case "finished":
+        return Colors.purple;
+      default:
+        return Colors.grey;
+    }
   }
 }

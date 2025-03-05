@@ -71,13 +71,15 @@ class ServiceDataAdapter extends TypeAdapter<ServiceData> {
       updatedAt: fields[8] as String?,
       cities: (fields[9] as List?)?.cast<City>(),
       quantity: fields[10] as int?,
+      description_en: fields[11] as String?,
+      description_ar: fields[12] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, ServiceData obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -99,7 +101,11 @@ class ServiceDataAdapter extends TypeAdapter<ServiceData> {
       ..writeByte(9)
       ..write(obj.cities)
       ..writeByte(10)
-      ..write(obj.quantity);
+      ..write(obj.quantity)
+      ..writeByte(11)
+      ..write(obj.description_en)
+      ..writeByte(12)
+      ..write(obj.description_ar);
   }
 
   @override

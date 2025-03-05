@@ -1,0 +1,2 @@
+D:/Flutter/flutter_project/yes_sir_app/yes_sir_app/android/app/.cxx/Debug/w1f4q1k3/x86/CMakeFiles/edit_cache.dir
+D:/Flutter/flutter_project/yes_sir_app/yes_sir_app/android/app/.cxx/Debug/w1f4q1k3/x86/CMakeFiles/rebuild_cache.dir

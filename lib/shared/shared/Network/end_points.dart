@@ -11,6 +11,8 @@ const reset_with_code_client = '/clients/password/reset_with_code';
 const CreateOrder = '/clients/make-order';
 const finish_order = '/clients/finish-order/';
 const cancel_order = '/clients/cancel-order/';
+const accept_product = '/clients//orders/accept-product/';
+const reject_product = '/clients/orders/reject-product/';
 const rate_worker = '/clients/rate-worker';
 
 
@@ -27,7 +29,10 @@ const available_order = '/workers/orders/available';
 const oneAvailableOrders = '/workers/orders/available/';
 const accepted_worker_orders = '/workers/all-orders';
 const accepted_worker_one_order = '/workers/one-order/';
+const request_product = '/workers/orders/request-product/';
 const approve_worker = 'approve-worker';
+const start_worker = 'start';
+const end_worker = 'end';
 const rate_client = '/workers/rate-client';
 
 

@@ -1,6 +1,9 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,10 +11,12 @@ import 'package:yes_sir/cubits/approve_order_worker/approve_order_worker_state.d
 import 'package:yes_sir/layout/orders/track_order.dart';
 import 'package:yes_sir/layout/rating/rate_client.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
-import '../../cubits/approve_order_worker/approve_order_worker.dart';
+import '../../cubits/approve_order_worker/approve_order_worker_cubit.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
+import '../../cubits/request_product_worker/request_product_cubit.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
+import '../../shared/shared/shared_constants.dart';
 import '../root_view.dart';
 
 class AcceptedOneOrderDetails extends StatefulWidget {
@@ -27,6 +32,15 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
   bool? isOrderDeleted;
   String? orderTybe;
   int? theOrderID;
+  final TextEditingController _requestDescriptionController = TextEditingController();
+  final TextEditingController _requestPriceController = TextEditingController();
+
+  @override
+  void dispose() {
+    _requestDescriptionController.dispose();
+    _requestPriceController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -72,34 +86,6 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
-  }
-
-  String _getStatusText(String? status) {
-    switch (status) {
-      case "pending":
-        return AppLocalizations.of(context).translate('pending');
-      case "completed":
-        return AppLocalizations.of(context).translate('completed');
-      case "cancelled":
-        return AppLocalizations.of(context).translate('cancelled');
-      default:
-        return AppLocalizations.of(context).translate('unknown status');
-    }
-  }
-
-  Color _getStatusColor(String? status) {
-    switch (status) {
-      case "pending":
-        return Colors.orange;
-      case "accepted_by_worker":
-        return Colors.green;
-      case "cancelled":
-        return Colors.red;
-      case "finished":
-        return Colors.purple;
-      default:
-        return Colors.grey;
-    }
   }
 
   @override
@@ -181,6 +167,10 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                             ? AppLocalizations.of(context).translate("accepted")
                             : order.status! == "pending"
                             ? AppLocalizations.of(context).translate("pending")
+                            : order.status! == "start"
+                            ? AppLocalizations.of(context).translate("start")
+                            : order.status! == "end"
+                            ? AppLocalizations.of(context).translate("end")
                             : order.status! == "finished"
                             ? AppLocalizations.of(context).translate("finished")
                             : order.status! == "cancelled"
@@ -196,7 +186,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Note Section
+                  /// Note Section
                   _buildSection(
                     title: AppLocalizations.of(context).translate('note'),
                     children: [
@@ -213,7 +203,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Services Section
+                  /// Services Section
                   _buildSection(
                     title: AppLocalizations.of(context).translate('services'),
                     children: [
@@ -331,6 +321,68 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
 
                   const SizedBox(height: 20),
 
+                  /// Add the Request Tools Section
+                  order.status == "accepted_by_worker" && order.canAddProduct == 1 ?
+                  _buildSection(
+                    title: AppLocalizations.of(context).translate('request_tools'),
+                    children: [
+                      TextFormField(
+                        controller: _requestDescriptionController,
+                        maxLines: 4,
+
+                        decoration: InputDecoration(
+                          alignLabelWithHint: true,
+                          labelText: AppLocalizations.of(context).translate('description'),
+                          border: const OutlineInputBorder(),
+                          hintText: "\n مثال: مسامير10 سم = 20 ج",
+                          hintStyle: TextStyle(color: Colors.grey),
+                          hintMaxLines: 4
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: _requestPriceController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).translate('total_price'),
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Center(
+                        child: defaultButton(
+                          buttonColor: Colors.blue,
+                          function: () async {
+                            if (_requestDescriptionController.text.isEmpty || _requestPriceController.text.isEmpty) {
+                              _showMessage(AppLocalizations.of(context).translate('fill_all_fields'));
+                              return;
+                            }
+
+                            final price = int.tryParse(_requestPriceController.text);
+                            if (price == null) {
+                              _showMessage(AppLocalizations.of(context).translate('invalid_price'));
+                              return;
+                            }
+
+                            // Call the RequestProductCubit to send the request
+                            await context.read<RequestProductCubit>().requestProductWorker(
+                              orderId: order.id!,
+                              price: price,
+                              name: _requestDescriptionController.text,
+                            );
+                            log("name= ${_requestDescriptionController.text} || price= $price");
+                            // Clear the fields after submission
+                            _requestDescriptionController.clear();
+                            _requestPriceController.clear();
+                          },
+                          text: AppLocalizations.of(context).translate('submit_request'),
+                        ),
+                      ),
+                    ],
+                  ) : Container(),
+
+                  const SizedBox(height: 20),
+                  /// track order
                   defaultButton(
                       buttonColor: Colors.green,
                       function: () {
@@ -338,6 +390,78 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                       },
                       text: AppLocalizations.of(context).translate('track order')
                   ),
+
+                  const SizedBox(height: 10),
+
+                  /// Start Order Worker
+                  order.status == "accepted_by_worker" ?
+                  BlocConsumer<ApproveOrderWorkerCubit,ApproveOrderWorkerState>(
+                    listener: (context, state) {
+                      if (state is StartOrderWorkerSuccess) {
+
+                        Constants.showToast(
+                          msg: state.response['msg'],
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.green,
+                        );
+                        navigateAndFinish(context, const RootView());
+                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                      } else if (state is StartOrderWorkerFailure) {
+
+                        Constants.showToast(
+                          msg: state.error,
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.red,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      return defaultButton(
+                          buttonColor: Colors.green,
+                          function: () async{
+                            await BlocProvider.of<ApproveOrderWorkerCubit>(context).startOrderWorker(order.id!);
+                          },
+                          text: AppLocalizations.of(context).translate('start_order')
+                      );
+                    },
+                  ) : Container(),
+
+                  const SizedBox(height: 10),
+
+                  /// End Order Worker
+                  order.status == "start" ?
+                  BlocConsumer<ApproveOrderWorkerCubit,ApproveOrderWorkerState>(
+                    listener: (context, state) {
+                      if (state is EndOrderWorkerSuccess) {
+
+                        Constants.showToast(
+                          msg: state.response['msg'],
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.green,
+                        );
+                        navigateAndFinish(context, const RootView());
+                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                      } else if (state is EndOrderWorkerFailure) {
+
+                        Constants.showToast(
+                          msg: state.error,
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.red,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      return defaultButton(
+                          buttonColor: Colors.green,
+                          function: () async{
+                            await BlocProvider.of<ApproveOrderWorkerCubit>(context).endOrderWorker(order.id!);
+                          },
+                          text: AppLocalizations.of(context).translate('end_order')
+                      );
+                    },
+                  ) : Container(),
+
+
                 ],
               ),
             ),
@@ -414,6 +538,24 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
         ],
       ),
     );
+  }
+  Color _getStatusColor(String? status) {
+    switch (status) {
+      case "pending":
+        return Colors.orange;
+      case "accepted_by_worker":
+        return Colors.green;
+      case "start":
+        return Colors.greenAccent;
+      case "end":
+        return Colors.blue;
+      case "cancelled":
+        return Colors.red;
+      case "finished":
+        return Colors.purple;
+      default:
+        return Colors.grey;
+    }
   }
 
   String formatDate(String dateString) {

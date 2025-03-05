@@ -14,9 +14,10 @@ class TrackOrderView extends StatelessWidget {
     statusTexts = [
       AppLocalizations.of(context).translate("pending"),
       AppLocalizations.of(context).translate("accepted"),
+      AppLocalizations.of(context).translate("start"),
+      AppLocalizations.of(context).translate("end"),
       AppLocalizations.of(context).translate("finished"),
-      // AppLocalizations.of(context).translate("order out of delivery"),
-      // AppLocalizations.of(context).translate("order delivered"),
+
     ];
   }
 
@@ -26,8 +27,12 @@ class TrackOrderView extends StatelessWidget {
         return 0;
       case "accepted_by_worker":
         return 1;
-      case "finished":
+      case "start":
         return 2;
+      case "end":
+        return 3;
+      case "finished":
+        return 4;
       default:
         return 0;
     }

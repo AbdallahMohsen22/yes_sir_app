@@ -10,6 +10,7 @@ class FinishOrderCubit extends Cubit<FinishOrderState> {
 
   FinishOrderCubit(this.dio) : super(FinishOrderInitial());
 
+  /// finished (end ->> finished)
   Future<void> finishOrder(int orderId) async {
     String? token;
     await SharedPreferences.getInstance().then((value) {

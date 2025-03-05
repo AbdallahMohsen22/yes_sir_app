@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -76,34 +77,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  String _getStatusText(String? status) {
-    switch (status) {
-      case "pending":
-        return AppLocalizations.of(context).translate('pending');
-      case "completed":
-        return AppLocalizations.of(context).translate('completed');
-      case "cancelled":
-        return AppLocalizations.of(context).translate('cancelled');
-      default:
-        return AppLocalizations.of(context).translate('unknown status');
-    }
-  }
-
-  Color _getStatusColor(String? status) {
-    switch (status) {
-      case "pending":
-        return Colors.orange;
-      case "accepted_by_worker":
-        return Colors.green;
-      case "cancelled":
-        return Colors.red;
-      case "finished":
-        return Colors.purple;
-      default:
-        return Colors.grey;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<OrdersCubit, OrdersState>(
@@ -165,7 +138,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Order Summary Section
+
+                  /// Order Summary Section
                   _buildSection(
                     title: AppLocalizations.of(context).translate('order details'),
                     children: [
@@ -183,6 +157,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             ? AppLocalizations.of(context).translate("accepted")
                             : order.status! == "pending"
                             ? AppLocalizations.of(context).translate("pending")
+                            : order.status! == "start"
+                            ? AppLocalizations.of(context).translate("start")
+                            : order.status! == "end"
+                            ? AppLocalizations.of(context).translate("end")
                             : order.status! == "finished"
                             ? AppLocalizations.of(context).translate("finished")
                             : order.status! == "cancelled"
@@ -196,9 +174,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 20),
 
-                  // Note Section
+                  /// Note Section
                   _buildSection(
                     title: AppLocalizations.of(context).translate('note'),
                     children: [
@@ -215,7 +194,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Services Section
+                  /// Services Section
                   _buildSection(
                     title: AppLocalizations.of(context).translate('services'),
                     children: [
@@ -257,6 +236,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 20),
 
                   /// Worker Information Section
@@ -304,7 +284,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             Center(
                               child: defaultButton(
                                 height: 50,
-                                width: 150,
+                                width: 180.w,
                                 buttonColor: kMainColorWorker,
                                 function: () {
                                   showDialog(
@@ -312,7 +292,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     builder: (context) => RateWorkerDialog(workerId: order.worker!.id!),
                                   );
                                 },
-                                text: AppLocalizations.of(context).translate('rate_client'),
+                                text: AppLocalizations.of(context).translate('rate_worker'),
                               ),
                             ),
                           ],
@@ -328,12 +308,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                         ),
                     ],
-                  ) :
-                  Container(),
+                  ) : Container(),
 
                   const SizedBox(height: 20),
 
-                  order.status == "accepted_by_worker" ?
+                  /// finish Order
+                  order.status == "end" ?
                   BlocConsumer<FinishOrderCubit,FinishOrderState>(
                     listener: (context, state) {
                       if (state is FinishOrderSuccess) {
@@ -367,6 +347,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
                   const SizedBox(height: 10),
 
+                  ///track order
                   defaultButton(
                       buttonColor: Colors.green,
                       function: () {
@@ -376,7 +357,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ),
                   const SizedBox(height: 10),
 
-                  order.status != "canceled" ?
+                  /// cancel order
+                  order.status != "canceled" &&  order.status == "pending"?
                   BlocConsumer<CancelOrderCubit,CancelOrderState>(
                     listener: (context, state) {
                       if (state is CancelOrderSuccess) {
@@ -484,6 +466,24 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ],
       ),
     );
+  }
+  Color _getStatusColor(String? status) {
+    switch (status) {
+      case "pending":
+        return Colors.orange;
+      case "accepted_by_worker":
+        return Colors.green;
+      case "start":
+        return Colors.greenAccent;
+      case "end":
+        return Colors.blue;
+      case "cancelled":
+        return Colors.red;
+      case "finished":
+        return Colors.purple;
+      default:
+        return Colors.grey;
+    }
   }
 
   String formatDate(String dateString) {

@@ -353,19 +353,19 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                       children: [
                                         IconButton(
                                           onPressed: () => updateQuantity(service.id!, -1),
-                                          icon: Icon(Icons.remove_circle_outline,
+                                          icon: Icon(Icons.remove,
                                               size: screenWidth * 0.06),
                                         ),
                                         Text('$quantity',
                                             style: TextStyle(fontSize: screenWidth * 0.04)),
                                         IconButton(
                                           onPressed: () => updateQuantity(service.id!, 1),
-                                          icon: Icon(Icons.add_circle_outline,
+                                          icon: Icon(Icons.add,
                                               size: screenWidth * 0.06),
                                         ),
                                       ],
                                     ),
-                                    ElevatedButton(
+                                    TextButton(
                                       onPressed: () {
                                         final cartProvider = Provider.of<CartProvider>(context, listen: false);
 
@@ -389,7 +389,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         log("quantity==>>>$quantity");
                                         log("price==>>>${price}");
                                       },
-                                      child: Text('إضافة إلى السلة'),
+                                      child: Text(AppLocalizations.of(context).translate("add")),
                                     ),
                                   ],
                                 ),
@@ -455,19 +455,19 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                       children: [
                                         IconButton(
                                           onPressed: () => updateQuantity(service.id!, -1),
-                                          icon: Icon(Icons.remove_circle_outline,
+                                          icon: Icon(Icons.remove,
                                               size: screenWidth * 0.06),
                                         ),
                                         Text('$quantity',
                                             style: TextStyle(fontSize: screenWidth * 0.04)),
                                         IconButton(
                                           onPressed: () => updateQuantity(service.id!, 1),
-                                          icon: Icon(Icons.add_circle_outline,
+                                          icon: Icon(Icons.add,
                                               size: screenWidth * 0.06),
                                         ),
                                       ],
                                     ),
-                                    ElevatedButton(
+                                    TextButton(
                                       onPressed: () {
                                         final cartProvider = Provider.of<CartProvider>(context, listen: false);
 
@@ -491,7 +491,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         log("quantity==>>>$quantity");
                                         log("price==>>>${price}");
                                       },
-                                      child: Text('إضافة إلى السلة'),
+                                      child: Text(AppLocalizations.of(context).translate("add")),
                                     ),
                                   ],
                                 ),

@@ -24,7 +24,7 @@ import 'package:yes_sir/shared/shared/constants.dart';
 import 'package:yes_sir/shared/shared/theme_data.dart';
 import 'cubits/address_cubit/address_cubit.dart';
 import 'cubits/all_products_cubit/all_products_cubit.dart';
-import 'cubits/approve_order_worker/approve_order_worker.dart';
+import 'cubits/approve_order_worker/approve_order_worker_cubit.dart';
 import 'cubits/auth_cubit/auth_cubit.dart';
 import 'cubits/banners_cubit/banners_cubit.dart';
 import 'cubits/cancel_order_cubit/cancel_order_cubit.dart';
@@ -42,6 +42,7 @@ import 'cubits/notis_cubit/notis_cubit.dart';
 import 'cubits/orders_cubit/orders_cubit.dart';
 import 'cubits/products_cubit/products_cubit.dart';
 import 'cubits/profile_cubit/profile_cubit.dart';
+import 'cubits/request_product_worker/request_product_cubit.dart';
 import 'cubits/search_cubit/search_cubit.dart';
 import 'cubits/theme_cubit/theme_cubit.dart';
 import 'layout/home/widgets/sub_categories_grid.dart';
@@ -129,6 +130,7 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => FinishOrderCubit(Dio())),
             BlocProvider(create: (context) => CancelOrderCubit(Dio())),
             BlocProvider(create: (context) => ApproveOrderWorkerCubit(Dio())),
+            BlocProvider(create: (context) => RequestProductCubit(Dio())),
             BlocProvider(create: (context) => OrderCubit(Dio())),
             BlocProvider(create: (context) => FavoritesCubit()),
             BlocProvider(create: (context) => ChatCubit()),
