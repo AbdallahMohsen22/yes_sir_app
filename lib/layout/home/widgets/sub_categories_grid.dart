@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:yes_sir/layout/Auth/login.dart';
+import 'package:yes_sir/layout/cart/cart_screen.dart';
 import 'package:yes_sir/models/sub_categories.dart';
 import 'package:yes_sir/provider/cart_provider.dart';
 import 'package:yes_sir/shared/shared/dimens.dart';
@@ -80,7 +81,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
       }
     });
   }
-  void addToCart(ServiceData service, int quantity) async {
+
+  void addToCart(ServiceData service, int quantity, double price) async {
     bool isSignInDone = await SharedPreferences.getInstance()
         .then((prefs) => prefs.getBool("IsSignInDone") ?? false);
 
@@ -89,21 +91,34 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
       return;
     }
 
-    // Calculate the total price including packaging if applicable
-    //double totalPrice = double.parse(service.cities![0].pivot!.price!.toString()) * quantity;
+    // Calculate the total price
+    double totalPrice = price * quantity;
+
+    // Create a new ServiceData object with the correct price and quantity
+    final serviceData = ServiceData(
+      id: service.id,
+      photo: service.photo,
+      titleAr: service.titleAr,
+      quantity: quantity,
+      price: price.toInt(), // Ensure price is set correctly
+      cities: service.cities, // Pass the cities if needed
+      tradeId: service.tradeId
+    );
 
     final cartProduct = ServiceModel(
       status: true,
-      data: service..quantity = quantity,
+      data: serviceData,
     );
 
     // Add the service to the cart using CartProvider
     final cartProvider = Provider.of<CartProvider>(context, listen: false);
     cartProvider.addServiceToCart(service: cartProduct);
 
-    Constants.showToast(msg:'${AppLocalizations.of(context).translate("added to cart")} ${service.titleAr}',
-        gravity: ToastGravity.BOTTOM,
-        color: AppColors.green);
+    Constants.showToast(
+      msg: '${AppLocalizations.of(context).translate("added to cart")} ${service.titleAr}',
+      gravity: ToastGravity.BOTTOM,
+      color: AppColors.green,
+    );
   }
 
   @override
@@ -247,7 +262,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                 ),
                                 SizedBox(height: screenHeight * 0.01),
                                 Text(
-                                  subCategories[index].title_ar!,
+                                  subCategories[index].titleAr!,
                                   style: TextStyle(
                                     fontSize: screenWidth * 0.035,
                                     fontWeight: FontWeight.bold,
@@ -262,213 +277,255 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                   ),
                   SizedBox(height: screenHeight * 0.02),
 
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context).translate('services'),
-                          style: GoogleFonts.lato(
-                            textStyle: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: screenWidth * 0.045,
-                            ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        AppLocalizations.of(context).translate('services'),
+                        style: GoogleFonts.lato(
+                          textStyle: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: screenWidth * 0.045,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
 
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (selectedSubCategoryServices != null)
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            padding: EdgeInsets.all(screenWidth * 0.04),
-                            itemCount: selectedSubCategoryServices!.length,
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 1,
-                              childAspectRatio: 5.r,
-                              crossAxisSpacing: screenWidth * 0.04,
-                              mainAxisSpacing: screenWidth * 0.04,
-                            ),
-                            itemBuilder: (context, index) {
-                              final service = selectedSubCategoryServices![index];
-                              String price = 'No Price';
-                              if (service.cities != null && service.cities!.isNotEmpty) {
-                                price = service.cities![0].price?.toString() ?? 'No Price';
-                              }
-                              int quantity = quantities[service.id!] ?? 1;
-                              double totalPrice = double.tryParse(price) ?? 0.0 * quantity;
-
-                              return InkWell(
-                                onTap: () {
-                                  navigateTo(
-                                    context,
-                                    ProductScreen(serviceID: service.id!.toString()),
-                                  );
-                                },
-                                child: Padding(
-                                  padding: EdgeInsets.all(screenWidth * 0.003),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            service.title_ar ?? "No Title",
-                                            style: TextStyle(
-                                              fontSize: screenWidth * 0.035,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          SizedBox(height: screenHeight * 0.001),
-                                          Text(
-                                            "\$ $totalPrice",
-                                            style: TextStyle(
-                                              color: Colors.amber,
-                                              fontSize: screenWidth * 0.035,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          IconButton(
-                                            onPressed: () => updateQuantity(service.id!, -1),
-                                            icon: Icon(Icons.remove_circle_outline,
-                                                size: screenWidth * 0.06),
-                                          ),
-                                          Text('$quantity',
-                                              style: TextStyle(fontSize: screenWidth * 0.04)),
-                                          IconButton(
-                                            onPressed: () => updateQuantity(service.id!, 1),
-                                            icon: Icon(Icons.add_circle_outline,
-                                                size: screenWidth * 0.06),
-                                          ),
-                                        ],
-                                      ),
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          final cartProvider = Provider.of<CartProvider>(context, listen: false);
-                                          final serviceData = ServiceData(
-                                            id: service.id,
-                                            titleAr: service.title_ar,
-                                            photo: service.photo,
-                                            quantity: quantity,
-                                          );
-                                          addToCart(serviceData, quantity);
-                                        },
-                                        child: Text('إضافة إلى السلة'),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (selectedSubCategoryServices != null)
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.all(screenWidth * 0.04),
+                          itemCount: selectedSubCategoryServices!.length,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 1,
+                            childAspectRatio: 5.r,
+                            crossAxisSpacing: screenWidth * 0.04,
+                            mainAxisSpacing: screenWidth * 0.04,
                           ),
-                        if (services != null && services.isNotEmpty && selectedSubCategoryServices == null)
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            padding: EdgeInsets.all(screenWidth * 0.04),
-                            itemCount: services.length,
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 1,
-                              childAspectRatio: 5.r,
-                              crossAxisSpacing: screenWidth * 0.04,
-                              mainAxisSpacing: screenWidth * 0.04,
-                            ),
-                            itemBuilder: (context, index) {
-                              final service = services[index];
-                              String price = 'No Price';
-                              if (service.cities != null && service.cities!.isNotEmpty) {
-                                price = service.cities![0].price?.toString() ?? 'No Price';
-                              }
-                              int quantity = quantities[service.id!] ?? 1;
-                              double totalPrice = double.tryParse(price) ?? 0.0 * quantity;
+                          itemBuilder: (context, index) {
+                            final service = selectedSubCategoryServices![index];
+                            String price = 'No Price';
+                            if (service.price != null) {
+                              price = service.price?.toString() ?? 'No Price';
+                            }
+                            int quantity = quantities[service.id!] ?? 0;
+                            double totalPrice = double.tryParse(price) ?? 0.0 * quantity;
 
-                              return InkWell(
-                                onTap: () {
-                                  navigateTo(
-                                    context,
-                                    ProductScreen(serviceID: service.id!.toString()),
-                                  );
-                                },
-                                child: Padding(
-                                  padding: EdgeInsets.all(screenWidth * 0.02),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            service.title_ar ?? "No Title",
-                                            style: TextStyle(
-                                              fontSize: screenWidth * 0.035,
-                                              fontWeight: FontWeight.bold,
-                                            ),
+                            return InkWell(
+                              onTap: () {
+                                navigateTo(
+                                  context,
+                                  ProductScreen(serviceID: service.id!.toString()),
+                                );
+                              },
+                              child: Padding(
+                                padding: EdgeInsets.all(screenWidth * 0.003),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          service.titleAr ?? "No Title",
+                                          style: TextStyle(
+                                            fontSize: screenWidth * 0.035,
+                                            fontWeight: FontWeight.bold,
                                           ),
-                                          SizedBox(height: screenHeight * 0.001),
-                                          Text(
-                                            "\$ $totalPrice",
-                                            style: TextStyle(
-                                              color: Colors.amber,
-                                              fontSize: screenWidth * 0.035,
-                                            ),
+                                        ),
+                                        SizedBox(height: screenHeight * 0.001),
+                                        Text(
+                                          "\$ $totalPrice",
+                                          style: TextStyle(
+                                            color: Colors.amber,
+                                            fontSize: screenWidth * 0.035,
                                           ),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          IconButton(
-                                            onPressed: () => updateQuantity(service.id!, -1),
-                                            icon: Icon(Icons.remove_circle_outline,
-                                                size: screenWidth * 0.06),
-                                          ),
-                                          Text('$quantity',
-                                              style: TextStyle(fontSize: screenWidth * 0.04)),
-                                          IconButton(
-                                            onPressed: () => updateQuantity(service.id!, 1),
-                                            icon: Icon(Icons.add_circle_outline,
-                                                size: screenWidth * 0.06),
-                                          ),
-                                        ],
-                                      ),
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          final cartProvider = Provider.of<CartProvider>(context, listen: false);
-                                          final serviceData = ServiceData(
-                                            id: service.id,
-                                            titleAr: service.title_ar,
-                                            photo: service.photo,
-                                            quantity: quantity,
-                                          );
-                                          addToCart(serviceData, quantity);
-                                        },
-                                        child: Text('إضافة إلى السلة'),
-                                      ),
-                                    ],
-                                  ),
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        IconButton(
+                                          onPressed: () => updateQuantity(service.id!, -1),
+                                          icon: Icon(Icons.remove_circle_outline,
+                                              size: screenWidth * 0.06),
+                                        ),
+                                        Text('$quantity',
+                                            style: TextStyle(fontSize: screenWidth * 0.04)),
+                                        IconButton(
+                                          onPressed: () => updateQuantity(service.id!, 1),
+                                          icon: Icon(Icons.add_circle_outline,
+                                              size: screenWidth * 0.06),
+                                        ),
+                                      ],
+                                    ),
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        final cartProvider = Provider.of<CartProvider>(context, listen: false);
+
+                                        // Retrieve the price from the service
+                                        double price = double.tryParse(service.price?.toString() ?? '0') ?? 0.0;
+
+                                        // Create the ServiceData object
+                                        final serviceData = ServiceData(
+                                          id: service.id,
+                                          titleAr: service.titleAr,
+                                          photo: service.photo,
+                                          quantity: quantity,
+                                          price: price.toInt(), // Pass the price
+                                          tradeId: service.tradeId
+                                        );
+
+                                        // Add to cart
+                                        addToCart(serviceData, quantity, price);
+
+                                        // Log the quantity and price
+                                        log("quantity==>>>$quantity");
+                                        log("price==>>>${price}");
+                                      },
+                                      child: Text('إضافة إلى السلة'),
+                                    ),
+                                  ],
                                 ),
-                              );
-                            },
+                              ),
+                            );
+                          },
+                        ),
+                      if (services != null && services.isNotEmpty && selectedSubCategoryServices == null)
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.all(screenWidth * 0.04),
+                          itemCount: services.length,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 1,
+                            childAspectRatio: 5.r,
+                            crossAxisSpacing: screenWidth * 0.04,
+                            mainAxisSpacing: screenWidth * 0.04,
                           ),
-                      ],
-                    ),
+                          itemBuilder: (context, index) {
+                            final service = services[index];
+                            String price = 'No Price';
+                            if (service.price != null) {
+                              price = service.price!.toString() ?? 'No Price';
+                            }
+                            int quantity = quantities[service.id!] ?? 1;
+                            double totalPrice = double.tryParse(price) ?? 0.0 * quantity;
+
+                            return InkWell(
+                              onTap: () {
+                                navigateTo(
+                                  context,
+                                  ProductScreen(serviceID: service.id!.toString()),
+                                );
+                              },
+                              child: Padding(
+                                padding: EdgeInsets.all(screenWidth * 0.02),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          service.titleAr ?? "No Title",
+                                          style: TextStyle(
+                                            fontSize: screenWidth * 0.035,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        SizedBox(height: screenHeight * 0.001),
+                                        Text(
+                                          "\$ $totalPrice",
+                                          style: TextStyle(
+                                            color: Colors.amber,
+                                            fontSize: screenWidth * 0.035,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        IconButton(
+                                          onPressed: () => updateQuantity(service.id!, -1),
+                                          icon: Icon(Icons.remove_circle_outline,
+                                              size: screenWidth * 0.06),
+                                        ),
+                                        Text('$quantity',
+                                            style: TextStyle(fontSize: screenWidth * 0.04)),
+                                        IconButton(
+                                          onPressed: () => updateQuantity(service.id!, 1),
+                                          icon: Icon(Icons.add_circle_outline,
+                                              size: screenWidth * 0.06),
+                                        ),
+                                      ],
+                                    ),
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        final cartProvider = Provider.of<CartProvider>(context, listen: false);
+
+                                        // Retrieve the price from the service
+                                        double price = double.tryParse(service.price?.toString() ?? '0') ?? 0.0;
+
+                                        // Create the ServiceData object
+                                        final serviceData = ServiceData(
+                                          id: service.id,
+                                          titleAr: service.titleAr,
+                                          photo: service.photo,
+                                          quantity: quantity,
+                                          price: price.toInt(), // Pass the price
+                                            tradeId: service.tradeId,
+                                        );
+
+                                        // Add to cart
+                                        addToCart(serviceData, quantity, price);
+
+                                        // Log the quantity and price
+                                        log("quantity==>>>$quantity");
+                                        log("price==>>>${price}");
+                                      },
+                                      child: Text('إضافة إلى السلة'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                    ],
                   ),
 
                   if (services!.isEmpty)
                     Center(
                       child: Text(AppLocalizations.of(context).translate("no_services_available_now")),
                     ),
+                ],
+              ),
+            ),
+            // Add the "CheckOut" button here
+            bottomSheet: Padding(
+              padding: EdgeInsets.only(bottom: 95.h),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 7,
+                    child: defaultButton(
+                      function: () {
+                        navigateTo(
+                          context,
+                          const CartScreen(),
+                        );
+                      },
+                      text: AppLocalizations.of(context).translate('CheckOut'),
+                    ),
+                  ),
                 ],
               ),
             ),

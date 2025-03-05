@@ -31,10 +31,6 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  bool isDonateSelected = false;
-  double vaccumPrice = 0.0;
-  bool isVaccumSelected = false;
-
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
@@ -92,46 +88,6 @@ class _CartScreenState extends State<CartScreen> {
                     },
                   ),
                 ),
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     Text(
-                //       AppLocalizations.of(context).translate('Subtotal'),
-                //       style: GoogleFonts.lato(
-                //         textStyle: TextStyle(
-                //           fontSize: constraints.maxWidth * 0.045,
-                //           fontWeight: FontWeight.w700,
-                //         ),
-                //       ),
-                //     ),
-                //     Text(
-                //       '${0} LE',
-                //       style: TextStyle(
-                //           fontSize: constraints.maxWidth * 0.045,
-                //           fontWeight: FontWeight.w600),
-                //     ),
-                //   ],
-                // ),
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //   children: [
-                //     Text(
-                //       AppLocalizations.of(context).translate('Shipping fees'),
-                //       style: GoogleFonts.lato(
-                //         textStyle: TextStyle(
-                //           fontSize: constraints.maxWidth * 0.045,
-                //           fontWeight: FontWeight.w700,
-                //         ),
-                //       ),
-                //     ),
-                //     Text(
-                //       '${0} LE',
-                //       style: TextStyle(
-                //           fontSize: constraints.maxWidth * 0.045,
-                //           fontWeight: FontWeight.w600),
-                //     ),
-                //   ],
-                // ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -250,15 +206,7 @@ class CartItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int quantity = data.quantity ?? 1;
-    double itemPrice = 0.0;
-
-    // Check if cities is not null and not empty
-    if (data.cities != null && data.cities!.isNotEmpty) {
-      // Check if pivot and price are not null
-      if (data.cities![0].pivot?.price != null) {
-        itemPrice = (double.tryParse(data.cities![0].pivot!.price.toString()) ?? 0.0) * quantity;
-      }
-    }
+    double itemPrice = data.price?.toDouble() ?? 0.0; // Use the price from ServiceData
 
     return Card(
       color: Colors.white.withOpacity(.9),
@@ -288,7 +236,7 @@ class CartItemTile extends StatelessWidget {
                     style: TextStyle(fontSize: constraints.maxWidth * 0.04),
                   ),
                   Text(
-                    itemPrice.toStringAsFixed(2),
+                    '\$${itemPrice.toStringAsFixed(2)}',
                     style: TextStyle(fontSize: constraints.maxWidth * 0.04),
                   ),
                 ],

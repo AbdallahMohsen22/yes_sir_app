@@ -1,0 +1,124 @@
+import 'dart:developer';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:yes_sir/cubits/rate_cubit/rate_cubit.dart';
+import 'package:yes_sir/cubits/rate_cubit/rate_state.dart';
+import '../../shared/shared/app_colors.dart';
+import '../../shared/shared/app_localization.dart';
+import '../../shared/shared/shared_constants.dart';
+
+class RateWorkerDialog extends StatefulWidget {
+  final int workerId;
+
+  const RateWorkerDialog({Key? key, required this.workerId}) : super(key: key);
+
+  @override
+  _RateWorkerDialogState createState() => _RateWorkerDialogState();
+}
+
+class _RateWorkerDialogState extends State<RateWorkerDialog> {
+  int _rating = 0;
+  final TextEditingController _commentController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => RateCubit(Dio()),
+      child: AlertDialog(
+        title: const Text('Rate Worker'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('How would you rate this Worker?'),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(5, (index) {
+                return Expanded(
+                  child: IconButton(
+                    icon: Icon(
+                      index < _rating ? Icons.star : Icons.star_border,
+                      color: Colors.amber,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _rating = index + 1;
+                      });
+                    },
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _commentController,
+              decoration: const InputDecoration(
+                labelText: 'Comment',
+                border: OutlineInputBorder(),
+              ),
+              maxLines: 3,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: const Text('Cancel'),
+          ),
+          BlocConsumer<RateCubit, RateState>(
+            listener: (context, state) {
+              if (state is RateWorkerSuccess) {
+                Navigator.of(context).pop();
+
+                Constants.showToast(
+                  msg: state.response["msg"],
+                  gravity: ToastGravity.BOTTOM,
+                  color: AppColors.green,
+                );
+              } else if (state is RateWorkerFailure) {
+
+                Constants.showToast(
+                  msg: "Try again later",
+                  gravity: ToastGravity.BOTTOM,
+                  color: AppColors.red,
+                );
+              }
+            },
+            builder: (context, state) {
+              if (state is RateWorkerLoading) {
+                return const CircularProgressIndicator();
+              }
+              return TextButton(
+
+                onPressed: () {
+                  if (_rating == 0) {
+                    // Show validation message if rating is 0
+                    Constants.showToast(
+                      msg: AppLocalizations.of(context).translate("please_select_a_rating_before_submitting"),
+                      gravity: ToastGravity.BOTTOM,
+                      color: AppColors.red,
+                    );
+                  } else {
+                    // Submit the rating if it's valid
+                    context.read<RateCubit>().rateWorker(
+                      workerId: widget.workerId,
+                      rate: _rating,
+                      description: _commentController.text,
+                    );
+                    log("workerId= ${widget.workerId} || rate= $_rating || description= ${_commentController.text}");
+                  }
+                },
+
+                child: const Text('Submit'),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

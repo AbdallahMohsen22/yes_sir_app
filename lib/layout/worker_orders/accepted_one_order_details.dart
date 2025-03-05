@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/approve_order_worker/approve_order_worker_state.dart';
 import 'package:yes_sir/layout/orders/track_order.dart';
+import 'package:yes_sir/layout/rating/rate_client.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 import '../../cubits/approve_order_worker/approve_order_worker.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
@@ -256,6 +257,79 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                   ),
 
                   const SizedBox(height: 10),
+
+                  /// Client Information Section
+                  _buildSection(
+                    title: AppLocalizations.of(context).translate('client_information'),
+                    children: [
+                      if (order.client != null)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (order.client!.photo != null && order.client!.photo!.isNotEmpty)
+                              Center(
+                                child: CircleAvatar(
+                                  radius: 50,
+                                  backgroundImage: NetworkImage(order.client!.photo!),
+                                ),
+                              ),
+                            const SizedBox(height: 10),
+                            // Display the client's rating as stars
+                            if (order.client!.rate != null)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: List.generate(5, (index) {
+                                  return Icon(
+                                    index < order.client!.rate! ? Icons.star : Icons.star_border,
+                                    color: Colors.amber,
+                                  );
+                                }),
+                              ),
+                            const SizedBox(height: 10),
+                            _buildDetailRow(
+                              label: AppLocalizations.of(context).translate('full name'),
+                              value: order.client!.name ?? 'Unknown',
+                            ),
+                            _buildDetailRow(
+                              label: AppLocalizations.of(context).translate('email'),
+                              value: order.client!.email ?? 'Unknown',
+                            ),
+                            _buildDetailRow(
+                              label: AppLocalizations.of(context).translate('phone'),
+                              value: order.client!.phone ?? 'Unknown',
+                            ),
+                            const SizedBox(height: 10),
+
+                            Center(
+                              child: defaultButton(
+                                height: 50,
+                                width: 150,
+                                buttonColor: kMainColorWorker,
+                                function: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => RateClientDialog(clientId: order.client!.id!),
+                                  );
+                                },
+                                text: AppLocalizations.of(context).translate('rate_client'),
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        Text(
+                          AppLocalizations.of(context).translate('no_client_information_available'),
+                          style: GoogleFonts.lato(
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
 
                   defaultButton(
                       buttonColor: Colors.green,

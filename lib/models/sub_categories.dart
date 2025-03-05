@@ -1,4 +1,3 @@
-
 class SubCategoriesModel {
   bool? status;
   int? code;
@@ -32,26 +31,26 @@ class Data {
   String? titleAr;
   String? photo;
   int? active;
-  int? displayOrder;
+  dynamic displayOrder;
   String? createdAt;
   String? updatedAt;
-  Null deletedAt;
+  dynamic deletedAt;
   List<Categories>? categories;
   List<Services>? services;
 
-  Data(
-      {this.id,
-      this.titleEn,
-      this.titleAr,
-      this.photo,
-      this.active,
-      this.displayOrder,
-      this.createdAt,
-      this.updatedAt,
-      this.deletedAt,
-      this.categories,
-        this.services,
-      });
+  Data({
+    this.id,
+    this.titleEn,
+    this.titleAr,
+    this.photo,
+    this.active,
+    this.displayOrder,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+    this.categories,
+    this.services,
+  });
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -100,23 +99,36 @@ class Data {
 
 class Categories {
   int? id;
-  String? title_en;
-  String? title_ar;
+  String? titleEn;
+  String? titleAr;
   String? photo;
   int? active;
-  int? trade_id;
+  int? tradeId;
+  String? createdAt;
+  String? updatedAt;
   List<Services>? services;
 
-  Categories(
-      {this.id, this.title_en,this.title_ar, this.photo, this.active, this.trade_id, this.services});
+  Categories({
+    this.id,
+    this.titleEn,
+    this.titleAr,
+    this.photo,
+    this.active,
+    this.tradeId,
+    this.createdAt,
+    this.updatedAt,
+    this.services,
+  });
 
   Categories.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    title_en = json['title_en'];
-    title_ar = json['title_ar'];
+    titleEn = json['title_en'];
+    titleAr = json['title_ar'];
     photo = json['photo'];
     active = json['active'];
-    trade_id = json['trade_id'];
+    tradeId = json['trade_id'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
     if (json['services'] != null) {
       services = <Services>[];
       json['services'].forEach((v) {
@@ -128,11 +140,13 @@ class Categories {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
-    data['title_en'] = title_en;
-    data['title_ar'] = title_ar;
+    data['title_en'] = titleEn;
+    data['title_ar'] = titleAr;
     data['photo'] = photo;
     data['active'] = active;
-    data['trade_id'] = trade_id;
+    data['trade_id'] = tradeId;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
     if (services != null) {
       data['services'] = services!.map((v) => v.toJson()).toList();
     }
@@ -143,78 +157,61 @@ class Categories {
 class Services {
   int? id;
   String? photo;
-  String? title_en;
-  String? title_ar;
+  String? titleEn;
+  String? titleAr;
   int? active;
-  int? trade_id;
-  int? category_id;
-  List<Cities>? cities;
+  int? tradeId;
+  int? categoryId;
+  String? createdAt;
+  String? updatedAt;
+  String? descriptionEn;
+  String? descriptionAr;
+  int? price;
 
-  Services(
-      {this.id, this.title_en,this.title_ar, this.photo, this.active, this.trade_id,this.category_id,this.cities});
-
-  Services.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    title_en = json['title_en'];
-    title_ar = json['title_ar'];
-    photo = json['photo'];
-    active = json['active'];
-    trade_id = json['trade_id'];
-    category_id = json['category_id'];
-    if (json['cities'] != null) {
-      cities = <Cities>[];
-      json['cities'].forEach((v) {
-        cities!.add(Cities.fromJson(v));
-      });
-    }
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    data['title_en'] = title_en;
-    data['title_ar'] = title_ar;
-    data['photo'] = photo;
-    data['active'] = active;
-    data['trade_id'] = trade_id;
-    data['category_id'] = category_id;
-    if (cities != null) {
-      data['cities'] = cities!.map((v) => v.toJson()).toList();
-    }
-    return data;
-  }
-}
-
-class Cities {
-  final int? id;
-  //final String? title_en;
-  final String? title_ar;
-  final int? price;
-
-  Cities({
+  Services({
     this.id,
-    //this.title_en,
-    this.title_ar,
+    this.photo,
+    this.titleEn,
+    this.titleAr,
+    this.active,
+    this.tradeId,
+    this.categoryId,
+    this.createdAt,
+    this.updatedAt,
+    this.descriptionEn,
+    this.descriptionAr,
     this.price,
   });
 
-  // Factory constructor to create a CountryData from JSON
-  factory Cities.fromJson(Map<String, dynamic> json) {
-    return Cities(
-      id: json['id'],
-      //title_en: json['title_en'],
-      title_ar: json['title_ar'],
-      price: json['price'],
-    );
+  Services.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    photo = json['photo'];
+    titleEn = json['title_en'];
+    titleAr = json['title_ar'];
+    active = json['active'];
+    tradeId = json['trade_id'];
+    categoryId = json['category_id'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+    descriptionEn = json['description_en'];
+    descriptionAr = json['description_ar'];
+    price = json['price'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
-    //data['title_en'] = title_en;
-    data['title_ar'] = title_ar;
+    data['photo'] = photo;
+    data['title_en'] = titleEn;
+    data['title_ar'] = titleAr;
+    data['active'] = active;
+    data['trade_id'] = tradeId;
+    data['category_id'] = categoryId;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    data['description_en'] = descriptionEn;
+    data['description_ar'] = descriptionAr;
     data['price'] = price;
-
     return data;
   }
 }

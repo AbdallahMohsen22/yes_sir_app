@@ -85,7 +85,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       final service = widget.services![index];
                       String productID = service.id.toString();
                       _loadFavoriteStatus(productID);
-                      double unitPrice = double.parse(service.cities?[0].price?.toString() ?? '0');
+                      double unitPrice = double.parse(service.price?.toString() ?? '0');
                       int quantity = quantityProvider.getQuantity(productID);
                       double totalPrice = unitPrice * quantity;
 
@@ -184,7 +184,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    service.title_ar ?? "No Title",
+                                    service.titleAr ?? "No Title",
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.lato(
                                       textStyle: TextStyle(

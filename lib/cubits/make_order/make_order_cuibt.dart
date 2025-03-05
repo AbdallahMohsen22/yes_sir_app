@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 import '../../shared/shared/Network/end_points.dart';
 import 'make_order_state.dart';
 
@@ -20,7 +22,7 @@ class OrderCubit extends Cubit<OrderState> {
     required String lng,
     required String lat,
     File? photo,
-    required List<Map<String, dynamic>> services,
+    required List<Map<String, dynamic>> services, // Accept List<Map<String, dynamic>>
   }) async {
     String? token;
     await SharedPreferences.getInstance().then((value) {
@@ -47,10 +49,13 @@ class OrderCubit extends Cubit<OrderState> {
       "note": note,
       "visit_date": visitDate,
       "visit_time": visitTime,
-      "services": services,
+      "services": services, // Encode the services list as JSON
       "real_address": realAddress,
       "lat": lat,
       "lng": lng,
+      "can_add_product": 1, // 0 or 1
+      "add_to_report": 1,
+      "city_id": city_id,
       // Add the photo file if it exists
       if (photo != null)
         "photo": await MultipartFile.fromFile(
@@ -58,7 +63,6 @@ class OrderCubit extends Cubit<OrderState> {
           filename: photo.path.split('/').last, // Use the file name
         ),
     });
-
 
     // Log the request payload for debugging
     log("Request Payload: $formData");
@@ -77,7 +81,12 @@ class OrderCubit extends Cubit<OrderState> {
       }
     } on DioException catch (e) {
       log("DioException: ${e.toString()}");
-      if (e.response?.statusCode == 500) {
+      if (e.response?.statusCode == 422) {
+        // Handle 422 Unprocessable Entity Error
+        final errorResponse = e.response?.data;
+        log("422 Error Response: $errorResponse");
+        emit(OrderFailure("$errorResponse"));
+      } else if (e.response?.statusCode == 500) {
         // Handle 500 Internal Server Error
         final errorResponse = e.response?.data;
         log("500 Error Response: $errorResponse");

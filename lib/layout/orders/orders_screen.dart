@@ -196,6 +196,10 @@ class OrderItem extends StatelessWidget {
                         ? AppLocalizations.of(context).translate("accepted")
                         : order.status! == "pending"
                         ? AppLocalizations.of(context).translate("pending")
+                        : order.status! == "start"
+                        ? AppLocalizations.of(context).translate("start")
+                        : order.status! == "end"
+                        ? AppLocalizations.of(context).translate("end")
                         : order.status! == "finished"
                         ? AppLocalizations.of(context).translate("finished")
                         : order.status! == "cancelled"
@@ -256,6 +260,10 @@ class OrderItem extends StatelessWidget {
         return Colors.orange;
       case "accepted_by_worker":
         return Colors.green;
+      case "start":
+        return Colors.greenAccent;
+      case "end":
+        return Colors.blue;
       case "cancelled":
         return Colors.red;
       case "finished":

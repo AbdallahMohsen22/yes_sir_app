@@ -39,6 +39,7 @@ Future<OneOrderModel> fetchOrder(int orderID) async {
   });
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
+    log("One order ===>>$jsonResponse");
     return OneOrderModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load order");
@@ -58,6 +59,7 @@ Future<OneOrderModel> fetchAvailableOrder(int orderID) async {
   });
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
+    log("Available order ==>> ${jsonResponse}");
     return OneOrderModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load order===>>${response.body}");
@@ -95,6 +97,7 @@ Future<OneOrderModel> fetchAcceptedOrder(int orderID) async {
   });
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
+    log("Accepted order ==>>${jsonResponse}");
     return OneOrderModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load order");

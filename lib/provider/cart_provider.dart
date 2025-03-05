@@ -16,7 +16,7 @@ class CartProvider with ChangeNotifier {
       serviceId,
           () => ServiceModel(
         status: true,
-        data: service.data!..quantity = 1, // Default quantity is 1
+        data: service.data!..quantity = service.data!.quantity ?? 1, // Use the passed quantity
       ),
     );
     notifyListeners();
@@ -36,24 +36,23 @@ class CartProvider with ChangeNotifier {
     }
   }
 
-  // Check if a service is already in the cart
-  bool isServiceInCart({required String serviceId}) {
-    return _cartItems.containsKey(serviceId);
-  }
-
   // Calculate the total price of all services in the cart
   double getTotal() {
     double total = 0.0;
 
     _cartItems.forEach((key, service) {
-      final price = service.data?.cities?.isNotEmpty == true
-          ? (service.data!.cities![0].pivot?.price?.toDouble() ?? 0)
-          : 0;
+      final price = service.data?.price?.toDouble() ?? 0; // Use the price from ServiceData
       final quantity = service.data?.quantity ?? 1;
       total += price * quantity;
     });
     return total;
   }
+
+  // Check if a service is already in the cart
+  bool isServiceInCart({required String serviceId}) {
+    return _cartItems.containsKey(serviceId);
+  }
+
 
   // Get the total number of items in the cart
   int getTotalQuantity() {

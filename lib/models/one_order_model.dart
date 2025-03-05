@@ -49,8 +49,14 @@ class Data {
   int? cityId;
   int? countryId;
   String? finishedAt;
+  int? canAddProduct;
+  int? addToReport;
   List<Service>? services;
   Client? client;
+  List<dynamic>? logs; // List of logs (currently empty)
+  Worker? worker; // Worker details
+  Trade? trade; // Trade details
+  List<dynamic>? products; // List of products (currently empty)
 
   Data({
     this.id,
@@ -76,8 +82,14 @@ class Data {
     this.cityId,
     this.countryId,
     this.finishedAt,
+    this.canAddProduct,
+    this.addToReport,
     this.services,
+    this.logs,
+    this.worker,
     this.client,
+    this.trade,
+    this.products,
   });
 
   Data.fromJson(Map<String, dynamic> json) {
@@ -104,13 +116,19 @@ class Data {
     cityId = json['city_id'];
     countryId = json['country_id'];
     finishedAt = json['finished_at'];
+    canAddProduct = json['can_add_product'];
+    addToReport = json['add_to_report'];
     if (json['services'] != null) {
       services = <Service>[];
       json['services'].forEach((v) {
         services!.add(Service.fromJson(v));
       });
     }
+    logs = json['logs'] ?? []; // Initialize logs as an empty list
+    worker = json['worker'] != null ? Worker.fromJson(json['worker']) : null;
     client = json['client'] != null ? Client.fromJson(json['client']) : null;
+    trade = json['trade'] != null ? Trade.fromJson(json['trade']) : null;
+    products = json['products'] ?? []; // Initialize products as an empty list
   }
 
   Map<String, dynamic> toJson() {
@@ -138,12 +156,22 @@ class Data {
     data['city_id'] = cityId;
     data['country_id'] = countryId;
     data['finished_at'] = finishedAt;
+    data['can_add_product'] = canAddProduct;
+    data['add_to_report'] = addToReport;
     if (services != null) {
       data['services'] = services!.map((v) => v.toJson()).toList();
+    }
+    data['logs'] = logs;
+    if (worker != null) {
+      data['worker'] = worker!.toJson();
     }
     if (client != null) {
       data['client'] = client!.toJson();
     }
+    if (trade != null) {
+      data['trade'] = trade!.toJson();
+    }
+    data['products'] = products;
     return data;
   }
 }
@@ -242,6 +270,182 @@ class Pivot {
   }
 }
 
+class Worker {
+  int? id;
+  String? name;
+  String? email;
+  String? phone;
+  String? photo;
+  String? idNumber;
+  String? idPhoto;
+  String? emailVerifiedAt;
+  int? active;
+  dynamic verifyCode;
+  String? deviceToken;
+  String? zipcode;
+  String? address1;
+  String? address2;
+  int? wallet;
+  int? cityId;
+  int? countryId;
+  double? latitude;
+  double? longitude;
+  int? isOpen;
+  dynamic currentOrder;
+  String? birthDate;
+  dynamic rememberToken;
+  String? createdAt;
+  String? updatedAt;
+  dynamic deletedAt;
+  int? tradeId;
+  int? rate;
+
+  Worker({
+    this.id,
+    this.name,
+    this.email,
+    this.phone,
+    this.photo,
+    this.idNumber,
+    this.idPhoto,
+    this.emailVerifiedAt,
+    this.active,
+    this.verifyCode,
+    this.deviceToken,
+    this.zipcode,
+    this.address1,
+    this.address2,
+    this.wallet,
+    this.cityId,
+    this.countryId,
+    this.latitude,
+    this.longitude,
+    this.isOpen,
+    this.currentOrder,
+    this.birthDate,
+    this.rememberToken,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+    this.tradeId,
+    this.rate,
+  });
+
+  Worker.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    name = json['name'];
+    email = json['email'];
+    phone = json['phone'];
+    photo = json['photo'];
+    idNumber = json['id_number'];
+    idPhoto = json['id_photo'];
+    emailVerifiedAt = json['email_verified_at'];
+    active = json['active'];
+    verifyCode = json['verify_code'];
+    deviceToken = json['device_token'];
+    zipcode = json['zipcode'];
+    address1 = json['address_1'];
+    address2 = json['address_2'];
+    wallet = json['wallet'];
+    cityId = json['city_id'];
+    countryId = json['country_id'];
+    latitude = json['latitude']?.toDouble();
+    longitude = json['longitude']?.toDouble();
+    isOpen = json['is_open'];
+    currentOrder = json['current_order'];
+    birthDate = json['birth_date'];
+    rememberToken = json['remember_token'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+    deletedAt = json['deleted_at'];
+    tradeId = json['trade_id'];
+    rate = json['rate'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['name'] = name;
+    data['email'] = email;
+    data['phone'] = phone;
+    data['photo'] = photo;
+    data['id_number'] = idNumber;
+    data['id_photo'] = idPhoto;
+    data['email_verified_at'] = emailVerifiedAt;
+    data['active'] = active;
+    data['verify_code'] = verifyCode;
+    data['device_token'] = deviceToken;
+    data['zipcode'] = zipcode;
+    data['address_1'] = address1;
+    data['address_2'] = address2;
+    data['wallet'] = wallet;
+    data['city_id'] = cityId;
+    data['country_id'] = countryId;
+    data['latitude'] = latitude;
+    data['longitude'] = longitude;
+    data['is_open'] = isOpen;
+    data['current_order'] = currentOrder;
+    data['birth_date'] = birthDate;
+    data['remember_token'] = rememberToken;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    data['deleted_at'] = deletedAt;
+    data['trade_id'] = tradeId;
+    data['rate'] = rate;
+    return data;
+  }
+}
+
+class Trade {
+  int? id;
+  String? titleEn;
+  String? titleAr;
+  String? photo;
+  int? active;
+  dynamic displayOrder;
+  String? createdAt;
+  String? updatedAt;
+  dynamic deletedAt;
+
+  Trade({
+    this.id,
+    this.titleEn,
+    this.titleAr,
+    this.photo,
+    this.active,
+    this.displayOrder,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+  });
+
+  Trade.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    titleEn = json['title_en'];
+    titleAr = json['title_ar'];
+    photo = json['photo'];
+    active = json['active'];
+    displayOrder = json['display_order'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+    deletedAt = json['deleted_at'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['title_en'] = titleEn;
+    data['title_ar'] = titleAr;
+    data['photo'] = photo;
+    data['active'] = active;
+    data['display_order'] = displayOrder;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    data['deleted_at'] = deletedAt;
+    return data;
+  }
+}
+
 class Client {
   int? id;
   String? name;
@@ -266,6 +470,7 @@ class Client {
   String? createdAt;
   String? updatedAt;
   dynamic deletedAt;
+  int? rate;
 
   Client({
     this.id,
@@ -291,6 +496,7 @@ class Client {
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
+    this.rate,
   });
 
   Client.fromJson(Map<String, dynamic> json) {
@@ -317,6 +523,7 @@ class Client {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
+    rate = json['rate'];
   }
 
   Map<String, dynamic> toJson() {
@@ -344,6 +551,7 @@ class Client {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['deleted_at'] = deletedAt;
+    data['rate'] = rate;
     return data;
   }
 }

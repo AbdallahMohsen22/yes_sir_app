@@ -92,7 +92,7 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
                       ),
                       child: Text(
                         textAlign: TextAlign.center,
-                        subCategories[index].title_ar!,
+                        subCategories[index].titleAr!,
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,

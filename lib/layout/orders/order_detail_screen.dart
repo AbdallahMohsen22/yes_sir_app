@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/finish_order_cuibt/finish_order_cuibt.dart';
 import 'package:yes_sir/cubits/finish_order_cuibt/finish_order_state.dart';
 import 'package:yes_sir/layout/orders/track_order.dart';
+import 'package:yes_sir/layout/rating/rate_worker.dart';
 import 'package:yes_sir/layout/root_view.dart';
 import '../../cubits/cancel_order_cubit/cancel_order_cubit.dart';
 import '../../cubits/cancel_order_cubit/cancel_order_state.dart';
@@ -256,6 +257,80 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 20),
+
+                  /// Worker Information Section
+                  order.status != "pending" ? _buildSection(
+                    title: AppLocalizations.of(context).translate('worker_information'),
+                    children: [
+                      if (order.worker != null)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (order.worker!.photo != null && order.worker!.photo!.isNotEmpty)
+                              Center(
+                                child: CircleAvatar(
+                                  radius: 50,
+                                  backgroundImage: NetworkImage(order.worker!.photo!),
+                                ),
+                              ),
+                            const SizedBox(height: 10),
+                            // Display the client's rating as stars
+                            if (order.worker!.rate != null)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: List.generate(5, (index) {
+                                  return Icon(
+                                    index < order.worker!.rate! ? Icons.star : Icons.star_border,
+                                    color: Colors.amber,
+                                  );
+                                }),
+                              ),
+                            const SizedBox(height: 10),
+                            _buildDetailRow(
+                              label: AppLocalizations.of(context).translate('full name'),
+                              value: order.worker!.name ?? 'Unknown',
+                            ),
+                            _buildDetailRow(
+                              label: AppLocalizations.of(context).translate('email'),
+                              value: order.worker!.email ?? 'Unknown',
+                            ),
+                            _buildDetailRow(
+                              label: AppLocalizations.of(context).translate('phone'),
+                              value: order.worker!.phone ?? 'Unknown',
+                            ),
+                            const SizedBox(height: 10),
+
+                            Center(
+                              child: defaultButton(
+                                height: 50,
+                                width: 150,
+                                buttonColor: kMainColorWorker,
+                                function: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => RateWorkerDialog(workerId: order.worker!.id!),
+                                  );
+                                },
+                                text: AppLocalizations.of(context).translate('rate_client'),
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        Text(
+                          AppLocalizations.of(context).translate('no_worker_information_available'),
+                          style: GoogleFonts.lato(
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ) :
+                  Container(),
+
                   const SizedBox(height: 20),
 
                   order.status == "accepted_by_worker" ?

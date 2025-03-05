@@ -81,6 +81,9 @@ class ServiceData extends HiveObject {
   @HiveField(12)
   String? description_ar;
 
+  @HiveField(13)
+  int? price; // Ensure this field exists
+
   ServiceData({
     this.id,
     this.photo,
@@ -95,6 +98,7 @@ class ServiceData extends HiveObject {
     this.quantity,
     this.description_en,
     this.description_ar,
+    this.price, // Ensure this field is included in the constructor
   });
 
   factory ServiceData.fromJson(Map<String, dynamic> json) {
@@ -114,6 +118,7 @@ class ServiceData extends HiveObject {
           ? List<City>.from(json['cities'].map((x) => City.fromJson(x)))
           : null,
       quantity: json['quantity'] ?? 1,
+      price: json['price'] ?? 0,
     );
   }
 
@@ -130,6 +135,7 @@ class ServiceData extends HiveObject {
     data['updated_at'] = updatedAt;
     data['description_ar'] = description_ar;
     data['description_en'] = description_en;
+    data['price'] = price;
     if (cities != null) {
       data['cities'] = cities!.map((v) => v.toJson()).toList();
     }
@@ -158,7 +164,7 @@ class City extends HiveObject {
   String? updatedAt;
 
   @HiveField(6)
-  Pivot? pivot;
+  Pivot? pivot; // Ensure this property exists
 
   City({
     this.id,

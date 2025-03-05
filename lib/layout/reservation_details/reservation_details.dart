@@ -1,13 +1,17 @@
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:yes_sir/cubits/cities/city_model.dart';
+import 'package:yes_sir/cubits/cities/city_service.dart';
+import 'package:yes_sir/cubits/countries/country_model.dart';
+import 'package:yes_sir/cubits/countries/country_service.dart';
 import 'package:yes_sir/layout/root_view.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 import '../../cubits/make_order/make_order_cuibt.dart';
 import '../../cubits/make_order/make_order_state.dart';
 import '../../models/one_service_model.dart';
@@ -73,8 +77,6 @@ class _ReservationDetailsState extends State<ReservationDetails> {
 
   String? _latitude;
   String? _longitude;
-  String? _address;
-
 
   Future<void> _getCurrentLocation() async {
     final result = await Navigator.push(
@@ -96,6 +98,37 @@ class _ReservationDetailsState extends State<ReservationDetails> {
               gravity: ToastGravity.BOTTOM,
               color: AppColors.green);
     }
+  }
+
+  final CountryService _countryService = CountryService();
+  List<CountryData> _countries = [];
+
+
+  Future<void> _loadCountries() async {
+    List<CountryData> countries = await _countryService.fetchCountries();
+    setState(() {
+      _countries = countries;
+    });
+  }
+  CountryData? _selectedCountry;
+  CityData? _selectedCity;
+  List<CityData> _cities = [];
+
+  Future<void> _fetchCities(int countryId) async {
+    CityService cityService = CityService();
+    List<CityData> cities = await cityService.fetchCities(countryId);
+    setState(() {
+      _cities = cities;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      log("IS User worker??? $worker");
+    });
+    _loadCountries();
   }
 
   @override
@@ -144,6 +177,30 @@ class _ReservationDetailsState extends State<ReservationDetails> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  for (var tradeId in groupedServices.keys)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppLocalizations.of(context).translate("trade") + " $tradeId",
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        for (var item in groupedServices[tradeId]!)
+                          ServiceItem(
+                            serviceName: item.data!.titleAr ?? "",
+                            price: item.data!.price ?? 0,
+                            quantity: item.data!.quantity ?? 0,
+                            // onQuantityChanged: (quantity) {
+                            //   cartProvider.updateQuantity(
+                            //     serviceId: item.data!.id.toString(),
+                            //     quantity: quantity,
+                            //   );
+                            // },
+                          ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
                    Text(
                     AppLocalizations.of(context).translate("order details"),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -180,7 +237,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                   const SizedBox(height: 16),
                    Text(
                     AppLocalizations.of(context).translate("arrival_date"),
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   TextField(
@@ -309,12 +366,14 @@ class _ReservationDetailsState extends State<ReservationDetails> {
 class ServiceItem extends StatelessWidget {
   final String serviceName;
   final int price;
-  final Function(int) onQuantityChanged;
+  final int quantity;
+  //final Function(int) onQuantityChanged;
 
   const ServiceItem({
     required this.serviceName,
     required this.price,
-    required this.onQuantityChanged,
+    required this.quantity,
+    //required this.onQuantityChanged,
   });
 
   @override
@@ -327,8 +386,8 @@ class ServiceItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(serviceName),
-            Text('ر.س $price'),
-            QuantitySelector(onQuantityChanged: onQuantityChanged),
+            Text('$price * $quantity = ${price * quantity}'),
+            //QuantitySelector(onQuantityChanged: onQuantityChanged),
           ],
         ),
       ),

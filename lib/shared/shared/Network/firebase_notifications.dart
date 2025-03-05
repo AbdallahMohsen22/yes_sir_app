@@ -3,8 +3,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:short_navigation/short_navigation.dart';
+import 'package:yes_sir/layout/orders/order_detail_screen.dart';
 
 import '../../../layout/chat/chat_screen.dart';
+import '../../../layout/worker_orders/available_one_order_details.dart';
 
 
 class FirebaseNotifications {
@@ -78,37 +80,24 @@ class FirebaseNotifications {
   void _handleMessage(RemoteMessage? message) async {
     if (message == null) return;
 
-    int? categoryID = int.tryParse(message.data['category_id'] ?? '');
-    int? productID = int.tryParse(message.data['product_id'] ?? '');
     int? orderID = int.tryParse(message.data['order_id'] ?? '');
 
-    log("categoryID: $categoryID, productID: $productID, orderID: $orderID");
+    log("orderID: $orderID");
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    if (categoryID != null) prefs.setInt("category_id", categoryID);
-    if (productID != null) prefs.setInt("product_id", productID);
-    if (orderID != null) prefs.setInt("order_id", orderID);
+    if (orderID != null) {
+      prefs.setInt("order_id", orderID); // Save order_id to SharedPreferences
+      Go.to(AvailableOrderDetailScreen(orderId: orderID)); // Navigate to AvailableOrderDetailScreen
+      return;
+    }
 
+    // Handle other types of notifications (e.g., chat messages)
     if (message.notification?.title == "لديك رسالة جديدة") {
       Go.to(ChatScreen());
       return;
     }
 
-    if (orderID != null) {
-      Go.toName("order_details_page", arguments: orderID);
-      return;
-    }
-
-    if (productID != null) {
-      Go.toName("product_details_page", arguments: productID);
-      return;
-    }
-
-    if (categoryID != null) {
-      Go.toName("sub_categories_page", arguments: categoryID);
-      return;
-    }
-
+    // Default navigation
     Go.toName("root_view");
   }
 

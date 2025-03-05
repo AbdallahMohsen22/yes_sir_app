@@ -99,21 +99,42 @@ class _ProductScreenState extends State<ProductScreen> {
       return;
     }
 
-    // Calculate the total price including packaging if applicable
-    double totalPrice = double.parse(service.cities![0].pivot!.price!.toString()) * quantity;
+    // Debug: Check if cities and pivot are available
+    if (service.cities == null || service.cities!.isEmpty) {
+      print("Cities list is null or empty");
+      return;
+    }
+
+    if (service.cities![0].pivot == null) {
+      print("Pivot is null");
+      return;
+    }
+
+    if (service.cities![0].pivot!.price == null) {
+      print("Price is null");
+      return;
+    }
+
+    // Calculate the total price
+    double price = double.parse(service.cities![0].pivot!.price!.toString());
+    double totalPrice = price * quantity;
+
+    print("Price: $price, Quantity: $quantity, Total Price: $totalPrice");
 
     final cartProduct = ServiceModel(
       status: true,
-      data: service..quantity = quantity,
+      data: service..quantity = quantity, // Pass the correct quantity
     );
 
     // Add the service to the cart using CartProvider
     final cartProvider = Provider.of<CartProvider>(context, listen: false);
     cartProvider.addServiceToCart(service: cartProduct);
 
-    Constants.showToast(msg:'${AppLocalizations.of(context).translate("added to cart")} ${service.titleAr}',
-        gravity: ToastGravity.BOTTOM,
-        color: AppColors.green);
+    Constants.showToast(
+      msg: '${AppLocalizations.of(context).translate("added to cart")} ${service.titleAr}',
+      gravity: ToastGravity.BOTTOM,
+      color: AppColors.green,
+    );
   }
 
   @override
@@ -279,15 +300,16 @@ class _ProductScreenState extends State<ProductScreen> {
                             //     ),
                             //   ],
                             // ),
-                            defaultButton(
-                              function: () {
-                                addToCart(product, quantity);
-                                log("quantity==>>>$quantity");
-                                log("price==>>>${product.cities![0].pivot!.price}");
-                              },
-                              text: AppLocalizations.of(context)
-                                  .translate("add to cart"),
-                            ),
+
+                            // defaultButton(
+                            //   function: () {
+                            //     addToCart(product, quantity);
+                            //     log("quantity==>>>$quantity");
+                            //     log("price==>>>${product.cities![0].pivot!.price}");
+                            //   },
+                            //   text: AppLocalizations.of(context)
+                            //       .translate("add to cart"),
+                            // ),
                           ],
                         ),
                       ),
