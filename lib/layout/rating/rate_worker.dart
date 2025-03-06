@@ -5,14 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:yes_sir/cubits/rate_cubit/rate_cubit.dart';
 import 'package:yes_sir/cubits/rate_cubit/rate_state.dart';
+import '../../cubits/orders_cubit/orders_cubit.dart';
 import '../../shared/shared/app_colors.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/shared_constants.dart';
 
 class RateWorkerDialog extends StatefulWidget {
   final int workerId;
-
-  const RateWorkerDialog({Key? key, required this.workerId}) : super(key: key);
+  final int orderId;
+  const RateWorkerDialog({Key? key, required this.workerId, required this.orderId}) : super(key: key);
 
   @override
   _RateWorkerDialogState createState() => _RateWorkerDialogState();
@@ -79,6 +80,8 @@ class _RateWorkerDialogState extends State<RateWorkerDialog> {
                   gravity: ToastGravity.BOTTOM,
                   color: AppColors.green,
                 );
+                // Refetch order details to update the UI
+                BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId);
               } else if (state is RateWorkerFailure) {
 
                 Constants.showToast(

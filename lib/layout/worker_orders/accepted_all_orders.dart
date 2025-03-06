@@ -10,7 +10,6 @@ import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
 import '../Auth/register.dart';
-import '../orders/order_detail_screen.dart';
 import '../root_view.dart';
 import 'accepted_one_order_details.dart';
 
@@ -27,9 +26,22 @@ class _AcceptedAllOrdersState extends State<AcceptedAllOrders> {
   @override
   void initState() {
     super.initState();
-    futureOrders = fetchAcceptedOrdersWorker(); // استدعاءالطلبات المقبولة
+    fetchData(); // استدعاءالطلبات المقبولة
     log("token===>>$token");
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    fetchData(); // Fetch data when the widget is navigated to
+  }
+
+  void fetchData() {
+    setState(() {
+      futureOrders = fetchAcceptedOrdersWorker(); // Fetch the latest data
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;

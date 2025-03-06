@@ -39,6 +39,9 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
+  ////////////////////////////////////////////////////////////////////////////////////////
+
+
   ///workers
   Future<void> getProfileWorker() async {
     try {
@@ -58,6 +61,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(ProfileUpdateSuccess(profile));
       emit(ProfileSuccess(await fetchProfileWorker()));
     } catch (error) {
+      log("updateProfileWorker ERRRRor");
       emit(ProfileFaluire(error.toString()));
     }
   }

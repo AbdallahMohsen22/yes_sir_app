@@ -15,10 +15,12 @@ import 'package:yes_sir/shared/shared/constants.dart';
 import '../../cubits/approve_order_worker/approve_order_worker_cubit.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
 import '../../cubits/request_product_worker/request_product_cubit.dart';
+import '../../services/orders_services.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/shared_constants.dart';
 import '../root_view.dart';
+import 'accepted_all_orders.dart';
 
 class AcceptedOneOrderDetails extends StatefulWidget {
   final int? orderId;
@@ -93,29 +95,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
   Widget build(BuildContext context) {
     return BlocConsumer<OrdersCubit, OrdersState>(
       listener: (context, state) {
-        if (state is DeleteOrderSuccess) {
-          _showMessage(state.deleteOrderSuccessMessage);
-          Navigator.pop(context);
-          BlocProvider.of<OrdersCubit>(context).getAcceptedOrdersWorker();
-        } else if (state is DeleteOrderFaluire) {
-          _showMessage(state.deleteOrderFaluireMessage);
-          showDialog(
-            context: context,
-            builder: (context) {
-              return Center(
-                child: AlertDialog(
-                  alignment: Alignment.center,
-                  content: Text(
-                    textAlign: TextAlign.center,
-                    AppLocalizations.of(context).translate('order cancel timeout'),
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              );
-            },
-          );
-          BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(theOrderID!);
-        } else if (state is GetOneOrderSuccess) {
+         if (state is GetOneOrderSuccess) {
           setState(() {
             isOrderDeleted = false;
           });
@@ -132,7 +112,20 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
             appBar: AppBar(
               backgroundColor: worker==true ? kMainColorWorker : kMainColor,
               leading: IconButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AcceptedAllOrders(),
+                    ),
+                  ).then((_) {
+                    // This callback is executed when returning to the previous screen
+                    // You can trigger a refresh here if needed
+                    setState(() {
+                      fetchAcceptedOrdersWorker(); // Refetch data
+                    });
+                  });
+                },
                 icon: const Icon(Icons.arrow_back_ios),
               ),
               title: Text(
@@ -299,7 +292,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                                 function: () {
                                   showDialog(
                                     context: context,
-                                    builder: (context) => RateClientDialog(clientId: order.client!.id!),
+                                    builder: (context) => RateClientDialog(clientId: order.client!.id!, orderId: order.id!,),
                                   );
                                 },
                                 text: AppLocalizations.of(context).translate('rate_client'),
@@ -333,6 +326,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                           gravity: ToastGravity.BOTTOM,
                           color: Colors.green,
                         );
+                        BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
 
                       } else if (state is RequestProductFailure) {
 
@@ -355,9 +349,9 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                                 alignLabelWithHint: true,
                                 labelText: AppLocalizations.of(context).translate('description'),
                                 border: const OutlineInputBorder(),
-                                hintText: "\n مثال: مسامير10 سم = 20 ج",
+                                hintText: " مثال: مسامير10 سم = 20 ج",
                                 hintStyle: TextStyle(color: Colors.grey),
-                                hintMaxLines: 4
+                                hintMaxLines: 4,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -427,8 +421,8 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                           gravity: ToastGravity.BOTTOM,
                           color: Colors.green,
                         );
-                        navigateAndFinish(context, const RootView());
-                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+
+                        BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
                       } else if (state is StartOrderWorkerFailure) {
 
                         Constants.showToast(
@@ -462,8 +456,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                           gravity: ToastGravity.BOTTOM,
                           color: Colors.green,
                         );
-                        navigateAndFinish(context, const RootView());
-                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                        BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
                       } else if (state is EndOrderWorkerFailure) {
 
                         Constants.showToast(

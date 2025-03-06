@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:yes_sir/cubits/cities/city_model.dart';
@@ -15,7 +14,9 @@ import 'package:yes_sir/cubits/cities/city_service.dart';
 import 'package:yes_sir/cubits/countries/country_model.dart';
 import 'package:yes_sir/cubits/countries/country_service.dart';
 import '../../../cubits/profile_cubit/profile_cubit.dart';
+import '../../../models/trade_model.dart';
 import '../../../models/user_model.dart';
+import '../../../services/trade_service.dart';
 import '../../../shared/shared/app_colors.dart';
 import '../../../shared/shared/app_localization.dart';
 import '../../../shared/shared/components/components.dart';
@@ -39,7 +40,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   final confirmPasswordController = TextEditingController();
   final emailController = TextEditingController();
   final phoneController = TextEditingController();
-
+  final workerIdController = TextEditingController();
   // Add latitude and longitude variables
   String? _latitude;
   String? _longitude;
@@ -132,25 +133,29 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       _countries = countries;
     });
   }
-  CountryData? _selectedCountryClient,_selectedCountryWorker;
-  CityData? _selectedCityClient,_selectedCityWorker;
-  List<CityData> _citiesClient = [];
-  List<CityData> _citiesWorker = [];
+  CountryData? _selectedCountry;
+  CityData? _selectedCity;
+  List<CityData> _cities = [];
 
-  // Method to fetch cities based on selected country
-  Future<void> _fetchCitiesClient(int countryId) async {
-    CityService cityService = CityService();
-    List<CityData> cities = await cityService.fetchCities(countryId);
-    setState(() {
-      _citiesClient = cities;
-    });
-  }
   Future<void> _fetchCitiesWorker(int countryId) async {
     CityService cityService = CityService();
     List<CityData> cities = await cityService.fetchCities(countryId);
     setState(() {
-      _citiesWorker = cities;
+      _cities = cities;
     });
+  }
+
+  List<Trade> _trades = [];
+  Trade? _selectedTrade;
+  Future<void> _fetchTrades() async {
+    try {
+      final trades = await fetchTrades();
+      setState(() {
+        _trades = trades;
+      });
+    } catch (e) {
+      print('Error fetching trades: $e');
+    }
   }
 
   @override
@@ -163,6 +168,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       BlocProvider.of<ProfileCubit>(context).getProfileClient();
     });
     _loadCountries();
+    _fetchTrades();
   }
 
   @override
@@ -171,6 +177,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       listener: (context, state) {
         if (state is ProfileUpdateSuccess) {
           _showUpdateDialog(context);
+        }else if (state is ProfileFaluire){
+          Constants.showToast(
+            msg: state.errMessage,
+            gravity: ToastGravity.BOTTOM,
+            color: Colors.red,
+          );
         }
       },
       builder: (context, state) {
@@ -373,14 +385,84 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                 labelText: AppLocalizations.of(context).translate("confirm_password"),
                                 prefixIcon: Icons.lock_outlined,
                               ),
+                              const SizedBox(height: 20.0),
 
+                              /// Trade Dropdown
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: const Color(0xFFE8EFF3),
+                                ),
+                                child: DropdownButtonFormField<Trade>(
+                                  value: _selectedTrade,
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(context).translate("select trade"),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                      borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                    ),
+                                  ),
+                                  items: _trades.map((Trade trade) {
+                                    return DropdownMenuItem<Trade>(
+                                      value: trade,
+                                      child: Text(trade.titleAr ?? ''),
+                                    );
+                                  }).toList(),
+                                  onChanged: (Trade? newValue) {
+                                    setState(() {
+                                      _selectedTrade = newValue;
+                                    });
+                                    log("_selectedTrade==>>${_selectedTrade?.id}");
+                                    //widget.onTradeSelected(newValue?.id); // Pass the selected trade ID to the parent
+                                  },
+                                  validator: (value) {
+                                    if (value == null) {
+                                      return 'Please select a trade';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: 20.0),
+
+                              /// Id number
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  color: const Color(0xFFE8EFF3),
+                                ),
+                                child: defaultFormField(
+                                  fillColor: const Color(0xFFE8EFF3),
+                                  controller: workerIdController,
+                                  type: TextInputType.number,
+                                  validate: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter your id number';
+                                    }
+                                    return null;
+                                  },
+                                  label: AppLocalizations.of(context).translate("id_number"),
+                                  prefix: FontAwesomeIcons.idCard,
+                                ),
+                              ),
+                              const SizedBox(height: 20.0),
+
+                              /// Country Dropdown
                               Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: const Color(0xFFE8EFF3),
                                 ),
                                 child: DropdownButtonFormField<CountryData>(
-                                  value: _selectedCountryWorker,
+                                  value: _selectedCountry,
                                   decoration: InputDecoration(
                                     labelText: AppLocalizations.of(context).translate("select country"),
                                     border: OutlineInputBorder(
@@ -405,8 +487,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   }).toList(),
                                   onChanged: (CountryData? newValue) {
                                     setState(() {
-                                      _selectedCountryWorker = newValue;
-                                      _selectedCityWorker = null; // Reset selected city when country changes
+                                      _selectedCountry = newValue;
+                                      _selectedCity = null; // Reset selected city when country changes
                                       if (newValue != null) {
                                         _fetchCitiesWorker(newValue.id!);
                                       }
@@ -420,16 +502,16 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   },
                                 ),
                               ),
-                              const SizedBox(height: 15),
+                              const SizedBox(height: 20.0),
 
-                              // City Dropdown
+                              /// City Dropdown
                               Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: const Color(0xFFE8EFF3),
                                 ),
                                 child: DropdownButtonFormField<CityData>(
-                                  value: _selectedCityWorker,
+                                  value: _selectedCity,
                                   decoration: InputDecoration(
                                     labelText: AppLocalizations.of(context).translate("select city"),
                                     border: OutlineInputBorder(
@@ -446,7 +528,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                     ),
                                     //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
                                   ),
-                                  items: _citiesWorker.map((CityData city) {
+                                  items: _cities.map((CityData city) {
                                     return DropdownMenuItem<CityData>(
                                       value: city,
                                       child: Text(city.title_ar ?? ''),
@@ -454,7 +536,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   }).toList(),
                                   onChanged: (CityData? newValue) {
                                     setState(() {
-                                      _selectedCityWorker = newValue;
+                                      _selectedCity = newValue;
                                     });
                                   },
                                   validator: (value) {
@@ -466,6 +548,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                 ),
                               ),
                               const SizedBox(height: 10),
+
+                              ///update current location
                               ElevatedButton.icon(
                                 style: ButtonStyle(
                                   backgroundColor: MaterialStateProperty.all<Color>(worker==true ? kMainColorWorker : kMainColor,),
@@ -484,6 +568,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                 icon: const Icon(Icons.location_on,color: Colors.white,),
                               ),
                               const SizedBox(height: 20.0),
+
                               defaultButton(
                                 function: () {
                                   if (formKey.currentState!.validate()) {
@@ -518,9 +603,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       password: passwordController.text,
                                       latitude: _latitude,
                                       longitude: _longitude,
-                                      cityId: _selectedCityWorker?.id.toString(),
+                                      cityId: _selectedCity?.id.toString(),
+                                      tradeId: _selectedTrade!.id.toString(),
+                                      id: workerIdController.text,
                                     );
                                     log("_latitude==>>$_latitude || _longitude==>>$_longitude");
+                                    log("trade_id==>>${_selectedTrade.toString()} || id_number==>>${workerIdController.text}");
                                     worker==true?
                                     BlocProvider.of<ProfileCubit>(context).updateProfileWorker(profile, ""):
                                     BlocProvider.of<ProfileCubit>(context).updateProfileClient(profile, "");
@@ -617,6 +705,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
+          backgroundColor: kSecondaryColor,
           title: Text(AppLocalizations.of(context).translate("success")),
           content: Text(AppLocalizations.of(context).translate("profile update success")),
           actions: <Widget>[

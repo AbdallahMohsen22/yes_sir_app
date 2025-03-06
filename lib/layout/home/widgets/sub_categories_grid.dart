@@ -313,8 +313,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                             if (service.price != null) {
                               price = service.price?.toString() ?? 'No Price';
                             }
-                            int quantity = quantities[service.id!] ?? 0;
-                            double totalPrice = double.tryParse(price) ?? 0.0 * quantity;
+                            int quantity = quantities[service.id!] ?? 1;
+                            double totalPrice = double.tryParse(price)! * quantity;
 
                             return InkWell(
                               onTap: () {
@@ -326,45 +326,9 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                               child: Padding(
                                 padding: EdgeInsets.all(screenWidth * 0.003),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          service.titleAr ?? "No Title",
-                                          style: TextStyle(
-                                            fontSize: screenWidth * 0.035,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        SizedBox(height: screenHeight * 0.001),
-                                        Text(
-                                          "\$ $totalPrice",
-                                          style: TextStyle(
-                                            color: Colors.amber,
-                                            fontSize: screenWidth * 0.035,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      children: [
-                                        IconButton(
-                                          onPressed: () => updateQuantity(service.id!, -1),
-                                          icon: Icon(Icons.remove,
-                                              size: screenWidth * 0.06),
-                                        ),
-                                        Text('$quantity',
-                                            style: TextStyle(fontSize: screenWidth * 0.04)),
-                                        IconButton(
-                                          onPressed: () => updateQuantity(service.id!, 1),
-                                          icon: Icon(Icons.add,
-                                              size: screenWidth * 0.06),
-                                        ),
-                                      ],
-                                    ),
                                     TextButton(
                                       onPressed: () {
                                         final cartProvider = Provider.of<CartProvider>(context, listen: false);
@@ -374,12 +338,12 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
 
                                         // Create the ServiceData object
                                         final serviceData = ServiceData(
-                                          id: service.id,
-                                          titleAr: service.titleAr,
-                                          photo: service.photo,
-                                          quantity: quantity,
-                                          price: price.toInt(), // Pass the price
-                                          tradeId: service.tradeId
+                                            id: service.id,
+                                            titleAr: service.titleAr,
+                                            photo: service.photo,
+                                            quantity: quantity,
+                                            price: price.toInt(), // Pass the price
+                                            tradeId: service.tradeId
                                         );
 
                                         // Add to cart
@@ -389,7 +353,53 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         log("quantity==>>>$quantity");
                                         log("price==>>>${price}");
                                       },
-                                      child: Text(AppLocalizations.of(context).translate("add")),
+                                      child: Text(AppLocalizations.of(context).translate("add"),
+                                        style: TextStyle(fontSize: 18.sp,fontWeight: FontWeight.bold,color: Colors.blue),),
+                                    ),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                          color: Colors.grey.withOpacity(.1),
+                                          borderRadius: BorderRadius.circular(20)
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          IconButton(
+                                            onPressed: () => updateQuantity(service.id!, -1),
+                                            icon: Icon(Icons.remove,
+                                                size: screenWidth * 0.06),
+                                          ),
+                                          Text('$quantity',
+                                              style: TextStyle(fontSize: screenWidth * 0.04)),
+                                          IconButton(
+                                            onPressed: () => updateQuantity(service.id!, 1),
+                                            icon: Icon(Icons.add,
+                                                size: screenWidth * 0.06),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            service.titleAr ?? "No Title",
+                                            style: TextStyle(
+                                              fontSize: screenWidth * 0.035,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          SizedBox(height: screenHeight * 0.001),
+                                          Text(
+                                            "\$ $totalPrice",
+                                            style: TextStyle(
+                                              color: Colors.amber,
+                                              fontSize: screenWidth * 0.035,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -416,7 +426,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                               price = service.price!.toString() ?? 'No Price';
                             }
                             int quantity = quantities[service.id!] ?? 1;
-                            double totalPrice = double.tryParse(price) ?? 0.0 * quantity;
+                            double totalPrice = double.tryParse(price)! * quantity;
 
                             return InkWell(
                               onTap: () {
@@ -428,45 +438,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                               child: Padding(
                                 padding: EdgeInsets.all(screenWidth * 0.02),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                   children: [
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          service.titleAr ?? "No Title",
-                                          style: TextStyle(
-                                            fontSize: screenWidth * 0.035,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        SizedBox(height: screenHeight * 0.001),
-                                        Text(
-                                          "\$ $totalPrice",
-                                          style: TextStyle(
-                                            color: Colors.amber,
-                                            fontSize: screenWidth * 0.035,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      children: [
-                                        IconButton(
-                                          onPressed: () => updateQuantity(service.id!, -1),
-                                          icon: Icon(Icons.remove,
-                                              size: screenWidth * 0.06),
-                                        ),
-                                        Text('$quantity',
-                                            style: TextStyle(fontSize: screenWidth * 0.04)),
-                                        IconButton(
-                                          onPressed: () => updateQuantity(service.id!, 1),
-                                          icon: Icon(Icons.add,
-                                              size: screenWidth * 0.06),
-                                        ),
-                                      ],
-                                    ),
                                     TextButton(
                                       onPressed: () {
                                         final cartProvider = Provider.of<CartProvider>(context, listen: false);
@@ -481,7 +454,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                           photo: service.photo,
                                           quantity: quantity,
                                           price: price.toInt(), // Pass the price
-                                            tradeId: service.tradeId,
+                                          tradeId: service.tradeId,
                                         );
 
                                         // Add to cart
@@ -491,7 +464,53 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         log("quantity==>>>$quantity");
                                         log("price==>>>${price}");
                                       },
-                                      child: Text(AppLocalizations.of(context).translate("add")),
+                                      child: Text(AppLocalizations.of(context).translate("add"),
+                                      style: TextStyle(fontSize: 18.sp,fontWeight: FontWeight.bold,color: Colors.blue),),
+                                    ),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                          color: Colors.grey.withOpacity(.1),
+                                          borderRadius: BorderRadius.circular(20)
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          IconButton(
+                                            onPressed: () => updateQuantity(service.id!, -1),
+                                            icon: Icon(Icons.remove,
+                                                size: screenWidth * 0.06),
+                                          ),
+                                          Text('$quantity',
+                                              style: TextStyle(fontSize: screenWidth * 0.04)),
+                                          IconButton(
+                                            onPressed: () => updateQuantity(service.id!, 1),
+                                            icon: Icon(Icons.add,
+                                                size: screenWidth * 0.06),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            service.titleAr ?? "No Title",
+                                            style: TextStyle(
+                                              fontSize: screenWidth * 0.035,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          SizedBox(height: screenHeight * 0.001),
+                                          Text(
+                                            "\$ $totalPrice",
+                                            style: TextStyle(
+                                              color: Colors.amber,
+                                              fontSize: screenWidth * 0.035,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -511,7 +530,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
             ),
             // Add the "CheckOut" button here
             bottomSheet: Padding(
-              padding: EdgeInsets.only(bottom: 95.h),
+              padding: EdgeInsets.only(bottom: 30.h,right: 30.h,left: 50.h,),
               child: Row(
                 children: [
                   Expanded(

@@ -1,8 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:yes_sir/models/enums/theme_state.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
-
-
 part 'theme_state.dart';
 
 class ThemeCubit extends Cubit<ThemeState> {

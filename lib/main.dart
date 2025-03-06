@@ -22,6 +22,7 @@ import 'package:yes_sir/shared/shared/Network/firebase_notifications.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 import 'package:yes_sir/shared/shared/theme_data.dart';
+import 'cubits/accept_reject_product_client/accept_or_reject_product.dart';
 import 'cubits/address_cubit/address_cubit.dart';
 import 'cubits/all_products_cubit/all_products_cubit.dart';
 import 'cubits/approve_order_worker/approve_order_worker_cubit.dart';
@@ -130,6 +131,7 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => FinishOrderCubit(Dio())),
             BlocProvider(create: (context) => CancelOrderCubit(Dio())),
             BlocProvider(create: (context) => ApproveOrderWorkerCubit(Dio())),
+            BlocProvider(create: (context) => AcceptOrRejectProductCubit(Dio())),
             BlocProvider(create: (context) => RequestProductCubit(Dio())),
             BlocProvider(create: (context) => OrderCubit(Dio())),
             BlocProvider(create: (context) => FavoritesCubit()),

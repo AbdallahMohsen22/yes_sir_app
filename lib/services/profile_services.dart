@@ -128,7 +128,11 @@ Future<void> updateProfileServiceWorker(UserModel profile, String imagePath) asy
   request.fields['name'] = profile.name ?? '';
   request.fields['email'] = profile.email ?? '';
   request.fields['phone'] = profile.phone ?? '';
-
+  request.fields['city_id'] = profile.cityId ?? '';
+  request.fields['longitude'] = profile.longitude ?? '';
+  request.fields['latitude'] = profile.latitude ?? '';
+  request.fields['id_number'] = profile.id ?? '';
+  request.fields['trade_id'] = profile.tradeId ?? '';
   // إرسال الطلب
   final response = await request.send();
 
@@ -136,8 +140,9 @@ Future<void> updateProfileServiceWorker(UserModel profile, String imagePath) asy
   final responseBody = await http.Response.fromStream(response);
 
   if (response.statusCode == 200) {
-    final responseData = jsonDecode(responseBody.body);
 
+    final responseData = jsonDecode(responseBody.body);
+    log("Worker updated successfully ==>> ${responseData} ");
     name = responseData['data']['name'];
     phone = responseData['data']['phone'];
 

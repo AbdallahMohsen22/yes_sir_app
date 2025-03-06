@@ -11,6 +11,8 @@ import 'package:yes_sir/cubits/finish_order_cuibt/finish_order_state.dart';
 import 'package:yes_sir/layout/orders/track_order.dart';
 import 'package:yes_sir/layout/rating/rate_worker.dart';
 import 'package:yes_sir/layout/root_view.dart';
+import '../../cubits/accept_reject_product_client/accept_or_reject_product.dart';
+import '../../cubits/accept_reject_product_client/accept_or_reject_product_state.dart';
 import '../../cubits/cancel_order_cubit/cancel_order_cubit.dart';
 import '../../cubits/cancel_order_cubit/cancel_order_state.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
@@ -239,6 +241,101 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
                   const SizedBox(height: 20),
 
+                  /// Products Section
+                  order.products != null &&  order.products!.isNotEmpty?
+                  _buildSection(
+                    title: AppLocalizations.of(context).translate('products'),
+                    children: [
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: order.products?.length ?? 0,
+                        itemBuilder: (context, index) {
+                          final product = order.products![index];
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: ListTile(
+                              title: Text(
+                                product.name ?? 'Unknown Product',
+                                style: GoogleFonts.lato(
+                                  textStyle: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${AppLocalizations.of(context).translate('price')}: ${product.price} LE',
+                                style: GoogleFonts.lato(
+                                  textStyle: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // Accept Button
+                                  if(product.clientApproved != 1)...{
+                                    BlocConsumer<AcceptOrRejectProductCubit, AcceptOrRejectProductState>(
+                                      listener: (context, state) {
+                                        if (state is AcceptProductSuccess) {
+                                          _showMessage(AppLocalizations.of(context).translate('product_accepted'));
+                                          // Refetch order details to update the UI
+                                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                                        } else
+                                        if (state is AcceptProductFailure) {
+                                          _showMessage(state.error);
+                                        }
+                                      },
+                                      builder: (context, state) {
+                                        return IconButton(
+                                          icon: const Icon(Icons.check, color: Colors.green),
+                                          onPressed: () async {
+                                            await context.read<AcceptOrRejectProductCubit>().acceptProduct(product.id!);
+                                          },
+                                        );
+                                      },
+                                    ),
+
+                                    const SizedBox(width: 8),
+
+                                    // Reject Button
+                                    BlocConsumer<AcceptOrRejectProductCubit, AcceptOrRejectProductState>(
+                                      listener: (context, state) {
+                                        if (state is RejectProductSuccess) {
+                                          _showMessage(AppLocalizations.of(context).translate('product_rejected'));
+                                          // Refetch order details to update the UI
+                                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                                        } else
+                                        if (state is RejectProductFailure) {
+                                          _showMessage(state.error);
+                                        }
+                                      },
+                                      builder: (context, state) {
+                                        return IconButton(
+                                          icon: const Icon(Icons.close, color: Colors.red),
+                                          onPressed: () async {
+                                            await context.read<AcceptOrRejectProductCubit>().rejectProduct(product.id!);
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  }else...{
+                                    Text("تمت الموافقة")
+                                  }
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ) : Container(),
+
+                  const SizedBox(height: 20),
+
                   /// Worker Information Section
                   order.status != "pending" ? _buildSection(
                     title: AppLocalizations.of(context).translate('worker_information'),
@@ -289,8 +386,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 function: () {
                                   showDialog(
                                     context: context,
-                                    builder: (context) => RateWorkerDialog(workerId: order.worker!.id!),
+                                    builder: (context) => RateWorkerDialog(workerId: order.worker!.id!, orderId: order.id!,),
                                   );
+
                                 },
                                 text: AppLocalizations.of(context).translate('rate_worker'),
                               ),

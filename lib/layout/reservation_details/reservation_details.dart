@@ -74,6 +74,36 @@ class _ReservationDetailsState extends State<ReservationDetails> {
       });
     }
   }
+  Future<void> _showImagePickerModal() async {
+    await showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: Text(AppLocalizations.of(context).translate("camera")),
+                onTap: () {
+                  Navigator.pop(context); // Close the modal
+                  _pickImage(ImageSource.camera); // Open camera
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: Text(AppLocalizations.of(context).translate("gallery")),
+                onTap: () {
+                  Navigator.pop(context); // Close the modal
+                  _pickImage(ImageSource.gallery); // Open gallery
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   String? _latitude;
   String? _longitude;
@@ -181,11 +211,11 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          AppLocalizations.of(context).translate("trade") + " $tradeId",
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
+                        // Text(
+                        //   AppLocalizations.of(context).translate("trade") + " $tradeId",
+                        //   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        // ),
+                        //const SizedBox(height: 8),
                         for (var item in groupedServices[tradeId]!)
                           ServiceItem(
                             serviceName: item.data!.titleAr ?? "",
@@ -285,25 +315,18 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     maxLines: 3,
                   ),
                   const SizedBox(height: 16),
+
                   // Photo Upload Section
                   Text(
                     AppLocalizations.of(context).translate("upload_photo"),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      ElevatedButton(
-                        onPressed: () => _pickImage(ImageSource.camera),
-                        child: Text(AppLocalizations.of(context).translate("camera")),
-                      ),
-                      const SizedBox(width: 16),
-                      ElevatedButton(
-                        onPressed: () => _pickImage(ImageSource.gallery),
-                        child: Text(AppLocalizations.of(context).translate("gallery")),
-                      ),
-                    ],
+                  ElevatedButton(
+                    onPressed: _showImagePickerModal, // Trigger the modal
+                    child: Text(AppLocalizations.of(context).translate("upload_photo")),
                   ),
+                  const SizedBox(height: 8),
                   if (_selectedImage != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 16),
@@ -314,6 +337,10 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                         fit: BoxFit.cover,
                       ),
                     ),
+                  const SizedBox(height: 8),
+
+                  const SizedBox(height: 8),
+
                   defaultButton(
                     function: () async {
                       if (addressController.text.isEmpty ||
@@ -379,6 +406,7 @@ class ServiceItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white.withOpacity(.9),
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: Padding(
         padding: const EdgeInsets.all(8.0),

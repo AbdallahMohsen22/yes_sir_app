@@ -763,7 +763,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 15),
-                                // Country Dropdown
+                                /// Country Dropdown
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
@@ -812,7 +812,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 ),
                                 const SizedBox(height: 15),
 
-                                // City Dropdown
+                                /// City Dropdown
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
@@ -856,6 +856,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 15),
+                                /// Trade Dropdown
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
@@ -901,6 +902,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 ),
                                 const SizedBox(height: 15),
 
+                                /// Id number
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
@@ -921,6 +923,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 15),
+
+                                /// workerPassword
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
