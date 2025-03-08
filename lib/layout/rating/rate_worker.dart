@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -93,7 +94,7 @@ class _RateWorkerDialogState extends State<RateWorkerDialog> {
             },
             builder: (context, state) {
               if (state is RateWorkerLoading) {
-                return const CircularProgressIndicator();
+                return const CupertinoActivityIndicator();
               }
               return TextButton(
 

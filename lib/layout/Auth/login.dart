@@ -186,7 +186,7 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                               color: kSecondaryColor,
                                             ),
                                             child: defaultFormField(
-                                              fillColor: kSecondaryColor,
+                                              fillColor: Colors.white,
                                               color: kMainColor,
                                               controller: clientEmailController,
                                               type: TextInputType.emailAddress,
@@ -213,7 +213,7 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                               color: kSecondaryColor,
                                             ),
                                             child: defaultFormField(
-                                              fillColor: kSecondaryColor,
+                                              fillColor: Colors.white,
                                               isPassword: true,
                                               color: kMainColor,
                                               controller: clientPasswordController,
@@ -494,7 +494,7 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                               color: kSecondaryColor,
                                             ),
                                             child: defaultFormField(
-                                              fillColor: kSecondaryColor,
+                                              fillColor: Colors.white,
                                               color: kMainColor,
                                               controller: workerEmailController,
                                               type: TextInputType.emailAddress,
@@ -521,7 +521,7 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                               color: kSecondaryColor,
                                             ),
                                             child: defaultFormField(
-                                              fillColor: kSecondaryColor,
+                                              fillColor: Colors.white,
                                               isPassword: true,
                                               color: kMainColor,
                                               controller: workerPasswordController,

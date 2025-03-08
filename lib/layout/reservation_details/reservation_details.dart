@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -36,6 +37,8 @@ class _ReservationDetailsState extends State<ReservationDetails> {
   TextEditingController dateController = TextEditingController();
   TextEditingController timeController = TextEditingController();
   TextEditingController noteController = TextEditingController();
+  bool _canAddProduct = false; // Default value for can_add_product
+  bool _addToReport = false; // Default value for add_to_report
   File? _selectedImage; // To store the selected image
   final ImagePicker _picker = ImagePicker();
 
@@ -199,7 +202,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
         },
         builder: (context, state) {
           if (state is OrderLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CupertinoActivityIndicator());
           }
           return SingleChildScrollView(
             child: Padding(
@@ -241,28 +244,120 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  TextField(
-                    controller: addressController,
-                    decoration:  InputDecoration(
-                      border: const OutlineInputBorder(),
-                      hintText: AppLocalizations.of(context).translate("add_address"),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ElevatedButton.icon(
-                    style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.all<Color>(Colors.white),
-                      padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 4,
+                        child: TextField(
+                          controller: addressController,
+                          decoration:  InputDecoration(
+                            border: const OutlineInputBorder(),
+                            hintText: AppLocalizations.of(context).translate("add_address"),
+                          ),
+                        ),
                       ),
-                    ),
-                    onPressed: _getCurrentLocation,
-                    label: Text(
-                      AppLocalizations.of(context)
-                          .translate("get current location"),
-                    ),
-                    icon: const Icon(Icons.my_location),
+                      const SizedBox(width: 8),
+                      IconButton(
+                          onPressed: _getCurrentLocation,
+                          icon: const Icon(Icons.location_on,size: 30,color: Colors.blue,),
+                      ),
+                    ],
                   ),
+
+                  const SizedBox(height: 16),
+
+                  /// Country Dropdown
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0xFFE8EFF3),
+                    ),
+                    child: DropdownButtonFormField<CountryData>(
+                      value: _selectedCountry,
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).translate("select country"),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                        ),
+                        //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                      ),
+                      items: _countries.map((CountryData country) {
+                        return DropdownMenuItem<CountryData>(
+                          value: country,
+                          child: Text(country.title_ar ?? ''),
+                        );
+                      }).toList(),
+                      onChanged: (CountryData? newValue) {
+                        setState(() {
+                          _selectedCountry = newValue;
+                          _selectedCity = null; // Reset selected city when country changes
+                          if (newValue != null) {
+                            _fetchCities(newValue.id!);
+                          }
+                        });
+                      },
+                      validator: (value) {
+                        if (value == null) {
+                          return 'Please select a country';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  /// City Dropdown
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0xFFE8EFF3),
+                    ),
+                    child: DropdownButtonFormField<CityData>(
+                      value: _selectedCity,
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).translate("select city"),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                        ),
+                        //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                      ),
+                      items: _cities.map((CityData city) {
+                        return DropdownMenuItem<CityData>(
+                          value: city,
+                          child: Text(city.title_ar ?? ''),
+                        );
+                      }).toList(),
+                      onChanged: (CityData? newValue) {
+                        setState(() {
+                          _selectedCity = newValue;
+                        });
+                      },
+                      validator: (value) {
+                        if (value == null) {
+                          return 'Please select a city';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+
 
                   const SizedBox(height: 16),
                    Text(
@@ -283,7 +378,8 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     readOnly: true,
                   ),
                   const SizedBox(height: 16),
-                   Text(
+
+                  Text(
                     AppLocalizations.of(context).translate("arrival_time"),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
@@ -301,7 +397,9 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     readOnly: true,
                   ),
                   const SizedBox(height: 16),
-                   Text(
+
+                  ///Notes
+                  Text(
                      AppLocalizations.of(context).translate("details"),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
@@ -316,30 +414,61 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Photo Upload Section
+                  CheckboxListTile(
+                    title: Text(AppLocalizations.of(context).translate("can_add_product")),
+                    value: _canAddProduct,
+                    onChanged: (value) {
+                      setState(() {
+                        _canAddProduct = value ?? false;
+                      });
+                    },
+                    activeColor: kMainColor,
+                  ),
+                  CheckboxListTile(
+                    title: Text(AppLocalizations.of(context).translate("add_to_report")),
+                    value: _addToReport,
+                    onChanged: (value) {
+                      setState(() {
+                        _addToReport = value ?? false;
+                      });
+                    },
+                    activeColor: kMainColor,
+                  ),
+
+                  /// Photo Upload Section
                   Text(
                     AppLocalizations.of(context).translate("upload_photo"),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  ElevatedButton(
-                    onPressed: _showImagePickerModal, // Trigger the modal
-                    child: Text(AppLocalizations.of(context).translate("upload_photo")),
-                  ),
-                  const SizedBox(height: 8),
-                  if (_selectedImage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: Image.file(
-                        _selectedImage!,
-                        height: 100,
-                        width: 100,
-                        fit: BoxFit.cover,
+                  Center(
+                    child: GestureDetector(
+                      onTap: _showImagePickerModal, // Trigger the image picker modal
+                      child: Container(
+                        width: 200,
+                        height: 200,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: _selectedImage != null
+                            ? ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.file(
+                            _selectedImage!,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                            : const Icon(
+                          Icons.add_a_photo,
+                          size: 40,
+                          color: Colors.grey,
+                        ),
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  ),
+                  const SizedBox(height: 16),
 
-                  const SizedBox(height: 8),
 
                   defaultButton(
                     function: () async {
@@ -369,13 +498,18 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                           realAddress: addressController.text,
                           lat: _latitude ?? "",
                           lng: _longitude ?? "",
+                          cityId: _selectedCity?.id ?? city_id,
+                          canAddProduct: _canAddProduct ? 1 : 0, // Send 1 if selected, 0 if not
+                          addToReport: _addToReport ? 1 : 0, // Send 1 if selected, 0 if not
                           services: services.map((item) => {
                             "service_id": item.data!.id,
                             "quantity": item.data!.quantity,
                           }).toList(),
                         );
+
                         log("tradeId: $tradeId || services: $services");
                         log("latitude: $_latitude || longitude: $_longitude");
+                        log("_selectedCity: ${_selectedCity!.id}");
                       }
                     },
                     text: AppLocalizations.of(context).translate("make_order"),

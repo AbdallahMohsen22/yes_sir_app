@@ -300,7 +300,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     controller: clientNameController,
                                     type: TextInputType.name,
                                     validate: (String? value) {
@@ -320,7 +320,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     controller: clientEmailController,
                                     type: TextInputType.emailAddress,
                                     validate: (String? value) {
@@ -345,7 +345,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     controller: clientPhoneController,
                                     type: TextInputType.phone,
                                     validate: (value) {
@@ -362,11 +362,12 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 15),
+
                                 // Country Dropdown
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
-                                    color: const Color(0xFFE8EFF3),
+                                    color: Colors.white,
                                   ),
                                   child: DropdownButtonFormField<CountryData>(
                                     value: _selectedCountryClient,
@@ -409,14 +410,12 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     },
                                   ),
                                 ),
-
                                 const SizedBox(height: 15),
-
                                 // City Dropdown
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
-                                    color: const Color(0xFFE8EFF3),
+                                    color: Colors.white,
                                   ),
                                   child: DropdownButtonFormField<CityData>(
                                     value: _selectedCityClient,
@@ -455,14 +454,16 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     },
                                   ),
                                 ),
+
                                 const SizedBox(height: 15),
+
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     isPassword: true,
                                     controller: clientPasswordController,
                                     type: TextInputType.visiblePassword,
@@ -484,7 +485,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     isPassword: true,
                                     controller: clientConfirmPasswordController,
                                     type: TextInputType.visiblePassword,
@@ -701,13 +702,14 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     controller: workerNameController,
                                     type: TextInputType.name,
                                     validate: (String? value) {
                                       if (value!.isEmpty) {
                                         return 'please enter your name';
                                       }
+                                      return null;
                                     },
                                     label: AppLocalizations.of(context)
                                         .translate("full name"),
@@ -721,7 +723,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     controller: workerEmailController,
                                     type: TextInputType.emailAddress,
                                     validate: (String? value) {
@@ -746,7 +748,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     controller: workerPhoneController,
                                     type: TextInputType.phone,
                                     validate: (value) {
@@ -767,11 +769,12 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
-                                    color: const Color(0xFFE8EFF3),
+                                    color: Colors.white,
                                   ),
                                   child: DropdownButtonFormField<CountryData>(
                                     value: _selectedCountryWorker,
                                     decoration: InputDecoration(
+
                                       labelText: AppLocalizations.of(context).translate("select country"),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -816,7 +819,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
-                                    color: const Color(0xFFE8EFF3),
+                                    color: Colors.white,
                                   ),
                                   child: DropdownButtonFormField<CityData>(
                                     value: _selectedCityWorker,
@@ -860,7 +863,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
-                                    color: const Color(0xFFE8EFF3),
+                                    color: Colors.white,
                                   ),
                                   child: DropdownButtonFormField<Trade>(
                                     value: _selectedTrade,
@@ -909,7 +912,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     controller: workerIdController,
                                     type: TextInputType.number,
                                     validate: (value) {
@@ -931,7 +934,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     isPassword: true,
                                     controller: workerPasswordController,
                                     type: TextInputType.visiblePassword,
@@ -953,7 +956,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     color: const Color(0xFFE8EFF3),
                                   ),
                                   child: defaultFormField(
-                                    fillColor: const Color(0xFFE8EFF3),
+                                    fillColor: Colors.white,
                                     isPassword: true,
                                     controller: workerConfirmPasswordController,
                                     type: TextInputType.visiblePassword,

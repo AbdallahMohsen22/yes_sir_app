@@ -93,10 +93,10 @@ class _CategoriesListState extends State<CategoriesList> {
 
           return GridView.builder(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              childAspectRatio: isPortrait ? 0.6 : 0.8,
+              childAspectRatio: isPortrait ? 0.7 : 0.9, // Adjusted for better spacing
               crossAxisCount: isPortrait ? 3 : 6,
-              mainAxisSpacing: size.height * 0.001,
-              crossAxisSpacing: size.width * 0.01,
+              mainAxisSpacing: size.height * 0.002, // Reduced vertical spacing
+              crossAxisSpacing: size.width * 0.003, // Reduced horizontal spacing
             ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -116,43 +116,42 @@ class _CategoriesListState extends State<CategoriesList> {
                     ),
                   );
                 },
-                child: Container(
-                  margin: EdgeInsets.symmetric(horizontal: size.width * 0.015),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        radius: size.height * 0.06, // Adjust the size as needed
-                        backgroundColor: Colors.transparent,
-                        child: ClipOval(
-                          child: CachedNetworkImage(
-                            imageUrl: category.photo ?? "",
-                            height: size.height * 0.12, // Adjust the size as needed
-                            width: size.height * 0.12, // Adjust the size as needed
-                            fit: BoxFit.cover,
-                            errorWidget: (context, url, error) {
-                              return Icon(Icons.error, size: size.width * 0.06);
-                            },
-                          ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      radius: size.height * 0.045, // Reduced size
+                      backgroundColor: Colors.transparent,
+                      child: ClipOval(
+                        child: CachedNetworkImage(
+                          imageUrl: category.photo ?? "",
+                          height: size.height * 0.09, // Reduced image height
+                          width: size.height * 0.09, // Reduced image width
+                          fit: BoxFit.cover,
+                          errorWidget: (context, url, error) {
+                            return Icon(Icons.error, size: size.width * 0.05);
+                          },
                         ),
                       ),
-                      SizedBox(height: size.height * 0.01),
-                      Text(
-                        category.title_ar!,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 2,
-                        style: TextStyle(
-                          fontSize: size.width * 0.035,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    ),
+                    SizedBox(height: size.height * 0.002), // Reduced spacing
+                    Text(
+                      category.title_ar!,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                      style: TextStyle(
+                        fontSize: size.width * 0.03, // Slightly smaller font
+                        fontWeight: FontWeight.bold,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
             },
           );
+
         } else if (state is GetCategoriesFaluire) {
           return Center(
             child: Column(

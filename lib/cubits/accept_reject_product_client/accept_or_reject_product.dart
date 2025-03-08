@@ -75,7 +75,7 @@ class AcceptOrRejectProductCubit extends Cubit<AcceptOrRejectProductState> {
 
     emit(RejectProductLoading());
 
-    String url = '$BASE_URL$accept_product$productId';
+    String url = '$BASE_URL$reject_product$productId';
 
     final headers = {
       'Content-Type': 'application/json',

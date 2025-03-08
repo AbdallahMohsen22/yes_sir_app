@@ -121,6 +121,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                   ).then((_) {
                     // This callback is executed when returning to the previous screen
                     // You can trigger a refresh here if needed
+                    const Center(child: CupertinoActivityIndicator());
                     setState(() {
                       fetchAcceptedOrdersWorker(); // Refetch data
                     });

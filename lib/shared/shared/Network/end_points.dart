@@ -43,6 +43,8 @@ const ALLTrades = '/all/trades';
 const ONETradeWithID = '/one/trade/';
 const Myorders = '/my-orders';
 const OneOrders = '/my-order/';
+const about_us = '/about_us';
+const contact_us = '/add-contact-us';
 
 
 const get_one_service = '/get-one-service';

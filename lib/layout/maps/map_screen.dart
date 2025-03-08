@@ -3,6 +3,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:yes_sir/shared/shared/components/components.dart';
 
+import '../../shared/shared/app_localization.dart';
+
 class MapScreen extends StatefulWidget {
   final Function(LatLng) onLocationSelected;
 
@@ -53,7 +55,7 @@ class _MapScreenState extends State<MapScreen> {
     }
 
     Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+      desiredAccuracy: LocationAccuracy.best,
     );
 
     setState(() {
@@ -71,7 +73,7 @@ class _MapScreenState extends State<MapScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kMainColor,
-        title: const Text('Select Location'),
+        title:  Text(AppLocalizations.of(context).translate("select_location"),),
       ),
       body: Column(
         children: [
@@ -118,7 +120,7 @@ class _MapScreenState extends State<MapScreen> {
                   const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 ),
               ),
-              child: const Text('Add Address'),
+              child:  Text(AppLocalizations.of(context).translate("add_location")),
             ),
           ),
         ],

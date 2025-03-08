@@ -16,9 +16,11 @@ import '../../cubits/accept_reject_product_client/accept_or_reject_product_state
 import '../../cubits/cancel_order_cubit/cancel_order_cubit.dart';
 import '../../cubits/cancel_order_cubit/cancel_order_state.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
+import '../../services/orders_services.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/shared_constants.dart';
+import 'orders_screen.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final int? orderId;
@@ -122,7 +124,21 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             appBar: AppBar(
               backgroundColor: kMainColor,
               leading: IconButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const OrdersScreen(),
+                    ),
+                  ).then((_) {
+                    // This callback is executed when returning to the previous screen
+                    // You can trigger a refresh here if needed
+                    const Center(child: CupertinoActivityIndicator());
+                    setState(() {
+                      fetchAllOrders(); // Refetch data
+                    });
+                  });
+                },
                 icon: const Icon(Icons.arrow_back_ios),
               ),
               title: Text(
@@ -323,7 +339,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                       },
                                     ),
                                   }else...{
-                                    Text("تمت الموافقة")
+                                     Text(AppLocalizations.of(context).translate('product_accepted'),
+                                      style: const TextStyle(color: Colors.green),)
                                   }
                                 ],
                               ),

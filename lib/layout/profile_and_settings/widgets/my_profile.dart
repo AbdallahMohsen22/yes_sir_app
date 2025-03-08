@@ -110,6 +110,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
               _latitude = location.latitude.toString();
               _longitude = location.longitude.toString();
             });
+            log("_latitude==>$_latitude  || _longitude==>$_longitude");
           },
         ),
       ),
@@ -396,7 +397,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                 child: DropdownButtonFormField<Trade>(
                                   value: _selectedTrade,
                                   decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).translate("select trade"),
+                                    labelText: AppLocalizations.of(context).translate("select_trade"),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
                                       borderSide: const BorderSide(color: Colors.grey), // Default outline border color
@@ -570,6 +571,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               const SizedBox(height: 20.0),
 
                               defaultButton(
+                                buttonColor: worker==true ? kMainColorWorker : kMainColor,
                                 function: () {
                                   if (formKey.currentState!.validate()) {
                                     if (passwordController.text.isNotEmpty &&

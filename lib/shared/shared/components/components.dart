@@ -8,7 +8,7 @@ import '../../Shared/colors.dart';
 
 // const kMainColor = Color(0xFF027335);
 // const kSecondaryColor = Color(0xFFFFE6AC);
-const kMainColor =  Color(0xFFFAC914);
+const kMainColor =  Color(0xFFF15714);
 const kSecondaryColor = Color(0xFFE9E19C);   // D0E4A4  // E9E19C
 
 const kMainColorWorker =  Color(0xFF027335);

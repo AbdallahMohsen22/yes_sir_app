@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,7 +8,6 @@ import 'package:yes_sir/shared/shared/constants.dart';
 import '../shared/shared/components/components.dart';
 import 'worker_orders/available_orders.dart';
 import 'cart/cart_screen.dart';
-import 'favourite/favourite_screen.dart';
 import 'home/home.dart';
 import 'notifications_screen/notifications_screen.dart';
 import 'orders/orders_screen.dart';

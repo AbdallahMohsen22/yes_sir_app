@@ -20,6 +20,9 @@ class OrderCubit extends Cubit<OrderState> {
     required String realAddress,
     required String lng,
     required String lat,
+    int? cityId,
+    int? canAddProduct,
+    int? addToReport,
     File? photo,
     required List<Map<String, dynamic>> services, // Accept List<Map<String, dynamic>>
   }) async {
@@ -52,9 +55,9 @@ class OrderCubit extends Cubit<OrderState> {
       "real_address": realAddress,
       "lat": lat,
       "lng": lng,
-      "can_add_product": 1, // 0 or 1
-      "add_to_report": 1,
-      "city_id": city_id,
+      "can_add_product": canAddProduct, // 0 or 1
+      "add_to_report": addToReport,
+      "city_id": cityId,
       // Add the photo file if it exists
       if (photo != null)
         "photo": await MultipartFile.fromFile(

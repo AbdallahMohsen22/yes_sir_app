@@ -41,6 +41,8 @@ class Data {
   dynamic address1;
   dynamic address2;
   int? cityId;
+  int? tradeId;
+  String? idNumber;
   String? birthDate;
   int? countryId;
   double? latitude;
@@ -66,6 +68,8 @@ class Data {
     this.address1,
     this.address2,
     this.cityId,
+    this.tradeId,
+    this.idNumber,
     this.birthDate,
     this.countryId,
     this.latitude,
@@ -92,6 +96,8 @@ class Data {
     address1 = json['address_1'];
     address2 = json['address_2'];
     cityId = json['city_id'];
+    tradeId = json['trade_id'];
+    idNumber = json['id_number'];
     birthDate = json['birth_date'];
     countryId = json['country_id'];
     latitude = json['latitude']?.toDouble(); // Ensure latitude is a double
@@ -119,6 +125,8 @@ class Data {
     data['address_1'] = address1;
     data['address_2'] = address2;
     data['city_id'] = cityId;
+    data['trade_id'] = tradeId;
+    data['id_number'] = idNumber;
     data['birth_date'] = birthDate;
     data['country_id'] = countryId;
     data['latitude'] = latitude;

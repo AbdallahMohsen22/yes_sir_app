@@ -8,6 +8,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/layout/profile_and_settings/widgets/contact_us.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/my_profile.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/settings_screen.dart';
 import 'package:yes_sir/layout/root_view.dart';
@@ -20,7 +21,7 @@ import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
-import '../chat/chat_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../orders/orders_screen.dart';
 
 class SettingsAndProfileScreen extends StatefulWidget {
@@ -83,19 +84,23 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
               builder: (context, constraints) {
                 return SingleChildScrollView(
                   child: Padding(
-                    padding:  EdgeInsets.symmetric(vertical: 20.h,horizontal: 5.h),
+                    padding:  EdgeInsets.symmetric(vertical: 5.h,horizontal: 5.h),
                     child: Column(
                       children: [
                         buildProfileHeader(
-                            name: profile.name,
-                            email: profile.email,
-                            phone: profile.phone,
-                            photo: profile.photo,
-                            cityId: profile.cityId.toString(),
-                            lng: profile.longitude.toString(),
-                            lat: profile.latitude.toString()
+                          name: profile.name,
+                          email: profile.email,
+                          phone: profile.phone,
+                          photo: profile.photo,
+                          cityId: profile.cityId.toString(),
+                          lng: profile.longitude.toString(),
+                          lat: profile.latitude.toString(),
+                          tradeId: profile.tradeId,
+                            idNumber: profile.idNumber,
+                          wallet: profile.wallet.toString()
                         ),
                         _buildSettingsList(constraints.maxWidth),
+
                       ],
                     ),
                   ),
@@ -130,6 +135,9 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
     required String? cityId,
     required String? lng,
     required String? lat,
+    required int? tradeId,
+    required String? idNumber,
+    required String? wallet,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 10),
@@ -167,7 +175,8 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
                     if (image != null) {
-                      worker ==true ? context.read<ProfileCubit>().updateProfileWorker(
+                      worker ==true ?
+                      context.read<ProfileCubit>().updateProfileWorker(
                         UserModel(
                           name: name,
                           email: email,
@@ -175,6 +184,8 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                           cityId: cityId,
                           latitude: lat,
                           longitude: lng,
+                          tradeId: tradeId.toString(),
+                          idNumber: idNumber.toString(),
                         ),
                         image.path,)
                           :
@@ -219,21 +230,45 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
             name ?? "Name",
             style: GoogleFonts.poppins(
               textStyle: const TextStyle(
-                color: Colors.white,
+                color: Colors.black,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
+          const SizedBox(height: 10),
           Text(
             email ?? 'example@email.com',
             style: GoogleFonts.poppins(
               textStyle: const TextStyle(
-                color: Colors.white70,
+                color: Colors.black,
                 fontSize: 14,
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Text(
+                'Wallet',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              Text(
+                wallet ?? '0.0',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.green,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],)
         ],
       ),
     );
@@ -298,11 +333,11 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
           ),
           _buildSettingItem(
             icon: Icons.chat_bubble,
-            label: AppLocalizations.of(context).translate("support center"),
+            label: AppLocalizations.of(context).translate("contact_us"),
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const ChatScreen()),
+                MaterialPageRoute(builder: (context) => const ContactUs()),
               );
             },
           ),
@@ -315,7 +350,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                 builder: (context) {
                   final screenSize = MediaQuery.of(context).size;
                   return Dialog(
-                    insetPadding: EdgeInsets.all(16), // Add some padding around the dialog
+                    insetPadding: const EdgeInsets.all(16), // Add some padding around the dialog
                     child: Container(
                       width: screenSize.width * 0.9, // 90% of screen width
                       height: screenSize.height * 0.5, // 50% of screen height
@@ -324,7 +359,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(16, 30, 16, 30),
+                        padding: const EdgeInsetsDirectional.fromSTEB(16, 30, 16, 30),
                         child: Column(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -332,11 +367,11 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                             Container(
                               width: 120,
                               height: 120,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: Color(0xFFFCEBEB),
                                 shape: BoxShape.circle,
                               ),
-                              alignment: AlignmentDirectional(0, 0),
+                              alignment: const AlignmentDirectional(0, 0),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(0),
                                 child: Icon(
@@ -381,7 +416,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                       } catch (e) {}
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
+                                      padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
                                       backgroundColor: Colors.red,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
@@ -402,14 +437,14 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                     ),
                                   ),
                                 ),
-                                SizedBox(width: 16),
+                                const SizedBox(width: 16),
                                 Expanded(
                                   child: TextButton(
                                     onPressed: () async {
                                       Navigator.pop(context);
                                     },
                                     style: TextButton.styleFrom(
-                                      padding: EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
+                                      padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
                                       backgroundColor: Theme.of(context).primaryColor,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
@@ -438,6 +473,39 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
 
             },
           ),
+
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              InkWell(
+                //onTap: () => launch("https://www.facebook.com/bookinglab1"),
+                child: Image.asset(
+                  'assets/images/facebook.png',
+                  height: 40,
+                  width: 40,
+                ),
+              ),
+              InkWell(
+                //onTap: () => launch("https://www.instagram.com/booking.lab/"),
+                child: Image.asset(
+                  'assets/images/instagram.png',
+                  height: 40,
+                  width: 40,
+                ),
+              ),
+              InkWell(
+                //onTap: () => launch("https://www.youtube.com/channel/UC9WM6s5L_CFwLnTRyjaL7ng",),
+                child: Image.asset(
+                  'assets/images/youtube.png',
+                  height: 40,
+                  width: 40,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
         ],
       ),
     );

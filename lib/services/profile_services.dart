@@ -68,6 +68,7 @@ Future<void> updateProfileServiceClient(UserModel profile, String imagePath) asy
 
   if (response.statusCode == 200) {
     final responseData = jsonDecode(responseBody.body);
+    log("Client updated successfully ==>> ${responseData} ");
 
     name = responseData['data']['name'];
     phone = responseData['data']['phone'];
@@ -131,7 +132,7 @@ Future<void> updateProfileServiceWorker(UserModel profile, String imagePath) asy
   request.fields['city_id'] = profile.cityId ?? '';
   request.fields['longitude'] = profile.longitude ?? '';
   request.fields['latitude'] = profile.latitude ?? '';
-  request.fields['id_number'] = profile.id ?? '';
+  request.fields['id_number'] = profile.idNumber ?? '';
   request.fields['trade_id'] = profile.tradeId ?? '';
   // إرسال الطلب
   final response = await request.send();
