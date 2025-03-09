@@ -6,3 +6,4 @@ String? token;
 bool? worker;
 bool? client;
 int? city_id;
+int? country_id;

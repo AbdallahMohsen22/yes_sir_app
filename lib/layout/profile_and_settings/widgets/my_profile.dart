@@ -25,6 +25,7 @@ import '../../../shared/shared/shared_constants.dart';
 import '../../Auth/login.dart';
 import '../../Auth/register.dart';
 import '../../maps/map_screen.dart';
+import 'package:yes_sir/models/profile_model.dart';
 
 class MyProfileScreen extends StatefulWidget {
   const MyProfileScreen({super.key});
@@ -125,7 +126,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
 
   final CountryService _countryService = CountryService();
-  List<CountryData> _countries = [];
+  List<CountryData?> _countries = [];
 
 
   Future<void> _loadCountries() async {
@@ -136,7 +137,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   }
   CountryData? _selectedCountry;
   CityData? _selectedCity;
-  List<CityData> _cities = [];
+  List<CityData?> _cities = [];
 
   Future<void> _fetchCitiesWorker(int countryId) async {
     CityService cityService = CityService();
@@ -146,7 +147,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     });
   }
 
-  List<Trade> _trades = [];
+  List<Trade?> _trades = [];
   Trade? _selectedTrade;
   Future<void> _fetchTrades() async {
     try {
@@ -164,12 +165,49 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       log("IS User worker??? $worker");
+      log("City_id??? $city_id");
+      log("Country_id??? $country_id");
       worker ==true ?
       BlocProvider.of<ProfileCubit>(context).getProfileWorker() :
       BlocProvider.of<ProfileCubit>(context).getProfileClient();
     });
     _loadCountries();
     _fetchTrades();
+    _fetchCitiesWorker(country_id!);
+  }
+
+  void _initializeProfileData(Data profile) {
+    // Initialize trade
+    if (profile.tradeId != null) {
+      try {
+        _selectedTrade = _trades.firstWhere((trade) => trade?.id == profile.tradeId);
+      } catch (e) {
+        _selectedTrade = null; // Handle the case where no match is found
+      }
+    }
+
+    // Initialize country
+    if (profile.countryId != null) {
+      try {
+        _selectedCountry = _countries.firstWhere((country) => country?.id == profile.countryId);
+        //_fetchCitiesWorker(profile.countryId!);
+      } catch (e) {
+        _selectedCountry = null; // Handle the case where no match is found
+      }
+    }
+
+    // // Initialize city
+    // if (profile.cityId != null && _selectedCountry != null) {
+    //   _fetchCitiesWorker(_selectedCountry!.id!).then((_) {
+    //     setState(() {
+    //       try {
+    //         _selectedCity = _cities.firstWhere((city) => city?.id == profile.cityId);
+    //       } catch (e) {
+    //         _selectedCity = null; // Handle the case where no match is found
+    //       }
+    //     });
+    //   });
+    // }
   }
 
   @override
@@ -179,11 +217,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         if (state is ProfileUpdateSuccess) {
           _showUpdateDialog(context);
         }else if (state is ProfileFaluire){
-          Constants.showToast(
-            msg: state.errMessage,
-            gravity: ToastGravity.BOTTOM,
-            color: Colors.red,
-          );
+          // Constants.showToast(
+          //   msg: state.errMessage,
+          //   gravity: ToastGravity.BOTTOM,
+          //   color: Colors.red,
+          // );
+          log(state.errMessage);
         }
       },
       builder: (context, state) {
@@ -288,6 +327,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           );
         } else if (state is ProfileSuccess) {
           final profile = state.profile.data!;
+          _initializeProfileData(profile);
           nameController.text = profile.name ?? "";
           phoneController.text = profile.phone ?? "";
           emailController.text = profile.email ?? "";
@@ -388,79 +428,74 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               ),
                               const SizedBox(height: 20.0),
 
-                              /// Trade Dropdown
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: const Color(0xFFE8EFF3),
-                                ),
-                                child: DropdownButtonFormField<Trade>(
-                                  value: _selectedTrade,
-                                  decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).translate("select_trade"),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(20),
-                                      borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                                    ),
-                                  ),
-                                  items: _trades.map((Trade trade) {
-                                    return DropdownMenuItem<Trade>(
-                                      value: trade,
-                                      child: Text(trade.titleAr ?? ''),
-                                    );
-                                  }).toList(),
-                                  onChanged: (Trade? newValue) {
-                                    setState(() {
-                                      _selectedTrade = newValue;
-                                    });
-                                    log("_selectedTrade==>>${_selectedTrade?.id}");
-                                    //widget.onTradeSelected(newValue?.id); // Pass the selected trade ID to the parent
-                                  },
-                                  validator: (value) {
-                                    if (value == null) {
-                                      return 'Please select a trade';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 20.0),
+                              if(worker==true)...[
 
-                              /// Id number
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  color: const Color(0xFFE8EFF3),
-                                ),
-                                child: defaultFormField(
-                                  fillColor: const Color(0xFFE8EFF3),
-                                  controller: workerIdController,
-                                  type: TextInputType.number,
-                                  validate: (value) {
+                                /// Id number
+                                _buildTextField(
+                                  controller: workerIdController..text = profile.idNumber ?? '',
+                                  labelText: AppLocalizations.of(context).translate("id_number"),
+                                  prefixIcon: FontAwesomeIcons.idCard,
+                                  validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter your id number';
                                     }
                                     return null;
                                   },
-                                  label: AppLocalizations.of(context).translate("id_number"),
-                                  prefix: FontAwesomeIcons.idCard,
                                 ),
-                              ),
-                              const SizedBox(height: 20.0),
+                                const SizedBox(height: 20.0),
+
+                                /// Trade Dropdown
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: Colors.white,
+                                  ),
+                                  child: DropdownButtonFormField<Trade>(
+                                    value: _selectedTrade,
+                                    decoration: InputDecoration(
+                                      labelText: AppLocalizations.of(context).translate("select_trade"),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                      ),
+                                    ),
+                                    items: _trades.map((Trade? trade) {
+                                      return DropdownMenuItem<Trade>(
+                                        value: trade,
+                                        child: Text(trade?.titleAr ?? ''),
+                                      );
+                                    }).toList(),
+                                    onChanged: (Trade? newValue) {
+                                      setState(() {
+                                        _selectedTrade = newValue;
+                                      });
+                                      log("_selectedTrade==>>${_selectedTrade?.id}");
+                                      //widget.onTradeSelected(newValue?.id); // Pass the selected trade ID to the parent
+                                    },
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return 'Please select a trade';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(height: 20.0),
+                              ],
 
                               /// Country Dropdown
                               Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
-                                  color: const Color(0xFFE8EFF3),
+                                  color: Colors.white,
                                 ),
                                 child: DropdownButtonFormField<CountryData>(
                                   value: _selectedCountry,
@@ -480,10 +515,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                     ),
                                     //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
                                   ),
-                                  items: _countries.map((CountryData country) {
+                                  items: _countries.map((CountryData? country) {
                                     return DropdownMenuItem<CountryData>(
                                       value: country,
-                                      child: Text(country.title_ar ?? ''),
+                                      child: Text(country?.title_ar ?? ''),
                                     );
                                   }).toList(),
                                   onChanged: (CountryData? newValue) {
@@ -509,7 +544,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
-                                  color: const Color(0xFFE8EFF3),
+                                  color: Colors.white,
                                 ),
                                 child: DropdownButtonFormField<CityData>(
                                   value: _selectedCity,
@@ -529,10 +564,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                     ),
                                     //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
                                   ),
-                                  items: _cities.map((CityData city) {
+                                  items: _cities.map((CityData? city) {
                                     return DropdownMenuItem<CityData>(
                                       value: city,
-                                      child: Text(city.title_ar ?? ''),
+                                      child: Text(city?.title_ar ?? ''),
                                     );
                                   }).toList(),
                                   onChanged: (CityData? newValue) {

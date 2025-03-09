@@ -162,6 +162,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
       log("IS User worker??? $worker");
     });
     _loadCountries();
+    _fetchCities(country_id!);
   }
 
   @override
@@ -264,61 +265,61 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     ],
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 25),
 
-                  /// Country Dropdown
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: const Color(0xFFE8EFF3),
-                    ),
-                    child: DropdownButtonFormField<CountryData>(
-                      value: _selectedCountry,
-                      decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).translate("select country"),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                        ),
-                        //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
-                      ),
-                      items: _countries.map((CountryData country) {
-                        return DropdownMenuItem<CountryData>(
-                          value: country,
-                          child: Text(country.title_ar ?? ''),
-                        );
-                      }).toList(),
-                      onChanged: (CountryData? newValue) {
-                        setState(() {
-                          _selectedCountry = newValue;
-                          _selectedCity = null; // Reset selected city when country changes
-                          if (newValue != null) {
-                            _fetchCities(newValue.id!);
-                          }
-                        });
-                      },
-                      validator: (value) {
-                        if (value == null) {
-                          return 'Please select a country';
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  // /// Country Dropdown
+                  // Container(
+                  //   decoration: BoxDecoration(
+                  //     borderRadius: BorderRadius.circular(12),
+                  //     color: Colors.white,
+                  //   ),
+                  //   child: DropdownButtonFormField<CountryData>(
+                  //     value: _selectedCountry,
+                  //     decoration: InputDecoration(
+                  //       labelText: AppLocalizations.of(context).translate("select country"),
+                  //       border: OutlineInputBorder(
+                  //         borderRadius: BorderRadius.circular(12),
+                  //         borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                  //       ),
+                  //       enabledBorder: OutlineInputBorder(
+                  //         borderRadius: BorderRadius.circular(12),
+                  //         borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                  //       ),
+                  //       focusedBorder: OutlineInputBorder(
+                  //         borderRadius: BorderRadius.circular(20),
+                  //         borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                  //       ),
+                  //       //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                  //     ),
+                  //     items: _countries.map((CountryData country) {
+                  //       return DropdownMenuItem<CountryData>(
+                  //         value: country,
+                  //         child: Text(country.title_ar ?? ''),
+                  //       );
+                  //     }).toList(),
+                  //     onChanged: (CountryData? newValue) {
+                  //       setState(() {
+                  //         _selectedCountry = newValue;
+                  //         _selectedCity = null; // Reset selected city when country changes
+                  //         if (newValue != null) {
+                  //           _fetchCities(newValue.id!);
+                  //         }
+                  //       });
+                  //     },
+                  //     validator: (value) {
+                  //       if (value == null) {
+                  //         return 'Please select a country';
+                  //       }
+                  //       return null;
+                  //     },
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 16),
                   /// City Dropdown
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      color: const Color(0xFFE8EFF3),
+                      color: Colors.white,
                     ),
                     child: DropdownButtonFormField<CityData>(
                       value: _selectedCity,

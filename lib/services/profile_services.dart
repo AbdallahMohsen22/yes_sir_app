@@ -23,6 +23,7 @@ Future<ProfileModel> fetchProfileClient() async {
 
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
+    log("Profile Client ==>>$jsonResponse" );
     return ProfileModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load profile");

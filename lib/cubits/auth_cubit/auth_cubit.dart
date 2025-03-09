@@ -20,6 +20,7 @@ class AuthCubit extends Cubit<AuthState> {
   String? phone;
   String? id_number;
   int? cityId;
+  int? countryId;
   Future<void> registerUser(UserModel user) async {
     emit(AuthLoading());
 
@@ -156,48 +157,48 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> verifyPhoneNumper(VeriryPhoneModel phoneModel, BuildContext context) async {
-    emit(AuthLoading());
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    final url = Uri.parse("$BASE_URL/clients/verify");
-    final response = await http.post(
-      url,
-      headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-        "lang": "ar",
-      },
-      body: jsonEncode(phoneModel.toJson()),
-    );
-
-    if (response.statusCode == 200) {
-      final responseBody = jsonDecode(response.body);
-      if (responseBody['status'] == true) {
-        _token = responseBody["data"]["token"];
-        name = responseBody['data']['name'];
-        email = responseBody['data']['email'];
-        phone = responseBody['data']['phone'];
-
-        await prefs.setString("name", name!);
-        await prefs.setString("email", email!);
-        await prefs.setString("phone", phone!);
-        await prefs.setBool("IsSignInDone", true);
-
-        await prefs.setString("token", _token!);
-        token = prefs.getString("token");
-        log("token===>>$token");
-
-        emit(PhoneVerificationSuccess());
-        log("Phone verification successful");
-      } else {
-        emit(AuthFailure(responseBody['msg'] ?? "Phone verification failed"));
-        log("Phone verification failed: ${responseBody['msg']}");
-      }
-    } else {
-      emit(AuthFailure("Failed to verify phone number. Status code: ${response.statusCode}"));
-      log("Failed to verify phone number. Status code: ${response.statusCode}");
-    }
-  }
+  // Future<void> verifyPhoneNumper(VeriryPhoneModel phoneModel, BuildContext context) async {
+  //   emit(AuthLoading());
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   final url = Uri.parse("$BASE_URL/clients/verify");
+  //   final response = await http.post(
+  //     url,
+  //     headers: {
+  //       "Accept": "application/json",
+  //       "Content-Type": "application/json",
+  //       "lang": "ar",
+  //     },
+  //     body: jsonEncode(phoneModel.toJson()),
+  //   );
+  //
+  //   if (response.statusCode == 200) {
+  //     final responseBody = jsonDecode(response.body);
+  //     if (responseBody['status'] == true) {
+  //       _token = responseBody["data"]["token"];
+  //       name = responseBody['data']['name'];
+  //       email = responseBody['data']['email'];
+  //       phone = responseBody['data']['phone'];
+  //
+  //       await prefs.setString("name", name!);
+  //       await prefs.setString("email", email!);
+  //       await prefs.setString("phone", phone!);
+  //       await prefs.setBool("IsSignInDone", true);
+  //
+  //       await prefs.setString("token", _token!);
+  //       token = prefs.getString("token");
+  //       log("token===>>$token");
+  //
+  //       emit(PhoneVerificationSuccess());
+  //       log("Phone verification successful");
+  //     } else {
+  //       emit(AuthFailure(responseBody['msg'] ?? "Phone verification failed"));
+  //       log("Phone verification failed: ${responseBody['msg']}");
+  //     }
+  //   } else {
+  //     emit(AuthFailure("Failed to verify phone number. Status code: ${response.statusCode}"));
+  //     log("Failed to verify phone number. Status code: ${response.statusCode}");
+  //   }
+  // }
 
   Future<void> loginUser(UserModel user, BuildContext context) async {
     emit(AuthLoading());
@@ -220,10 +221,11 @@ class AuthCubit extends Cubit<AuthState> {
 
         if (responseBody["status"] == true && responseBody["data"] != null) {
           _token = responseBody["data"]["token"];
-          name = responseBody["data"]["name"];
-          email = responseBody["data"]["email"];
-          phone = responseBody["data"]["phone"];
-          cityId = responseBody["data"]["city_id"];
+          name = responseBody["data"]["client"]["name"];
+          email = responseBody["data"]["client"]["email"];
+          phone = responseBody["data"]["client"]["phone"];
+          cityId = responseBody["data"]["client"]["city_id"];
+          countryId = responseBody["data"]["client"]["country_id"];
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -231,6 +233,7 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("phone", phone ?? "");
           await prefs.setString("token", _token ?? "");
           await prefs.setInt("city_id", cityId ?? 1);
+          await prefs.setInt("country_id", countryId ?? 1);
           await prefs.setBool("IsSignInDone", true);
           await prefs.setBool("worker", false);
           await prefs.setBool("client", true);
@@ -239,11 +242,12 @@ class AuthCubit extends Cubit<AuthState> {
           client=prefs.getBool("client");
           token = prefs.getString("token");
           city_id = prefs.getInt("city_id");
+          country_id = prefs.getInt("country_id");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {
-          log("Invalid response: ${responseBody["message"] ?? "No data"}");
-          emit(AuthFailure(responseBody["message"] ?? "Email or Password is incorrect"));
+          log("Invalid response: ${responseBody["msg"] ?? "No data"}");
+          emit(AuthFailure(responseBody["msg"] ?? "Email or Password is incorrect"));
         }
       } else {
         log("HTTP Error: ${response.body}");
@@ -276,12 +280,12 @@ class AuthCubit extends Cubit<AuthState> {
 
         if (responseBody["status"] == true && responseBody["data"] != null) {
           _token = responseBody["data"]["token"];
-          name = responseBody["data"]["name"];
-          email = responseBody["data"]["email"];
-          phone = responseBody["data"]["phone"];
-          id_number = responseBody["data"]["id_number"];
-          cityId = responseBody["data"]["city_id"];
-
+          name = responseBody["data"]["worker"]["name"];
+          email = responseBody["data"]["worker"]["email"];
+          phone = responseBody["data"]["worker"]["phone"];
+          id_number = responseBody["data"]["worker"]["id_number"];
+          cityId = responseBody["data"]["worker"]["city_id"];
+          countryId = responseBody["data"]["worker"]["country_id"];
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -289,6 +293,7 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("phone", phone ?? "");
           await prefs.setString("token", _token ?? "");
           await prefs.setInt("city_id", cityId ?? 1);
+          await prefs.setInt("country_id", countryId ?? 1);
           await prefs.setBool("IsSignInDone", true);
           await prefs.setBool("worker", true);
           await prefs.setBool("client", false);
@@ -297,10 +302,11 @@ class AuthCubit extends Cubit<AuthState> {
           client=prefs.getBool("client");
           token = prefs.getString("token");
           city_id = prefs.getInt("city_id");
+          country_id = prefs.getInt("country_id");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {
-          log("Invalid response: ${responseBody["message"] ?? "No data"}");
+          log("Invalid response: ${responseBody["msg"] ?? "No data"}");
           emit(AuthFailure(responseBody["msg"] ?? "Email or Password is incorrect"));
         }
       } else {
@@ -351,8 +357,8 @@ class AuthCubit extends Cubit<AuthState> {
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {
-          log("Invalid response: ${responseBody["message"] ?? "No data"}");
-          emit(AuthFailure(responseBody["message"] ?? "Email or Password is incorrect"));
+          log("Invalid response: ${responseBody["msg"] ?? "No data"}");
+          emit(AuthFailure(responseBody["msg"] ?? "Email or Password is incorrect"));
         }
       } else {
         log("HTTP Error: ${response.body}");
