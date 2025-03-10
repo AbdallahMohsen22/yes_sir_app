@@ -41,6 +41,7 @@ import 'cubits/get_sub_products_cubit/get_sub_products_cubit.dart';
 import 'cubits/lang_cubit/lang_cubit.dart';
 import 'cubits/notis_cubit/notis_cubit.dart';
 import 'cubits/orders_cubit/orders_cubit.dart';
+import 'cubits/pay_online_cubit/pay_online_cubit.dart';
 import 'cubits/products_cubit/products_cubit.dart';
 import 'cubits/profile_cubit/profile_cubit.dart';
 import 'cubits/request_product_worker/request_product_cubit.dart';
@@ -131,6 +132,7 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => BannersCubit()),
             BlocProvider(create: (context) => OrdersCubit()),
             BlocProvider(create: (context) => FinishOrderCubit(Dio())),
+            BlocProvider(create: (context) => PayOnlineCubit(Dio())),
             BlocProvider(create: (context) => CancelOrderCubit(Dio())),
             BlocProvider(create: (context) => ApproveOrderWorkerCubit(Dio())),
             BlocProvider(create: (context) => AcceptOrRejectProductCubit(Dio())),

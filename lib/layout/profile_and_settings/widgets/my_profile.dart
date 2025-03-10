@@ -252,7 +252,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset(
-                      "assets/images/no-signal.png",
+                      "AppAssets.noSignal",
                       height: 100,
                     ),
                     const SizedBox(

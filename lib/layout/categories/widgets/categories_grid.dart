@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../cubits/get_categories_cubit/get_categories_cubit.dart';
+import '../../../shared/shared/assets.dart';
 import '../../home/widgets/sub_categories_grid.dart';
 
 class CategoriesGrid extends StatefulWidget {
@@ -170,7 +171,7 @@ class _CategoriesGridState extends State<CategoriesGrid> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset("assets/images/no-signal.png", height: 100),
+                    Image.asset(AppAssets.noSignal, height: 100),
                     const SizedBox(
                       height: 16,
                     ),

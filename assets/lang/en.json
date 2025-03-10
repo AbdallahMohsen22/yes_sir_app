@@ -49,6 +49,8 @@
     "start": "Started",
     "end": "End",
     "finished": "Finished",
+    "finished_and_pay_online": "Finished and payed online",
+    "complete_payment": "Complete payment",
     "canceled": "Canceled",
     "add": "Add",
     "select_location": "Select Location",

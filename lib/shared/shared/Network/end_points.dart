@@ -10,6 +10,7 @@ const RESET_Password_clients = '/clients/password/reset';
 const reset_with_code_client = '/clients/password/reset_with_code';
 const CreateOrder = '/clients/make-order';
 const finish_order = '/clients/finish-order/';
+const pay_online = '/clients/pay-order-online/';
 const cancel_order = '/clients/cancel-order/';
 const accept_product = '/clients/orders/accept-product/';
 const reject_product = '/clients/orders/reject-product/';

@@ -118,7 +118,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset(
-                      "assets/images/no-signal.png",
+                      "AppAssets.noSignal",
                       height: 100,
                     ),
                     const SizedBox(
@@ -202,6 +202,8 @@ class OrderItem extends StatelessWidget {
                         ? AppLocalizations.of(context).translate("end")
                         : order.status! == "finished"
                         ? AppLocalizations.of(context).translate("finished")
+                        : order.status! == "finished_and_pay_online"
+                        ? AppLocalizations.of(context).translate("finished_and_pay_online")
                         : order.status! == "cancelled"
                         ? AppLocalizations.of(context).translate("cancelled")
                         : AppLocalizations.of(context).translate("unknown"),
@@ -268,6 +270,8 @@ class OrderItem extends StatelessWidget {
         return Colors.red;
       case "finished":
         return Colors.purple;
+      case "finished_and_pay_online":
+        return Colors.teal;
       default:
         return Colors.grey;
     }

@@ -142,7 +142,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset("assets/images/no-signal.png", height: 100),
+                  Image.asset("AppAssets.noSignal", height: 100),
                   const SizedBox(
                     height: 16,
                   ),

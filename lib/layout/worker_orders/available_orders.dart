@@ -116,7 +116,7 @@ class _AvailableOrdersState extends State<AvailableOrders> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset(
-                      "assets/images/no-signal.png",
+                      "AppAssets.noSignal",
                       height: 100,
                     ),
                     const SizedBox(
@@ -193,6 +193,14 @@ class OrderItem extends StatelessWidget {
                         ? AppLocalizations.of(context).translate("accepted")
                         : order.status! == "pending"
                         ? AppLocalizations.of(context).translate("pending")
+                        : order.status! == "start"
+                        ? AppLocalizations.of(context).translate("start")
+                        : order.status! == "end"
+                        ? AppLocalizations.of(context).translate("end")
+                        : order.status! == "finished"
+                        ? AppLocalizations.of(context).translate("finished")
+                        : order.status! == "finished_and_pay_online"
+                        ? AppLocalizations.of(context).translate("finished_and_pay_online")
                         : order.status! == "cancelled"
                         ? AppLocalizations.of(context).translate("cancelled")
                         : AppLocalizations.of(context).translate("unknown"),
@@ -269,16 +277,24 @@ class OrderItem extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'pending':
+  Color _getStatusColor(String? status) {
+    switch (status) {
+      case "pending":
         return Colors.orange;
-      case 'accepted_by_worker':
+      case "accepted_by_worker":
         return Colors.green;
-      case 'cancelled':
+      case "start":
+        return Colors.greenAccent;
+      case "end":
+        return Colors.blue;
+      case "cancelled":
         return Colors.red;
+      case "finished":
+        return Colors.purple;
+      case "finished_and_pay_online":
+        return Colors.teal;
       default:
-        return Colors.blueGrey;
+        return Colors.grey;
     }
   }
 

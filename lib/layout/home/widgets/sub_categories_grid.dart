@@ -554,7 +554,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset("assets/images/no-signal.png", height: 100),
+                Image.asset("AppAssets.noSignal", height: 100),
                 const SizedBox(height: 16),
                 const Text(
                   "Please try again later❗",

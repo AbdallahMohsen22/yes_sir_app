@@ -8,6 +8,8 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/finish_order_cuibt/finish_order_cuibt.dart';
 import 'package:yes_sir/cubits/finish_order_cuibt/finish_order_state.dart';
+import 'package:yes_sir/cubits/pay_online_cubit/pay_online_cubit.dart';
+import 'package:yes_sir/cubits/pay_online_cubit/pay_online_state.dart';
 import 'package:yes_sir/layout/orders/track_order.dart';
 import 'package:yes_sir/layout/rating/rate_worker.dart';
 import 'package:yes_sir/layout/root_view.dart';
@@ -181,6 +183,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             ? AppLocalizations.of(context).translate("end")
                             : order.status! == "finished"
                             ? AppLocalizations.of(context).translate("finished")
+                            : order.status! == "finished_and_pay_online"
+                            ? AppLocalizations.of(context).translate("finished_and_pay_online")
                             : order.status! == "cancelled"
                             ? AppLocalizations.of(context).translate("cancelled")
                             : AppLocalizations.of(context).translate("unknown"),
@@ -438,8 +442,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           color: Colors.green,
                         );
 
-                        navigateAndFinish(context, const RootView());
-                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                        // Refetch order details to update the UI
+                        BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
                       } else if (state is FinishOrderFailure) {
 
                         Constants.showToast(
@@ -456,6 +460,41 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             await BlocProvider.of<FinishOrderCubit>(context).finishOrder(order.id!);
                           },
                           text: AppLocalizations.of(context).translate('finish_order')
+                      );
+                    },
+                  ) : Container(),
+
+                  const SizedBox(height: 10),
+
+                  /// pay online
+                  order.status == "finished" ?
+                  BlocConsumer<PayOnlineCubit,PayOnlineState>(
+                    listener: (context, state) {
+                      if (state is PayOnlineSuccess) {
+                        // Constants.showToast(
+                        //   msg: state.response['msg'],
+                        //   gravity: ToastGravity.BOTTOM,
+                        //   color: Colors.green,
+                        // );
+
+                        // Refetch order details to update the UI
+                        BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                      } else if (state is PayOnlineFailure) {
+
+                        Constants.showToast(
+                          msg: state.error,
+                          gravity: ToastGravity.BOTTOM,
+                          color: Colors.red,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      return defaultButton(
+                          buttonColor: Colors.green,
+                          function: () async{
+                            await BlocProvider.of<PayOnlineCubit>(context).payOnline(order.id!, context);
+                          },
+                          text: AppLocalizations.of(context).translate('complete_payment')
                       );
                     },
                   ) : Container(),
@@ -596,6 +635,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         return Colors.red;
       case "finished":
         return Colors.purple;
+      case "finished_and_pay_online":
+        return Colors.teal;
       default:
         return Colors.grey;
     }

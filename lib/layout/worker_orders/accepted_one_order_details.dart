@@ -168,6 +168,8 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                             ? AppLocalizations.of(context).translate("end")
                             : order.status! == "finished"
                             ? AppLocalizations.of(context).translate("finished")
+                            : order.status! == "finished_and_pay_online"
+                            ? AppLocalizations.of(context).translate("finished_and_pay_online")
                             : order.status! == "cancelled"
                             ? AppLocalizations.of(context).translate("cancelled")
                             : AppLocalizations.of(context).translate("unknown"),
@@ -570,6 +572,8 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
         return Colors.red;
       case "finished":
         return Colors.purple;
+      case "finished_and_pay_online":
+        return Colors.teal;
       default:
         return Colors.grey;
     }
