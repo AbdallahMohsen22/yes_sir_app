@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yes_sir/layout/notifications_screen/widgets/noti_item.dart';
+import 'package:yes_sir/layout/notifications_screen/widgets/noti_item_workers.dart';
 
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
@@ -29,8 +30,8 @@ class NotificationsScreen extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           children: [
             // Align(
@@ -42,7 +43,7 @@ class NotificationsScreen extends StatelessWidget {
             //       child: Text(
             //           AppLocalizations.of(context).translate('clear all'))),
             // ),
-            Expanded(child: NotiItem())
+            worker ==true ? const Expanded(child: NotiItemWorkers()): const Expanded(child: NotiItemClient())
           ],
         ),
       ),

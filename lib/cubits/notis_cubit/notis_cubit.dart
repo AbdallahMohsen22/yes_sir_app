@@ -1,16 +1,16 @@
+import 'dart:developer';
 import 'package:bloc/bloc.dart';
-
+import 'package:equatable/equatable.dart';
 import '../../models/notis_model.dart';
 import '../../services/notis_services.dart';
-
-
 part 'notis_state.dart';
 
 class NotisCubit extends Cubit<NotisState> {
   NotisCubit() : super(NotisInitial());
   NotisCountModel? _lastNotisCount; // الاحتفاظ بالبيانات السابقة
 
-  Future<void> getNotisCount() async {
+  ///client
+  Future<void> getNotisCountClient() async {
     try {
       final notisCount = await fetchNotisCount();
 
@@ -23,7 +23,8 @@ class NotisCubit extends Cubit<NotisState> {
     }
   }
 
-  Future<void> getAllNotis() async {
+  Future<void> getAllNotisClient() async {
+    emit(GetNotisLoading()); // Emit loading state
     try {
       final allNotis = await fetchAllNotis();
       emit(GetNotisSuccess(allnotis: allNotis));

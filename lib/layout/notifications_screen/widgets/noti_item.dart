@@ -11,19 +11,19 @@ import '../../home/widgets/sub_categories_grid.dart';
 import '../../orders/order_detail_screen.dart';
 import '../../product_screen/product_screen.dart';
 
-class NotiItem extends StatefulWidget {
-  const NotiItem({
+class NotiItemClient extends StatefulWidget {
+  const NotiItemClient({
     super.key,
   });
 
   @override
-  State<NotiItem> createState() => _NotiItemState();
+  State<NotiItemClient> createState() => _NotiItemClientState();
 }
 
-class _NotiItemState extends State<NotiItem> {
+class _NotiItemClientState extends State<NotiItemClient> {
   @override
   void initState() {
-    BlocProvider.of<NotisCubit>(context).getAllNotis();
+    BlocProvider.of<NotisCubit>(context).getAllNotisClient();
     super.initState();
   }
 
@@ -88,66 +88,40 @@ class _NotiItemState extends State<NotiItem> {
           return ListView.builder(
             itemCount: allNotis.length,
             itemBuilder: (context, index) {
-              final productID = allNotis[index].productId;
-              final categoryID = allNotis[index].categoryId;
-              final orderID = allNotis[index].orderId;
-              if (productID != null) {
-                sharedPreferences!
-                    .setInt("product_id_from_notis_screen", productID);
-              }
-              if (categoryID != null) {
-                sharedPreferences!
-                    .setInt("category_id_from_notis_screen", categoryID);
-              }
-              if (orderID != null) {
-                sharedPreferences!
-                    .setInt("order_id_from_notis_screen", orderID);
-              }
-              return GestureDetector(
-                onTap: () {
-                  if (productID != null) {
-                    navigateTo(context, ProductScreen());
-                  } else if (categoryID != null) {
-                    navigateTo(context, SubCategoriesGrid());
-                  } else if (orderID != null) {
-                    navigateTo(context, OrderDetailScreen());
-                  }
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      CachedNetworkImage(
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.error),
-                          imageUrl: allNotis[index].photo.toString()),
-                      const SizedBox(
-                        width: 32,
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            allNotis[index].title!,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 18),
-                          ),
-                          Text(
-                            allNotis[index].body!,
-                            style: const TextStyle(
-                                color: Colors.grey,
-                                fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            allNotis[index].createdAt!,
-                          ),
-                        ],
-                      )
-                    ],
-                  ),
+              return Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    CachedNetworkImage(
+                        errorWidget: (context, url, error) =>
+                            const Icon(Icons.error),
+                        imageUrl: allNotis[index].photo.toString()),
+                    const SizedBox(
+                      width: 32,
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          allNotis[index].title!,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 18),
+                        ),
+                        Text(
+                          allNotis[index].body!,
+                          style: const TextStyle(
+                              color: Colors.grey,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          allNotis[index].createdAt!,
+                        ),
+                      ],
+                    )
+                  ],
                 ),
               );
             },
@@ -161,3 +135,8 @@ class _NotiItemState extends State<NotiItem> {
     );
   }
 }
+
+////////////////////////////////////////////////////////////////////////////
+
+
+

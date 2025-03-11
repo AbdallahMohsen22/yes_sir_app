@@ -5,5 +5,6 @@ class AppAssets {
   static const user = "assets/images/user.png";
   static const noSignal = "assets/images/no-signal.png";
   static const setting = 'assets/images/setting.png';
+  static const notification = 'assets/images/notification.svg';
 
 }

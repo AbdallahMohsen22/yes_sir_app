@@ -59,43 +59,43 @@ class Data {
   int? id;
   String? title;
   String? body;
-  Null type;
+  String? notificationFtype;
+  String? photo;
+  int? countryId;
+  int? cityId;
+  int? tradeId;
+  int? clientOrderId;
   String? createdAt;
   String? updatedAt;
-  Null photo;
-  int? productId;
-  int? orderId;
-  int? categoryId;
-  Null clientId;
   Pivot? pivot;
 
-  Data(
-      {this.id,
-      this.title,
-      this.categoryId,
-      this.orderId,
-      this.body,
-      this.type,
-      this.createdAt,
-      this.updatedAt,
-      this.photo,
-      this.productId,
-      this.clientId,
-      this.pivot});
+  Data({
+    this.id,
+    this.title,
+    this.body,
+    this.notificationFtype,
+    this.photo,
+    this.countryId,
+    this.cityId,
+    this.tradeId,
+    this.clientOrderId,
+    this.createdAt,
+    this.updatedAt,
+    this.pivot,
+  });
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     title = json['title'];
     body = json['body'];
-    type = json['type'];
+    notificationFtype = json['notification_ftype'];
+    photo = json['photo'];
+    countryId = json['country_id'];
+    cityId = json['city_id'];
+    tradeId = json['trade_id'];
+    clientOrderId = json['client_order_id'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
-    categoryId = json['category_id'];
-    orderId = json['order_id'];
-
-    photo = json['photo'];
-    productId = json['product_id'];
-    clientId = json['client_id'];
     pivot = json['pivot'] != null ? Pivot.fromJson(json['pivot']) : null;
   }
 
@@ -104,14 +104,14 @@ class Data {
     data['id'] = id;
     data['title'] = title;
     data['body'] = body;
-    data['type'] = type;
+    data['notification_ftype'] = notificationFtype;
+    data['photo'] = photo;
+    data['country_id'] = countryId;
+    data['city_id'] = cityId;
+    data['trade_id'] = tradeId;
+    data['client_order_id'] = clientOrderId;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
-    data['photo'] = photo;
-    data['product_id'] = productId;
-    data['category_id'] = categoryId;
-    data['order_id'] = orderId;
-    data['client_id'] = clientId;
     if (pivot != null) {
       data['pivot'] = pivot!.toJson();
     }
@@ -120,21 +120,21 @@ class Data {
 }
 
 class Pivot {
-  int? clientId;
+  int? workerId;
   int? notificationId;
   int? seen;
 
-  Pivot({this.clientId, this.notificationId, this.seen});
+  Pivot({this.workerId, this.notificationId, this.seen});
 
   Pivot.fromJson(Map<String, dynamic> json) {
-    clientId = json['client_id'];
+    workerId = json['worker_id'];
     notificationId = json['notification_id'];
     seen = json['seen'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['client_id'] = clientId;
+    data['worker_id'] = workerId;
     data['notification_id'] = notificationId;
     data['seen'] = seen;
     return data;

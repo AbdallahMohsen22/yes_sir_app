@@ -40,6 +40,7 @@ import 'cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
 import 'cubits/get_sub_products_cubit/get_sub_products_cubit.dart';
 import 'cubits/lang_cubit/lang_cubit.dart';
 import 'cubits/notis_cubit/notis_cubit.dart';
+import 'cubits/notis_cubit/notis_cubit_worker.dart';
 import 'cubits/orders_cubit/orders_cubit.dart';
 import 'cubits/pay_online_cubit/pay_online_cubit.dart';
 import 'cubits/products_cubit/products_cubit.dart';
@@ -141,6 +142,7 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => FavoritesCubit()),
             BlocProvider(create: (context) => ChatCubit()),
             BlocProvider(create: (context) => NotisCubit()),
+            BlocProvider(create: (context) => NotisCubitWorker()),
             BlocProvider(create: (context) => ThemeCubit()..changeTheme(ThemeStat.Initial)),
           ],
           child: BlocBuilder<ThemeCubit, ThemeState>(builder: (context, state) {
