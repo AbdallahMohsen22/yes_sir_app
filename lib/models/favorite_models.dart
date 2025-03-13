@@ -66,7 +66,7 @@ class Data {
   int? typeId;
   int? manufactureId;
   int? isPackaging;
-  int? rate;
+  double? rate;
   int? subCategoryId;
   Pivot? pivot;
   SubCategory? subCategory;
@@ -130,7 +130,7 @@ class Data {
     typeId = json['type_id'];
     manufactureId = json['manufacture_id'];
     isPackaging = json['is_packaging'];
-    rate = json['rate'];
+    rate = json['rate'] != null ? json['rate'].toDouble() : null;
     myTitle = json['my_title'];
     subCategoryId = json['sub_category_id'];
 

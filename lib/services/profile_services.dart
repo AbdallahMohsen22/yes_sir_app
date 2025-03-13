@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 import 'dart:convert';
 
 import '../models/profile_model.dart';
@@ -73,10 +74,18 @@ Future<void> updateProfileServiceClient(UserModel profile, String imagePath) asy
 
     name = responseData['data']['name'];
     phone = responseData['data']['phone'];
+    longitude= responseData['data']['longitude'];
+    latitude= responseData['data']['latitude'];
+    city_id= responseData['data']['city_id'];
+    country_id= responseData['data']['country_id'];
 
     // تحديث SharedPreferences
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setString("name", name!);
+    await prefs.setString("name", name!);
+    await prefs.setInt("city_id", city_id ?? 1);
+    await prefs.setInt("country_id", country_id ?? 1);
+    await prefs.setDouble("long", longitude ?? 1.0);
+    await prefs.setDouble("lat", latitude ?? 1.0);
   } else {
     print("Failed to update profile: ${responseBody.body}");
   }
@@ -147,10 +156,18 @@ Future<void> updateProfileServiceWorker(UserModel profile, String imagePath) asy
     log("Worker updated successfully ==>> ${responseData} ");
     name = responseData['data']['name'];
     phone = responseData['data']['phone'];
+    longitude= responseData['data']['longitude'];
+    latitude= responseData['data']['latitude'];
+    city_id= responseData['data']['city_id'];
+    country_id= responseData['data']['country_id'];
 
     // تحديث SharedPreferences
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setString("name", name!);
+    await prefs.setString("name", name!);
+    await prefs.setInt("city_id", city_id ?? 1);
+    await prefs.setInt("country_id", country_id ?? 1);
+    await prefs.setDouble("long", longitude ?? 1.0);
+    await prefs.setDouble("lat", latitude ?? 1.0);
   } else {
     print("Failed to update profile: ${responseBody.body}");
   }

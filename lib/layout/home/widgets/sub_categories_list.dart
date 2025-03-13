@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
+import '../../../shared/shared/assets.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
 import '../../all_products/products_screen.dart';
@@ -109,7 +110,7 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset("AppAssets.noSignal", height: 100),
+                Image.asset(AppAssets.noSignal, height: 100),
                 const SizedBox(
                   height: 16,
                 ),

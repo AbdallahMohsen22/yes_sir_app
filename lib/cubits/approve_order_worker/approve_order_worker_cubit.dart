@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -135,7 +136,12 @@ class ApproveOrderWorkerCubit extends Cubit<ApproveOrderWorkerState> {
   }
 
   /// end  (start ->> end)
-  Future<void> endOrderWorker(int orderId) async {
+  Future<void> endOrderWorker(
+      int orderId,
+      File? photo,
+      String? price,
+      String? workerNote,
+      ) async {
     String? token;
     await SharedPreferences.getInstance().then((value) {
       token = value.getString("token");
@@ -156,10 +162,21 @@ class ApproveOrderWorkerCubit extends Cubit<ApproveOrderWorkerState> {
       'Authorization': 'Bearer $token', // Ensure the token is prefixed with 'Bearer'
     };
 
+    final formData = FormData.fromMap({
+      "price": price,
+      "worker_note": workerNote,
+      if (photo != null)
+        "photo": await MultipartFile.fromFile(
+          photo.path,
+          filename: photo.path.split('/').last, // Use the file name
+        ),
+    });
+
     try {
       final response = await dio.post(
         url,
         options: Options(headers: headers),
+        data: formData,
       );
 
       if (response.statusCode == 200) {

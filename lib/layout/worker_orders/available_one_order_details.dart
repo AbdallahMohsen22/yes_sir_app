@@ -131,158 +131,75 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                 ),
               ),
             ),
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Order Summary Section
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('order details'),
-                    children: [
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('order id'),
-                        value: order!.id.toString(),
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('visit_price'),
-                        value: order.visitPrice!,
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('price'),
-                        value: '${order.totalPrice} LE',
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('status'),
-                        value: order.status! == "accepted_by_worker"
-                            ? AppLocalizations.of(context).translate("accepted")
-                            : order.status! == "pending"
-                            ? AppLocalizations.of(context).translate("pending")
-                            : order.status! == "start"
-                            ? AppLocalizations.of(context).translate("start")
-                            : order.status! == "end"
-                            ? AppLocalizations.of(context).translate("end")
-                            : order.status! == "finished"
-                            ? AppLocalizations.of(context).translate("finished")
-                            : order.status! == "finished_and_pay_online"
-                            ? AppLocalizations.of(context).translate("finished_and_pay_online")
-                            : order.status! == "cancelled"
-                            ? AppLocalizations.of(context).translate("cancelled")
-                            : AppLocalizations.of(context).translate("unknown"),
-                        valueColor: _getStatusColor(order.status),
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('order_createdAt'),
-                        value: order.createdAt!,
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('visit_date'),
-                        value: order.visitDate ?? "",
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('visit_time'),
-                        value: order.visitTime ?? "",
-                      ),
-
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  /// Note Section
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('note_client'),
-                    children: [
-                      Text(
-                        order.note ?? 'No note available',
-                        style: GoogleFonts.lato(
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
+            body: RefreshIndicator(
+              onRefresh: () { return BlocProvider.of<OrdersCubit>(context).getOneAvailableOrder(widget.orderId!); },
+              backgroundColor: kMainColor,
+              color: Colors.white,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Order Summary Section
+                    _buildSection(
+                      title: AppLocalizations.of(context).translate('order details'),
+                      children: [
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('order id'),
+                          value: order!.id.toString(),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('visit_price'),
+                          value: order.visitPrice!,
+                        ),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('price'),
+                          value: '${order.totalPrice} LE',
+                        ),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('status'),
+                          value: order.status! == "accepted_by_worker"
+                              ? AppLocalizations.of(context).translate("accepted")
+                              : order.status! == "pending"
+                              ? AppLocalizations.of(context).translate("pending")
+                              : order.status! == "start"
+                              ? AppLocalizations.of(context).translate("start")
+                              : order.status! == "end"
+                              ? AppLocalizations.of(context).translate("end")
+                              : order.status! == "finished"
+                              ? AppLocalizations.of(context).translate("finished")
+                              : order.status! == "finished_and_pay_online"
+                              ? AppLocalizations.of(context).translate("finished_and_pay_online")
+                              : order.status! == "finished_and_pay_cach"
+                              ? AppLocalizations.of(context).translate("finished_and_pay_cach")
+                              : order.status! == "cancelled"
+                              ? AppLocalizations.of(context).translate("cancelled")
+                              : AppLocalizations.of(context).translate("unknown"),
+                          valueColor: _getStatusColor(order.status),
+                        ),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('order_createdAt'),
+                          value: order.createdAt!,
+                        ),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('visit_date'),
+                          value: order.visitDate ?? "",
+                        ),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('visit_time'),
+                          value: order.visitTime ?? "",
+                        ),
 
-                  /// Services Section
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('services'),
-                    children: [
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: order.services?.length ?? 0,
-                        itemBuilder: (context, index) {
-                          final service = order.services![index];
-                          return ListTile(
-                            leading: service.photo != null && service.photo!.isNotEmpty
-                                ? Image.network(
-                              service.photo!,
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.cover,
-                            )
-                                : const Icon(Icons.image_not_supported, size: 50),
-                            title: Text(
-                              service.titleAr ?? 'Unknown Service',
-                              style: GoogleFonts.lato(
-                                textStyle: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
-                              style: GoogleFonts.lato(
-                                textStyle: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
 
-                  const SizedBox(height: 20),
-
-                  /// Client Information Section
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('client_information'),
-                    children: [
-                      if (order.client != null)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (order.client!.photo != null && order.client!.photo!.isNotEmpty)
-                              Center(
-                                child: CircleAvatar(
-                                  radius: 50,
-                                  backgroundImage: NetworkImage(order.client!.photo!),
-                                ),
-                              ),
-                            const SizedBox(height: 10),
-                            _buildDetailRow(
-                              label: AppLocalizations.of(context).translate('full name'),
-                              value: order.client!.name ?? 'Unknown',
-                            ),
-                            _buildDetailRow(
-                              label: AppLocalizations.of(context).translate('email'),
-                              value: order.client!.email ?? 'Unknown',
-                            ),
-                            _buildDetailRow(
-                              label: AppLocalizations.of(context).translate('phone'),
-                              value: order.client!.phone ?? 'Unknown',
-                            ),
-                          ],
-                        )
-                      else
+                    /// Note Section
+                    _buildSection(
+                      title: AppLocalizations.of(context).translate('note_client'),
+                      children: [
                         Text(
-                          AppLocalizations.of(context).translate('no_client_information_available'),
+                          order.note ?? 'No note available',
                           style: GoogleFonts.lato(
                             textStyle: const TextStyle(
                               fontSize: 16,
@@ -290,46 +207,147 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                             ),
                           ),
                         ),
-                    ],
-                  ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
 
-                  const SizedBox(height: 10),
-
-                  /// Approve Order Worker
-                  order.status == "pending" ?
-                  BlocConsumer<ApproveOrderWorkerCubit,ApproveOrderWorkerState>(
-                    listener: (context, state) {
-                      if (state is ApproveOrderWorkerSuccess) {
-
-                        Constants.showToast(
-                          msg: state.response['msg'],
-                          gravity: ToastGravity.BOTTOM,
-                          color: Colors.green,
-                        );
-                        navigateAndFinish(context, const RootView());
-                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
-                      } else if (state is ApproveOrderWorkerFailure) {
-
-                        Constants.showToast(
-                          msg: state.error,
-                          gravity: ToastGravity.BOTTOM,
-                          color: Colors.red,
-                        );
-                      }
-                    },
-                    builder: (context, state) {
-                      return defaultButton(
-                          buttonColor: Colors.green,
-                          function: () async{
-                            await BlocProvider.of<ApproveOrderWorkerCubit>(context).approveOrderWorker(order.id!);
+                    /// Services Section
+                    _buildSection(
+                      title: AppLocalizations.of(context).translate('services'),
+                      children: [
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: order.services?.length ?? 0,
+                          itemBuilder: (context, index) {
+                            final service = order.services![index];
+                            return ListTile(
+                              leading: service.photo != null && service.photo!.isNotEmpty
+                                  ? Image.network(
+                                service.photo!,
+                                width: 50,
+                                height: 50,
+                                fit: BoxFit.cover,
+                              )
+                                  : const Icon(Icons.image_not_supported, size: 50),
+                              title: Text(
+                                service.titleAr ?? 'Unknown Service',
+                                style: GoogleFonts.lato(
+                                  textStyle: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
+                                style: GoogleFonts.lato(
+                                  textStyle: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            );
                           },
-                          text: AppLocalizations.of(context).translate('approve_order')
-                      );
-                    },
-                  ) : Container(),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    /// Client Information Section
+                    _buildSection(
+                      title: AppLocalizations.of(context).translate('client_information'),
+                      children: [
+                        if (order.client != null)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (order.client!.photo != null && order.client!.photo!.isNotEmpty)
+                                Center(
+                                  child: CircleAvatar(
+                                    radius: 50,
+                                    backgroundImage: NetworkImage(order.client!.photo!),
+                                  ),
+                                ),
+                              // Display the client's rating as stars
+                              if (order.client!.rate != null)
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(5, (index) {
+                                    return Icon(
+                                      index < order.client!.rate! ? Icons.star : Icons.star_border,
+                                      color: Colors.amber,
+                                    );
+                                  }),
+                                ),
+                              const SizedBox(height: 10),
+                              _buildDetailRow(
+                                label: AppLocalizations.of(context).translate('full name'),
+                                value: order.client!.name ?? 'Unknown',
+                              ),
+                              _buildDetailRow(
+                                label: AppLocalizations.of(context).translate('email'),
+                                value: order.client!.email ?? 'Unknown',
+                              ),
+                              _buildDetailRow(
+                                label: AppLocalizations.of(context).translate('phone'),
+                                value: order.client!.phone ?? 'Unknown',
+                              ),
+                            ],
+                          )
+                        else
+                          Text(
+                            AppLocalizations.of(context).translate('no_client_information_available'),
+                            style: GoogleFonts.lato(
+                              textStyle: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    /// Approve Order Worker
+                    order.status == "pending" ?
+                    BlocConsumer<ApproveOrderWorkerCubit,ApproveOrderWorkerState>(
+                      listener: (context, state) {
+                        if (state is ApproveOrderWorkerSuccess) {
+
+                          Constants.showToast(
+                            msg: state.response['msg'],
+                            gravity: ToastGravity.BOTTOM,
+                            color: Colors.green,
+                          );
+                          navigateAndFinish(context, const RootView());
+                          BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                        } else if (state is ApproveOrderWorkerFailure) {
+
+                          Constants.showToast(
+                            msg: state.error,
+                            gravity: ToastGravity.BOTTOM,
+                            color: Colors.red,
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        return defaultButton(
+                            buttonColor: Colors.green,
+                            function: () async{
+                              await BlocProvider.of<ApproveOrderWorkerCubit>(context).approveOrderWorker(order.id!);
+                            },
+                            text: AppLocalizations.of(context).translate('approve_order')
+                        );
+                      },
+                    ) : Container(),
 
 
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -422,6 +440,8 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
       case "finished":
         return Colors.purple;
       case "finished_and_pay_online":
+        return Colors.teal;
+      case "finished_and_pay_cach":
         return Colors.teal;
       default:
         return Colors.grey;

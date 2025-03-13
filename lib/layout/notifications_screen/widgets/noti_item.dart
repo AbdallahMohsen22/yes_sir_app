@@ -95,10 +95,12 @@ class _NotiItemClientState extends State<NotiItemClient> {
                 ),
                 child: Row(
                   children: [
-                    CachedNetworkImage(
-                        errorWidget: (context, url, error) =>
-                            const Icon(Icons.error),
-                        imageUrl: allNotis[index].photo.toString()),
+                    if(allNotis[index].photo != null)
+                      CachedNetworkImage(
+                          errorWidget: (context, url, error) =>
+                          const Icon(Icons.no_photography),
+                          imageUrl: allNotis[index].photo.toString()
+                      ),
                     const SizedBox(
                       width: 32,
                     ),
@@ -108,7 +110,7 @@ class _NotiItemClientState extends State<NotiItemClient> {
                         Text(
                           allNotis[index].title!,
                           style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 18),
+                              fontWeight: FontWeight.bold, fontSize: 20),
                         ),
                         Text(
                           allNotis[index].body!,
@@ -136,7 +138,6 @@ class _NotiItemClientState extends State<NotiItemClient> {
   }
 }
 
-////////////////////////////////////////////////////////////////////////////
 
 
 

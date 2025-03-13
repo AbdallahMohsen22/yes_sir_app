@@ -244,7 +244,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           title: Text(
-                            AppLocalizations.of(context).translate("Delete"),
+                            AppLocalizations.of(context).translate("delete_account"),
                             style: TextStyle(
                               color: Colors.red,
                               fontSize: 19.sp,

@@ -19,6 +19,8 @@ class AuthCubit extends Cubit<AuthState> {
   String? email;
   String? phone;
   String? id_number;
+  double? long;
+  double? lat;
   int? cityId;
   int? countryId;
   Future<void> registerUser(UserModel user) async {
@@ -226,6 +228,8 @@ class AuthCubit extends Cubit<AuthState> {
           phone = responseBody["data"]["client"]["phone"];
           cityId = responseBody["data"]["client"]["city_id"];
           countryId = responseBody["data"]["client"]["country_id"];
+          long = responseBody["data"]["client"]["longitude"];
+          lat = responseBody["data"]["client"]["latitude"];
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -234,6 +238,8 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("token", _token ?? "");
           await prefs.setInt("city_id", cityId ?? 1);
           await prefs.setInt("country_id", countryId ?? 1);
+          await prefs.setDouble("long", long ?? 1.0);
+          await prefs.setDouble("lat", lat ?? 1.0);
           await prefs.setBool("IsSignInDone", true);
           await prefs.setBool("worker", false);
           await prefs.setBool("client", true);
@@ -243,6 +249,8 @@ class AuthCubit extends Cubit<AuthState> {
           token = prefs.getString("token");
           city_id = prefs.getInt("city_id");
           country_id = prefs.getInt("country_id");
+          longitude = prefs.getDouble("long");
+          latitude = prefs.getDouble("lat");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {
@@ -286,6 +294,8 @@ class AuthCubit extends Cubit<AuthState> {
           id_number = responseBody["data"]["worker"]["id_number"];
           cityId = responseBody["data"]["worker"]["city_id"];
           countryId = responseBody["data"]["worker"]["country_id"];
+          long = responseBody["data"]["worker"]["longitude"];
+          lat = responseBody["data"]["worker"]["latitude"];
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -294,6 +304,8 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("token", _token ?? "");
           await prefs.setInt("city_id", cityId ?? 1);
           await prefs.setInt("country_id", countryId ?? 1);
+          await prefs.setDouble("long", long ?? 1.0);
+          await prefs.setDouble("lat", lat ?? 1.0);
           await prefs.setBool("IsSignInDone", true);
           await prefs.setBool("worker", true);
           await prefs.setBool("client", false);
@@ -303,6 +315,8 @@ class AuthCubit extends Cubit<AuthState> {
           token = prefs.getString("token");
           city_id = prefs.getInt("city_id");
           country_id = prefs.getInt("country_id");
+          longitude = prefs.getDouble("long");
+          latitude = prefs.getDouble("lat");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {

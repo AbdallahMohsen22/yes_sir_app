@@ -5,7 +5,7 @@ sealed class AboutUsState {}
 
 final class AboutUsInitial extends AboutUsState {}
 
-final class AboutUsLoaging extends AboutUsState {}
+final class AboutUsLoading extends AboutUsState {}
 
 final class AboutUsSuccess extends AboutUsState {
   final AboutUsModel about;

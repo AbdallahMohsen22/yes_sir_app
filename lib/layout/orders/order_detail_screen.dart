@@ -153,130 +153,96 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
               ),
             ),
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            body: RefreshIndicator(
+              onRefresh: () { return BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!); },
+              backgroundColor: kMainColor,
+              color: Colors.white,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
 
-                  /// Order Summary Section
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('order details'),
-                    children: [
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('order id'),
-                        value: order!.id.toString(),
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('price'),
-                        value: '${order.totalPrice} LE',
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('status'),
-                        value: order.status! == "accepted_by_worker"
-                            ? AppLocalizations.of(context).translate("accepted")
-                            : order.status! == "pending"
-                            ? AppLocalizations.of(context).translate("pending")
-                            : order.status! == "start"
-                            ? AppLocalizations.of(context).translate("start")
-                            : order.status! == "end"
-                            ? AppLocalizations.of(context).translate("end")
-                            : order.status! == "finished"
-                            ? AppLocalizations.of(context).translate("finished")
-                            : order.status! == "finished_and_pay_online"
-                            ? AppLocalizations.of(context).translate("finished_and_pay_online")
-                            : order.status! == "cancelled"
-                            ? AppLocalizations.of(context).translate("cancelled")
-                            : AppLocalizations.of(context).translate("unknown"),
-                        valueColor: _getStatusColor(order.status),
-                      ),
-                      _buildDetailRow(
-                        label: AppLocalizations.of(context).translate('order_createdAt'),
-                        value: order.createdAt!,
-                      ),
-                    ],
-                  ),
+                    /// Order Summary Section
+                    _buildSection(
+                      title: AppLocalizations.of(context).translate('order details'),
+                      children: [
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('order id'),
+                          value: order!.id.toString(),
+                        ),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('price'),
+                          value: '${order.totalPrice} LE',
+                        ),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('status'),
+                          value: order.status! == "accepted_by_worker"
+                              ? AppLocalizations.of(context).translate("accepted")
+                              : order.status! == "pending"
+                              ? AppLocalizations.of(context).translate("pending")
+                              : order.status! == "start"
+                              ? AppLocalizations.of(context).translate("start")
+                              : order.status! == "end"
+                              ? AppLocalizations.of(context).translate("end")
+                              : order.status! == "finished"
+                              ? AppLocalizations.of(context).translate("finished")
+                              : order.status! == "finished_and_pay_online"
+                              ? AppLocalizations.of(context).translate("finished_and_pay_online")
+                              : order.status! == "finished_and_pay_cach"
+                              ? AppLocalizations.of(context).translate("finished_and_pay_cach")
+                              : order.status! == "cancelled"
+                              ? AppLocalizations.of(context).translate("cancelled")
+                              : AppLocalizations.of(context).translate("unknown"),
+                          valueColor: _getStatusColor(order.status),
+                        ),
+                        _buildDetailRow(
+                          label: AppLocalizations.of(context).translate('order_createdAt'),
+                          value: order.createdAt!,
+                        ),
+                      ],
+                    ),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
-                  /// Note Section
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('note'),
-                    children: [
-                      Text(
-                        order.note ?? 'No note available',
-                        style: GoogleFonts.lato(
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
+                    /// Note Section
+                    _buildSection(
+                      title: AppLocalizations.of(context).translate('note'),
+                      children: [
+                        Text(
+                          order.note ?? 'No note available',
+                          style: GoogleFonts.lato(
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
 
-                  /// Services Section
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('services'),
-                    children: [
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: order.services?.length ?? 0,
-                        itemBuilder: (context, index) {
-                          final service = order.services![index];
-                          return ListTile(
-                            leading: service.photo != null && service.photo!.isNotEmpty
-                                ? Image.network(
-                              service.photo!,
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.cover,
-                            )
-                                : const Icon(Icons.image_not_supported, size: 50),
-                            title: Text(
-                              service.titleAr ?? 'Unknown Service',
-                              style: GoogleFonts.lato(
-                                textStyle: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
-                              style: GoogleFonts.lato(
-                                textStyle: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  /// Products Section
-                  order.products != null &&  order.products!.isNotEmpty?
-                  _buildSection(
-                    title: AppLocalizations.of(context).translate('products'),
-                    children: [
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: order.products?.length ?? 0,
-                        itemBuilder: (context, index) {
-                          final product = order.products![index];
-                          return Card(
-                            margin: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: ListTile(
+                    /// Services Section
+                    _buildSection(
+                      title: AppLocalizations.of(context).translate('services'),
+                      children: [
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: order.services?.length ?? 0,
+                          itemBuilder: (context, index) {
+                            final service = order.services![index];
+                            return ListTile(
+                              leading: service.photo != null && service.photo!.isNotEmpty
+                                  ? Image.network(
+                                service.photo!,
+                                width: 50,
+                                height: 50,
+                                fit: BoxFit.cover,
+                              )
+                                  : const Icon(Icons.image_not_supported, size: 50),
                               title: Text(
-                                product.name ?? 'Unknown Product',
+                                service.titleAr ?? 'Unknown Service',
                                 style: GoogleFonts.lato(
                                   textStyle: const TextStyle(
                                     fontSize: 16,
@@ -285,7 +251,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ),
                               ),
                               subtitle: Text(
-                                '${AppLocalizations.of(context).translate('price')}: ${product.price} LE',
+                                '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
                                 style: GoogleFonts.lato(
                                   textStyle: const TextStyle(
                                     fontSize: 14,
@@ -293,258 +259,299 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                 ),
                               ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  // Accept Button
-                                  if(product.clientApproved != 1)...{
-                                    BlocConsumer<AcceptOrRejectProductCubit, AcceptOrRejectProductState>(
-                                      listener: (context, state) {
-                                        if (state is AcceptProductSuccess) {
-                                          _showMessage(AppLocalizations.of(context).translate('product_accepted'));
-                                          // Refetch order details to update the UI
-                                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
-                                        } else
-                                        if (state is AcceptProductFailure) {
-                                          _showMessage(state.error);
-                                        }
-                                      },
-                                      builder: (context, state) {
-                                        return IconButton(
-                                          icon: const Icon(Icons.check, color: Colors.green),
-                                          onPressed: () async {
-                                            await context.read<AcceptOrRejectProductCubit>().acceptProduct(product.id!);
-                                          },
-                                        );
-                                      },
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    /// Products Section
+                    order.products != null &&  order.products!.isNotEmpty?
+                    _buildSection(
+                      title: AppLocalizations.of(context).translate('products'),
+                      children: [
+                        ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: order.products?.length ?? 0,
+                          itemBuilder: (context, index) {
+                            final product = order.products![index];
+                            return Card(
+                              margin: const EdgeInsets.symmetric(vertical: 8.0),
+                              child: ListTile(
+                                title: Text(
+                                  product.name ?? 'Unknown Product',
+                                  style: GoogleFonts.lato(
+                                    textStyle: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
                                     ),
-
-                                    const SizedBox(width: 8),
-
-                                    // Reject Button
-                                    BlocConsumer<AcceptOrRejectProductCubit, AcceptOrRejectProductState>(
-                                      listener: (context, state) {
-                                        if (state is RejectProductSuccess) {
-                                          _showMessage(AppLocalizations.of(context).translate('product_rejected'));
-                                          // Refetch order details to update the UI
-                                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
-                                        } else
-                                        if (state is RejectProductFailure) {
-                                          _showMessage(state.error);
-                                        }
-                                      },
-                                      builder: (context, state) {
-                                        return IconButton(
-                                          icon: const Icon(Icons.close, color: Colors.red),
-                                          onPressed: () async {
-                                            await context.read<AcceptOrRejectProductCubit>().rejectProduct(product.id!);
-                                          },
-                                        );
-                                      },
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${AppLocalizations.of(context).translate('price')}: ${product.price} LE',
+                                  style: GoogleFonts.lato(
+                                    textStyle: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
                                     ),
-                                  }else...{
-                                     Text(AppLocalizations.of(context).translate('product_accepted'),
-                                      style: const TextStyle(color: Colors.green),)
-                                  }
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ) : Container(),
+                                  ),
+                                ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Accept Button
+                                    if(product.clientApproved != 1)...{
+                                      BlocConsumer<AcceptOrRejectProductCubit, AcceptOrRejectProductState>(
+                                        listener: (context, state) {
+                                          if (state is AcceptProductSuccess) {
+                                            _showMessage(AppLocalizations.of(context).translate('product_accepted'));
+                                            // Refetch order details to update the UI
+                                            BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                                          } else
+                                          if (state is AcceptProductFailure) {
+                                            _showMessage(state.error);
+                                          }
+                                        },
+                                        builder: (context, state) {
+                                          return IconButton(
+                                            icon: const Icon(Icons.check, color: Colors.green),
+                                            onPressed: () async {
+                                              await context.read<AcceptOrRejectProductCubit>().acceptProduct(product.id!);
+                                            },
+                                          );
+                                        },
+                                      ),
 
-                  const SizedBox(height: 20),
+                                      const SizedBox(width: 8),
 
-                  /// Worker Information Section
-                  order.status != "pending" ? _buildSection(
-                    title: AppLocalizations.of(context).translate('worker_information'),
-                    children: [
-                      if (order.worker != null)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (order.worker!.photo != null && order.worker!.photo!.isNotEmpty)
-                              Center(
-                                child: CircleAvatar(
-                                  radius: 50,
-                                  backgroundImage: NetworkImage(order.worker!.photo!),
+                                      // Reject Button
+                                      BlocConsumer<AcceptOrRejectProductCubit, AcceptOrRejectProductState>(
+                                        listener: (context, state) {
+                                          if (state is RejectProductSuccess) {
+                                            _showMessage(AppLocalizations.of(context).translate('product_rejected'));
+                                            // Refetch order details to update the UI
+                                            BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                                          } else
+                                          if (state is RejectProductFailure) {
+                                            _showMessage(state.error);
+                                          }
+                                        },
+                                        builder: (context, state) {
+                                          return IconButton(
+                                            icon: const Icon(Icons.close, color: Colors.red),
+                                            onPressed: () async {
+                                              await context.read<AcceptOrRejectProductCubit>().rejectProduct(product.id!);
+                                            },
+                                          );
+                                        },
+                                      ),
+                                    }else...{
+                                       Text(AppLocalizations.of(context).translate('product_accepted'),
+                                        style: const TextStyle(color: Colors.green),)
+                                    }
+                                  ],
                                 ),
                               ),
-                            const SizedBox(height: 10),
-                            // Display the client's rating as stars
-                            if (order.worker!.rate != null)
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: List.generate(5, (index) {
-                                  return Icon(
-                                    index < order.worker!.rate! ? Icons.star : Icons.star_border,
-                                    color: Colors.amber,
-                                  );
-                                }),
-                              ),
-                            const SizedBox(height: 10),
-                            _buildDetailRow(
-                              label: AppLocalizations.of(context).translate('full name'),
-                              value: order.worker!.name ?? 'Unknown',
-                            ),
-                            _buildDetailRow(
-                              label: AppLocalizations.of(context).translate('email'),
-                              value: order.worker!.email ?? 'Unknown',
-                            ),
-                            _buildDetailRow(
-                              label: AppLocalizations.of(context).translate('phone'),
-                              value: order.worker!.phone ?? 'Unknown',
-                            ),
-                            const SizedBox(height: 10),
+                            );
+                          },
+                        ),
+                      ],
+                    ) : Container(),
 
-                            Center(
-                              child: defaultButton(
-                                height: 50,
-                                width: 180.w,
-                                buttonColor: kMainColorWorker,
-                                function: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => RateWorkerDialog(workerId: order.worker!.id!, orderId: order.id!,),
-                                  );
+                    const SizedBox(height: 20),
 
-                                },
-                                text: AppLocalizations.of(context).translate('rate_worker'),
+                    /// Worker Information Section
+                    order.status != "pending" ? _buildSection(
+                      title: AppLocalizations.of(context).translate('worker_information'),
+                      children: [
+                        if (order.worker != null)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (order.worker!.photo != null && order.worker!.photo!.isNotEmpty)
+                                Center(
+                                  child: CircleAvatar(
+                                    radius: 50,
+                                    backgroundImage: NetworkImage(order.worker!.photo!),
+                                  ),
+                                ),
+                              const SizedBox(height: 10),
+                              // Display the client's rating as stars
+                              if (order.worker!.rate != null)
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(5, (index) {
+                                    return Icon(
+                                      index < order.worker!.rate! ? Icons.star : Icons.star_border,
+                                      color: Colors.amber,
+                                    );
+                                  }),
+                                ),
+                              const SizedBox(height: 10),
+                              _buildDetailRow(
+                                label: AppLocalizations.of(context).translate('full name'),
+                                value: order.worker!.name ?? 'Unknown',
                               ),
-                            ),
-                          ],
-                        )
-                      else
-                        Text(
-                          AppLocalizations.of(context).translate('no_worker_information_available'),
-                          style: GoogleFonts.lato(
-                            textStyle: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
+                              _buildDetailRow(
+                                label: AppLocalizations.of(context).translate('email'),
+                                value: order.worker!.email ?? 'Unknown',
+                              ),
+                              _buildDetailRow(
+                                label: AppLocalizations.of(context).translate('phone'),
+                                value: order.worker!.phone ?? 'Unknown',
+                              ),
+                              const SizedBox(height: 10),
+
+                              Center(
+                                child: defaultButton(
+                                  height: 50,
+                                  width: 180.w,
+                                  buttonColor: kMainColorWorker,
+                                  function: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => RateWorkerDialog(workerId: order.worker!.id!, orderId: order.id!,),
+                                    );
+
+                                  },
+                                  text: AppLocalizations.of(context).translate('rate_worker'),
+                                ),
+                              ),
+                            ],
+                          )
+                        else
+                          Text(
+                            AppLocalizations.of(context).translate('no_worker_information_available'),
+                            style: GoogleFonts.lato(
+                              textStyle: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ) : Container(),
+                      ],
+                    ) : Container(),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
-                  /// finish Order
-                  order.status == "end" ?
-                  BlocConsumer<FinishOrderCubit,FinishOrderState>(
-                    listener: (context, state) {
-                      if (state is FinishOrderSuccess) {
-                        Constants.showToast(
-                          msg: state.response['msg'],
-                          gravity: ToastGravity.BOTTOM,
-                          color: Colors.green,
-                        );
+                    /// finish Order (pay cash)
+                    order.status == "end" ?
+                    BlocConsumer<FinishOrderCubit,FinishOrderState>(
+                      listener: (context, state) {
+                        if (state is FinishOrderSuccess) {
+                          Constants.showToast(
+                            msg: state.response['msg'],
+                            gravity: ToastGravity.BOTTOM,
+                            color: Colors.green,
+                          );
 
-                        // Refetch order details to update the UI
-                        BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
-                      } else if (state is FinishOrderFailure) {
+                          // Refetch order details to update the UI
+                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                        } else if (state is FinishOrderFailure) {
 
-                        Constants.showToast(
-                          msg: state.error,
-                          gravity: ToastGravity.BOTTOM,
-                          color: Colors.red,
-                        );
-                      }
-                    },
-                    builder: (context, state) {
-                      return defaultButton(
-                          buttonColor: Colors.green,
-                          function: () async{
-                            await BlocProvider.of<FinishOrderCubit>(context).finishOrder(order.id!);
-                          },
-                          text: AppLocalizations.of(context).translate('finish_order')
-                      );
-                    },
-                  ) : Container(),
-
-                  const SizedBox(height: 10),
-
-                  /// pay online
-                  order.status == "finished" ?
-                  BlocConsumer<PayOnlineCubit,PayOnlineState>(
-                    listener: (context, state) {
-                      if (state is PayOnlineSuccess) {
-                        // Constants.showToast(
-                        //   msg: state.response['msg'],
-                        //   gravity: ToastGravity.BOTTOM,
-                        //   color: Colors.green,
-                        // );
-
-                        // Refetch order details to update the UI
-                        BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
-                      } else if (state is PayOnlineFailure) {
-
-                        Constants.showToast(
-                          msg: state.error,
-                          gravity: ToastGravity.BOTTOM,
-                          color: Colors.red,
-                        );
-                      }
-                    },
-                    builder: (context, state) {
-                      return defaultButton(
-                          buttonColor: Colors.green,
-                          function: () async{
-                            await BlocProvider.of<PayOnlineCubit>(context).payOnline(order.id!, context);
-                          },
-                          text: AppLocalizations.of(context).translate('complete_payment')
-                      );
-                    },
-                  ) : Container(),
-
-                  const SizedBox(height: 10),
-
-                  ///track order
-                  defaultButton(
-                      buttonColor: Colors.green,
-                      function: () {
-                        navigateTo(context, TrackOrderView(orderStatus: order.status!));
+                          Constants.showToast(
+                            msg: state.error,
+                            gravity: ToastGravity.BOTTOM,
+                            color: Colors.red,
+                          );
+                        }
                       },
-                      text: AppLocalizations.of(context).translate('track order')
-                  ),
-                  const SizedBox(height: 10),
-
-                  /// cancel order
-                  order.status != "canceled" &&  order.status == "pending"?
-                  BlocConsumer<CancelOrderCubit,CancelOrderState>(
-                    listener: (context, state) {
-                      if (state is CancelOrderSuccess) {
-
-                        Constants.showToast(
-                          msg: state.response['msg'],
-                          gravity: ToastGravity.BOTTOM,
-                          color: Colors.green,
+                      builder: (context, state) {
+                        return defaultButton(
+                            buttonColor: Colors.green,
+                            function: () async{
+                              await BlocProvider.of<FinishOrderCubit>(context).finishOrder(order.id!);
+                            },
+                            text: AppLocalizations.of(context).translate('finish_order')
                         );
-                        navigateAndFinish(context, const RootView());
-                        BlocProvider.of<OrdersCubit>(context).getAllOrderes();
-                      } else if (state is CancelOrderFailure) {
+                      },
+                    ) : Container(),
 
-                        Constants.showToast(
-                          msg: state.error,
-                          gravity: ToastGravity.BOTTOM,
-                          color: Colors.red,
+                    const SizedBox(height: 10),
+
+                    /// pay online
+                    order.status == "end" ?
+                    BlocConsumer<PayOnlineCubit,PayOnlineState>(
+                      listener: (context, state) {
+                        if (state is PayOnlineSuccess) {
+                          // Constants.showToast(
+                          //   msg: state.response['msg'],
+                          //   gravity: ToastGravity.BOTTOM,
+                          //   color: Colors.green,
+                          // );
+
+                          // Refetch order details to update the UI
+                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                        } else if (state is PayOnlineFailure) {
+
+                          Constants.showToast(
+                            msg: state.error,
+                            gravity: ToastGravity.BOTTOM,
+                            color: Colors.red,
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        return defaultButton(
+                            buttonColor: Colors.green,
+                            function: () async{
+                              await BlocProvider.of<PayOnlineCubit>(context).payOnline(order.id!, context);
+                            },
+                            text: AppLocalizations.of(context).translate('complete_payment')
                         );
-                      }
-                    },
-                    builder: (context, state) {
-                      return defaultButton(
-                          buttonColor: Colors.red,
-                          function: () async{
-                            await BlocProvider.of<CancelOrderCubit>(context).cancelOrder(order.id!);
-                          },
-                          text: AppLocalizations.of(context).translate('cancel_order')
-                      );
-                    },
-                  ) : Container(),
+                      },
+                    ) : Container(),
 
-                ],
+                    const SizedBox(height: 10),
+
+                    ///track order
+                    defaultButton(
+                        buttonColor: Colors.green,
+                        function: () {
+                          navigateTo(context, TrackOrderView(orderStatus: order.status!));
+                        },
+                        text: AppLocalizations.of(context).translate('track order')
+                    ),
+                    const SizedBox(height: 10),
+
+                    /// cancel order
+                    order.status != "canceled" &&  order.status == "pending"?
+                    BlocConsumer<CancelOrderCubit,CancelOrderState>(
+                      listener: (context, state) {
+                        if (state is CancelOrderSuccess) {
+
+                          Constants.showToast(
+                            msg: state.response['msg'],
+                            gravity: ToastGravity.BOTTOM,
+                            color: Colors.green,
+                          );
+                          navigateAndFinish(context, const RootView());
+                          BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+                        } else if (state is CancelOrderFailure) {
+
+                          Constants.showToast(
+                            msg: state.error,
+                            gravity: ToastGravity.BOTTOM,
+                            color: Colors.red,
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        return defaultButton(
+                            buttonColor: Colors.red,
+                            function: () async{
+                              await BlocProvider.of<CancelOrderCubit>(context).cancelOrder(order.id!);
+                            },
+                            text: AppLocalizations.of(context).translate('cancel_order')
+                        );
+                      },
+                    ) : Container(),
+
+                  ],
+                ),
               ),
             ),
           );
@@ -636,6 +643,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       case "finished":
         return Colors.purple;
       case "finished_and_pay_online":
+        return Colors.teal;
+      case "finished_and_pay_cach":
         return Colors.teal;
       default:
         return Colors.grey;

@@ -19,6 +19,7 @@ import '../../../models/user_model.dart';
 import '../../../services/trade_service.dart';
 import '../../../shared/shared/app_colors.dart';
 import '../../../shared/shared/app_localization.dart';
+import '../../../shared/shared/assets.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
 import '../../../shared/shared/shared_constants.dart';
@@ -139,7 +140,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   CityData? _selectedCity;
   List<CityData?> _cities = [];
 
-  Future<void> _fetchCitiesWorker(int countryId) async {
+  Future<void> _fetchCities(int countryId) async {
     CityService cityService = CityService();
     List<CityData> cities = await cityService.fetchCities(countryId);
     setState(() {
@@ -173,7 +174,15 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     });
     _loadCountries();
     _fetchTrades();
-    _fetchCitiesWorker(country_id!);
+    _fetchCities(country_id!).then((_) {
+      // Set the initial city after fetching cities
+      if (city_id != null) {
+        _selectedCity = _cities.firstWhere(
+              (city) => city?.id == city_id,
+          orElse: () => CityData(), // Handle the case where no match is found
+        );
+      }
+    });
   }
 
   void _initializeProfileData(Data profile) {
@@ -252,7 +261,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset(
-                      "AppAssets.noSignal",
+                      AppAssets.noSignal,
                       height: 100,
                     ),
                     const SizedBox(
@@ -526,7 +535,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       _selectedCountry = newValue;
                                       _selectedCity = null; // Reset selected city when country changes
                                       if (newValue != null) {
-                                        _fetchCitiesWorker(newValue.id!);
+                                        _fetchCities(newValue.id!);
                                       }
                                     });
                                   },
@@ -633,7 +642,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       );
                                       return;
                                     }
-                                    UserModel profile = UserModel(
+                                    UserModel profileClient = UserModel(
                                       name: nameController.text,
                                       phone: phoneController.text,
                                       email: emailController.text,
@@ -641,18 +650,28 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       latitude: _latitude,
                                       longitude: _longitude,
                                       cityId: _selectedCity?.id.toString(),
-                                      tradeId: _selectedTrade!.id.toString(),
-                                      id: workerIdController.text,
+                                    );
+                                    UserModel profileWorker = UserModel(
+                                      name: nameController.text,
+                                      phone: phoneController.text,
+                                      email: emailController.text,
+                                      password: passwordController.text,
+                                      latitude: _latitude,
+                                      longitude: _longitude,
+                                      cityId: _selectedCity?.id.toString(),
+                                      tradeId: _selectedTrade?.id.toString(),
+                                      idNumber: workerIdController.text,
                                     );
                                     log("_latitude==>>$_latitude || _longitude==>>$_longitude");
                                     log("trade_id==>>${_selectedTrade.toString()} || id_number==>>${workerIdController.text}");
                                     worker==true?
-                                    BlocProvider.of<ProfileCubit>(context).updateProfileWorker(profile, ""):
-                                    BlocProvider.of<ProfileCubit>(context).updateProfileClient(profile, "");
+                                    BlocProvider.of<ProfileCubit>(context).updateProfileWorker(profileWorker, ""):
+                                    BlocProvider.of<ProfileCubit>(context).updateProfileClient(profileClient, "");
                                   }
                                 },
                                 text: AppLocalizations.of(context).translate("update"),
                               ),
+                              const SizedBox(height: 20.0),
                             ],
                           ),
                         ),

@@ -1,9 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:yes_sir/cubits/notis_cubit/notis_cubit.dart';
-
 import '../../../cubits/notis_cubit/notis_cubit_worker.dart';
 import '../../../shared/shared/app_localization.dart';
 
@@ -91,10 +90,12 @@ class _NotiItemWorkersState extends State<NotiItemWorkers> {
                 ),
                 child: Row(
                   children: [
+                    if(allNotis[index].photo != null)
                     CachedNetworkImage(
                         errorWidget: (context, url, error) =>
-                        const Icon(Icons.error),
-                        imageUrl: allNotis[index].photo.toString()),
+                        const Icon(Icons.no_photography),
+                        imageUrl: allNotis[index].photo.toString()
+                    ),
                     const SizedBox(
                       width: 32,
                     ),
@@ -104,7 +105,7 @@ class _NotiItemWorkersState extends State<NotiItemWorkers> {
                         Text(
                           allNotis[index].title!,
                           style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 18),
+                              fontWeight: FontWeight.bold, fontSize: 20),
                         ),
                         Text(
                           allNotis[index].body!,
@@ -113,7 +114,7 @@ class _NotiItemWorkersState extends State<NotiItemWorkers> {
                               fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          allNotis[index].createdAt!,
+                          formatDate(allNotis[index].createdAt!),
                         ),
                       ],
                     )
@@ -127,11 +128,16 @@ class _NotiItemWorkersState extends State<NotiItemWorkers> {
             child: Text(state.errMessage),
           );
         } else {
-          return  Container(
+          return  Center(
             child: Text(AppLocalizations.of(context).translate("no_notifications")),
           );
         }
       },
     );
   }
+}
+String formatDate(String dateString) {
+  DateTime utcDateTime = DateTime.parse(dateString);
+  DateTime localDateTime = utcDateTime.toLocal();
+  return DateFormat('dd MMM yyyy hh:mm a').format(localDateTime);
 }

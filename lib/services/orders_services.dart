@@ -20,7 +20,7 @@ Future<AllOrdersModel> fetchAllOrders() async {
   });
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
-    log("All orders==>>${jsonResponse}");
+    //log("All orders==>>${jsonResponse}");
     return AllOrdersModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load orders");
@@ -78,7 +78,7 @@ Future<AllOrdersModel> fetchAcceptedOrdersWorker() async {
   });
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
-    log("All orders==>>${jsonResponse}");
+    //log("All orders==>>${jsonResponse}");
     return AllOrdersModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load orders");

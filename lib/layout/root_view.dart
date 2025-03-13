@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:yes_sir/layout/profile_and_settings/settings_and_profile_screen.dart';
 import 'package:yes_sir/layout/worker_orders/accepted_all_orders.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
+import '../shared/shared/assets.dart';
 import '../shared/shared/components/components.dart';
 import 'worker_orders/available_orders.dart';
 import 'cart/cart_screen.dart';
@@ -56,49 +57,49 @@ class _RootViewState extends State<RootView> {
   /// List of icons for the CurvedNavigationBar
   final List<Widget> _icons = [
     worker ==true ? Image.asset(
-      'assets/images/accepted_orders.png',
+      AppAssets.acceptedOrders,
       height: 30,
       width: 30,
-      color: Colors.black,
+      color: Colors.white,
     ) : SvgPicture.asset(
-      'assets/images/ic_cart.svg',
+      AppAssets.cart,
       height: 30,
       width: 30,
-      color: Colors.black,
+      color: Colors.white,
     ),
     SvgPicture.asset(
-      'assets/images/notification.svg',
+      AppAssets.notification,
       height: 30,
       width: 30,
-      color: Colors.black,
+      color: Colors.white,
     ),
     worker ==true ? Image.asset(
-      'assets/images/home_worker.png',
+      AppAssets.homeWorker,
       height: 30,
       width: 30,
-      color: Colors.black,
+      color: Colors.white,
     ) :SvgPicture.asset(
-      "assets/images/home.svg",
+      AppAssets.home,
       height: 30,
       width: 30,
-      color: Colors.black,
+      color: Colors.white,
     ),
     worker ==true ? Image.asset(
-      'assets/images/available_orders.png',
+      AppAssets.availableOrders,
       height: 30,
       width: 30,
-      color: Colors.black,
+      color: Colors.white,
     ) : Image.asset(
-      'assets/images/reservation.png',
+      AppAssets.reservation,
       height: 30,
       width: 30,
-      color: Colors.black,
+      color: Colors.white,
     ),
     Image.asset(
-      'assets/images/setting.png',
+      AppAssets.setting,
       height: 30,
       width: 30,
-      color: Colors.black,
+      color: Colors.white,
     ),
   ];
 

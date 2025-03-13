@@ -168,12 +168,14 @@ Widget defaultFormField({
   IconData? suffix,
   Color? fillColor,
   Color? color,
+  int? maxLines = 1,
   Function? suffixPressed,
   bool isClickable = true,
 }) =>
     StatefulBuilder(
       builder: (context, setState) {
         return TextFormField(
+          maxLines: maxLines,
           cursorColor: color,
           controller: controller,
           keyboardType: type,

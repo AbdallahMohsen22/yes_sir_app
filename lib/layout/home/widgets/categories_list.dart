@@ -94,7 +94,7 @@ class _CategoriesListState extends State<CategoriesList> {
           return GridView.builder(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               childAspectRatio: isPortrait ? 0.7 : 0.9, // Adjusted for better spacing
-              crossAxisCount: isPortrait ? 3 : 6,
+              crossAxisCount: isPortrait ? 4 : 6,
               mainAxisSpacing: size.height * 0.002, // Reduced vertical spacing
               crossAxisSpacing: size.width * 0.003, // Reduced horizontal spacing
             ),

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../cubits/lang_cubit/lang_cubit.dart';
 import '../../shared/shared/app_localization.dart';
+import '../../shared/shared/assets.dart';
 import '../../shared/shared/components/components.dart';
 import 'on_boarding.dart';
 
@@ -41,7 +42,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                  width: double.infinity,
                  height: screenHeight * 0.4,
                 child: Image.asset(
-                  "assets/images/logo_icon.png",
+                  AppAssets.logoIcon,
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) {
                     return Icon(

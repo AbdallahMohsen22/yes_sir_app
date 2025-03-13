@@ -3,6 +3,10 @@
 <plist version="1.0">
 <key>NSAppTransportSecurity</key>
 <dict>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library to upload images.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>We need access to your camera to take photos.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>We need your location to provide better services.</string>
     <key>NSLocationAlwaysUsageDescription</key>

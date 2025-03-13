@@ -591,6 +591,19 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         );
                                         return;
                                       }
+
+                                      if (_latitude == null || _longitude == null) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              AppLocalizations.of(context)
+                                                  .translate("add_location"),
+                                            ),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return;
+                                      }
                                       SharedPreferences stringPrefs = await SharedPreferences.getInstance();
                                       deviceToken = stringPrefs.getString("device_token");
                                       UserModel user = UserModel(
@@ -600,7 +613,6 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         email: clientEmailController.text,
                                         deviceToken: deviceToken,
                                         cityId: _selectedCityClient?.id.toString(),
-                                        //clientId: "1", // Differentiate between client and worker
                                         latitude: _latitude,
                                         longitude: _longitude,
                                       );

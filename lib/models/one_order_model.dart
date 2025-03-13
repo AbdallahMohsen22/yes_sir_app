@@ -313,7 +313,7 @@ class Worker {
   String? updatedAt;
   dynamic deletedAt;
   int? tradeId;
-  int? rate;
+  double? rate;
 
   Worker({
     this.id,
@@ -374,7 +374,8 @@ class Worker {
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
     tradeId = json['trade_id'];
-    rate = json['rate'];
+    rate = json['rate'] != null ? json['rate'].toDouble() : null; // Handle int or double
+
   }
 
   Map<String, dynamic> toJson() {
@@ -485,7 +486,7 @@ class Client {
   String? createdAt;
   String? updatedAt;
   dynamic deletedAt;
-  int? rate;
+  double? rate;
 
   Client({
     this.id,
@@ -538,7 +539,7 @@ class Client {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
-    rate = json['rate'];
+    rate = json['rate'] != null ? json['rate'].toDouble() : null; // Handle int or double
   }
 
   Map<String, dynamic> toJson() {

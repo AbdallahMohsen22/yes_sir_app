@@ -16,6 +16,7 @@ import 'package:yes_sir/shared/shared/dimens.dart';
 import '../../../cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
 import '../../../shared/shared/app_colors.dart';
 import '../../../shared/shared/app_localization.dart';
+import '../../../shared/shared/assets.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
 import '../../../shared/shared/shared_constants.dart';
@@ -295,7 +296,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (selectedSubCategoryServices != null)
+                      if (selectedSubCategoryServices != null && token != null)
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -407,7 +408,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                             );
                           },
                         ),
-                      if (services != null && services.isNotEmpty && selectedSubCategoryServices == null)
+                      if (services != null && services.isNotEmpty && selectedSubCategoryServices == null && token != null)
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -554,7 +555,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset("AppAssets.noSignal", height: 100),
+                Image.asset(AppAssets.noSignal, height: 100),
                 const SizedBox(height: 16),
                 const Text(
                   "Please try again later❗",

@@ -7,9 +7,9 @@ part 'about_us_state.dart';
 class AboutUsCubit extends Cubit<AboutUsState> {
   AboutUsCubit() : super(AboutUsInitial());
 
-  Future<void> getCategories() async {
+  Future<void> getAboutUs() async {
     try {
-      emit(AboutUsLoaging());
+      emit(AboutUsLoading());
 
       final aboutUs = await aboutUsService();
       emit(AboutUsSuccess(aboutUs));

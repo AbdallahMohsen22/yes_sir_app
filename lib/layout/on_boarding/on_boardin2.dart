@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../shared/shared/app_localization.dart';
+import '../../shared/shared/assets.dart';
 import '../../shared/shared/components/components.dart';
 import '../profile_and_settings/widgets/settings_screen.dart';
 import '../root_view.dart';
@@ -27,7 +28,8 @@ class _OnBoarding2State extends State<OnBoarding2> {
         body: Stack(
           children: [
             const Image(
-              image: AssetImage('assets/images/Splash.png'),
+              image: AssetImage(AppAssets.splash),
+              color: kMainColor,
               width: double.infinity,
               height: double.infinity,
               fit: BoxFit.cover,
@@ -49,6 +51,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                               style: TextStyle(
                                 fontSize: width * 0.04,
                                 fontWeight: FontWeight.w600,
+                                color: Colors.white
                               ),
                               AppLocalizations.of(context).translate("language")),
                           const LanguageSwitcher(),
@@ -62,7 +65,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                   Expanded(
                     flex: 2,
                     child: SvgPicture.asset(
-                      'assets/images/onborading1.svg',
+                      AppAssets.onBoarding_1,
                       height: height * 0.35,
                       width: width * 0.8,
                       fit: BoxFit.contain,
@@ -81,7 +84,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  color: const Color(0xFF303733),
+                                  color: Colors.white,
                                   fontSize: 28.sp,
                                   fontWeight: FontWeight.bold),
                             ),
@@ -94,7 +97,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                             textAlign: TextAlign.center,
                             style: GoogleFonts.lato(
                               textStyle: TextStyle(
-                                  color: const Color(0xFF303733),
+                                  color: Colors.white,
                                   fontSize: 22.sp,
                                   fontWeight: FontWeight.bold),
                             ),
@@ -106,7 +109,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Image.asset(
-                                'assets/images/img_2.png',
+                                AppAssets.img_2,
                                 height: width * 0.025,
                                 width: width * 0.025,
                               ),
@@ -114,7 +117,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
                                 width: width * 0.02,
                               ),
                               Image.asset(
-                                'assets/images/img_1.png',
+                                AppAssets.img_1,
                                 height: width * 0.025,
                                 width: width * 0.025,
                               ),

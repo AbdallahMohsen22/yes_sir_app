@@ -6,16 +6,16 @@ import '../shared/shared/Network/end_points.dart';
 
 Future<AboutUsModel> aboutUsService() async {
 
-  final url = Uri.parse("$BASE_URL$ALLTrades");
+  final url = Uri.parse("$BASE_URL$about_us");
   final response = await http.get(url, headers: {
     "Accept": "application/json",
       });
 
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
-    log("All Trade==>>${jsonResponse}");
+    log("About Us==>>${jsonResponse}");
     return AboutUsModel.fromJson(jsonResponse);
   } else {
-    throw Exception("Failed to load categories");
+    throw Exception("Failed to load About Us");
   }
 }

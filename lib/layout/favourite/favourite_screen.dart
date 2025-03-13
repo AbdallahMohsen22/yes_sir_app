@@ -8,6 +8,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import '../../cubits/favorites_cubit/favorites_cubit.dart';
 import '../../shared/shared/app_localization.dart';
+import '../../shared/shared/assets.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../../shared/shared/helper/quantity_provider.dart';
@@ -142,7 +143,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset("AppAssets.noSignal", height: 100),
+                  Image.asset(AppAssets.noSignal, height: 100),
                   const SizedBox(
                     height: 16,
                   ),

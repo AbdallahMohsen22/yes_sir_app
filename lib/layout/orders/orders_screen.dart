@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../models/all_orders_model.dart';
 import '../../services/orders_services.dart';
 import '../../shared/shared/app_localization.dart';
+import '../../shared/shared/assets.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
@@ -55,102 +56,107 @@ class _OrdersScreenState extends State<OrdersScreen> {
           ),
         ),
       ),
-      body: FutureBuilder<AllOrdersModel>(
-        future: futureOrders,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CupertinoActivityIndicator());
+      body: RefreshIndicator(
+        onRefresh: () { return fetchAllOrders(); },
+        backgroundColor: kMainColor,
+        color: Colors.white,
+        child: FutureBuilder<AllOrdersModel>(
+          future: futureOrders,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CupertinoActivityIndicator());
 
-          } else if(token == null){
-            return  Padding(
-              padding:  const EdgeInsets.all(16.0),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    defaultButton(
-                      height: screenHeight * 0.059,
-                      width: screenWidth * 0.5,
-                      function: () async {
-                        navigateTo(context, const ShopLoginScreen());
-                      },
-                      text: AppLocalizations.of(context)
-                          .translate("login"),
-                      isUpperCase: true,
-                    ),
-                    SizedBox(height: screenHeight * 0.015),
-                    SizedBox(
-                      width: screenWidth * 0.5,
-                      height: screenHeight * 0.055,
-                      child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            border:
-                            Border.all(color: kMainColor),
-                            borderRadius: BorderRadius.circular(
-                                CupertinoContextMenu
-                                    .kOpenBorderRadius),
-                          ),
-                          child: TextButton(
-                              onPressed: () {
-                                navigateTo(context, const ShopRegisterScreen());
-                              },
-                              child: FittedBox(
-                                fit: BoxFit.fill,
-                                child: Text(
-                                  AppLocalizations.of(context).translate("create account"),
-                                  style: GoogleFonts.poppins(
-                                    textStyle: TextStyle(
-                                        color: kMainColor,
-                                        fontSize: screenWidth * 0.04,
-                                        fontWeight: FontWeight.w900),
-                                  ),
-                                ),
-                              ))
+            } else if(token == null){
+              return  Padding(
+                padding:  const EdgeInsets.all(16.0),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      defaultButton(
+                        height: screenHeight * 0.059,
+                        width: screenWidth * 0.5,
+                        function: () async {
+                          navigateTo(context, const ShopLoginScreen());
+                        },
+                        text: AppLocalizations.of(context)
+                            .translate("login"),
+                        isUpperCase: true,
                       ),
-                    ),
-                  ],
+                      SizedBox(height: screenHeight * 0.015),
+                      SizedBox(
+                        width: screenWidth * 0.5,
+                        height: screenHeight * 0.055,
+                        child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border:
+                              Border.all(color: kMainColor),
+                              borderRadius: BorderRadius.circular(
+                                  CupertinoContextMenu
+                                      .kOpenBorderRadius),
+                            ),
+                            child: TextButton(
+                                onPressed: () {
+                                  navigateTo(context, const ShopRegisterScreen());
+                                },
+                                child: FittedBox(
+                                  fit: BoxFit.fill,
+                                  child: Text(
+                                    AppLocalizations.of(context).translate("create account"),
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          color: kMainColor,
+                                          fontSize: screenWidth * 0.04,
+                                          fontWeight: FontWeight.w900),
+                                    ),
+                                  ),
+                                ))
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }else if (snapshot.hasError) {
-            return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      "AppAssets.noSignal",
-                      height: 100,
-                    ),
-                    const SizedBox(
-                      height: 16,
-                    ),
-                    Text(
-                        style: const TextStyle(
-                            color: Color(0xffF54D40),
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500),
-                        textAlign: TextAlign.center,
-                        AppLocalizations.of(context)
-                            .translate("orders load error")),
-                  ],
-                ));
-
-          } else if (snapshot.hasData) {
-            final orders = snapshot.data!.data;
-            if(orders!.isEmpty) {
+              );
+            }else if (snapshot.hasError) {
               return Center(
-                  child: Text(AppLocalizations.of(context).translate("orders empty")));
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        AppAssets.noSignal,
+                        height: 100,
+                      ),
+                      const SizedBox(
+                        height: 16,
+                      ),
+                      Text(
+                          style: const TextStyle(
+                              color: Color(0xffF54D40),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w500),
+                          textAlign: TextAlign.center,
+                          AppLocalizations.of(context)
+                              .translate("orders load error")),
+                    ],
+                  ));
+
+            } else if (snapshot.hasData) {
+              final orders = snapshot.data!.data;
+              if(orders!.isEmpty) {
+                return Center(
+                    child: Text(AppLocalizations.of(context).translate("orders empty")));
+              }
+              return ListView.builder(
+                itemCount: orders.length ?? 0,
+                itemBuilder: (context, index) {
+                  return OrderItem(order: orders[index]); // عرض الطلب
+                },
+              );
             }
-            return ListView.builder(
-              itemCount: orders.length ?? 0,
-              itemBuilder: (context, index) {
-                return OrderItem(order: orders[index]); // عرض الطلب
-              },
-            );
-          }
-          return Center(
-              child: Text(AppLocalizations.of(context).translate("orders empty")));
-        },
+            return Center(
+                child: Text(AppLocalizations.of(context).translate("orders empty")));
+          },
+        ),
       ),
     );
   }
@@ -204,6 +210,8 @@ class OrderItem extends StatelessWidget {
                         ? AppLocalizations.of(context).translate("finished")
                         : order.status! == "finished_and_pay_online"
                         ? AppLocalizations.of(context).translate("finished_and_pay_online")
+                        : order.status! == "finished_and_pay_cach"
+                        ? AppLocalizations.of(context).translate("finished_and_pay_cach")
                         : order.status! == "cancelled"
                         ? AppLocalizations.of(context).translate("cancelled")
                         : AppLocalizations.of(context).translate("unknown"),
@@ -271,6 +279,8 @@ class OrderItem extends StatelessWidget {
       case "finished":
         return Colors.purple;
       case "finished_and_pay_online":
+        return Colors.teal;
+      case "finished_and_pay_cach":
         return Colors.teal;
       default:
         return Colors.grey;

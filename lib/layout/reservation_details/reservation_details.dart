@@ -158,11 +158,24 @@ class _ReservationDetailsState extends State<ReservationDetails> {
   @override
   void initState() {
     super.initState();
+    // Set the current date and time
+    dateController.text = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    timeController.text = DateFormat('HH:mm').format(DateTime.now());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       log("IS User worker??? $worker");
+      log("City_id??? $city_id");
+      log("Country_id??? $country_id");
     });
     _loadCountries();
-    _fetchCities(country_id!);
+    _fetchCities(country_id!).then((_) {
+      // Set the initial city after fetching cities
+      if (city_id != null) {
+        _selectedCity = _cities.firstWhere(
+              (city) => city.id == city_id,
+          orElse: () => CityData(), // Handle the case where no match is found
+        );
+      }
+    });
   }
 
   @override
@@ -235,12 +248,15 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                         const SizedBox(height: 16),
                       ],
                     ),
-                   Text(
+
+                  Text(
                     AppLocalizations.of(context).translate("order details"),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
-                   Text(
+
+                  ///add address
+                  Text(
                      AppLocalizations.of(context).translate("address"),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
@@ -264,57 +280,8 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 25),
 
-                  // /// Country Dropdown
-                  // Container(
-                  //   decoration: BoxDecoration(
-                  //     borderRadius: BorderRadius.circular(12),
-                  //     color: Colors.white,
-                  //   ),
-                  //   child: DropdownButtonFormField<CountryData>(
-                  //     value: _selectedCountry,
-                  //     decoration: InputDecoration(
-                  //       labelText: AppLocalizations.of(context).translate("select country"),
-                  //       border: OutlineInputBorder(
-                  //         borderRadius: BorderRadius.circular(12),
-                  //         borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                  //       ),
-                  //       enabledBorder: OutlineInputBorder(
-                  //         borderRadius: BorderRadius.circular(12),
-                  //         borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                  //       ),
-                  //       focusedBorder: OutlineInputBorder(
-                  //         borderRadius: BorderRadius.circular(20),
-                  //         borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                  //       ),
-                  //       //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
-                  //     ),
-                  //     items: _countries.map((CountryData country) {
-                  //       return DropdownMenuItem<CountryData>(
-                  //         value: country,
-                  //         child: Text(country.title_ar ?? ''),
-                  //       );
-                  //     }).toList(),
-                  //     onChanged: (CountryData? newValue) {
-                  //       setState(() {
-                  //         _selectedCountry = newValue;
-                  //         _selectedCity = null; // Reset selected city when country changes
-                  //         if (newValue != null) {
-                  //           _fetchCities(newValue.id!);
-                  //         }
-                  //       });
-                  //     },
-                  //     validator: (value) {
-                  //       if (value == null) {
-                  //         return 'Please select a country';
-                  //       }
-                  //       return null;
-                  //     },
-                  //   ),
-                  // ),
-                  // const SizedBox(height: 16),
                   /// City Dropdown
                   Container(
                     decoration: BoxDecoration(
@@ -322,22 +289,21 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                       color: Colors.white,
                     ),
                     child: DropdownButtonFormField<CityData>(
-                      value: _selectedCity,
+                      value: _selectedCity, // Initial value
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context).translate("select city"),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                          borderSide: const BorderSide(color: Colors.grey),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                          borderSide: const BorderSide(color: Colors.grey),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(20),
-                          borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                          borderSide: const BorderSide(color: Colors.blue, width: 2),
                         ),
-                        //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
                       ),
                       items: _cities.map((CityData city) {
                         return DropdownMenuItem<CityData>(
@@ -358,10 +324,10 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                       },
                     ),
                   ),
-
-
                   const SizedBox(height: 16),
-                   Text(
+
+                  ///arrival_date
+                  Text(
                     AppLocalizations.of(context).translate("arrival_date"),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
@@ -380,6 +346,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                   ),
                   const SizedBox(height: 16),
 
+                  ///arrival time
                   Text(
                     AppLocalizations.of(context).translate("arrival_time"),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -476,9 +443,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                       if (addressController.text.isEmpty ||
                           dateController.text.isEmpty ||
                           timeController.text.isEmpty ||
-                          noteController.text.isEmpty ||
-                          _latitude == null ||
-                          _longitude == null) {
+                          noteController.text.isEmpty ) {
                         Constants.showToast(
                           msg: 'Please enter all fields',
                           gravity: ToastGravity.BOTTOM,
@@ -497,8 +462,8 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                           visitDate: dateController.text,
                           visitTime: timeController.text,
                           realAddress: addressController.text,
-                          lat: _latitude ?? "",
-                          lng: _longitude ?? "",
+                          lat: _latitude ?? latitude!.toString(),
+                          lng: _longitude ?? longitude!.toString(),
                           cityId: _selectedCity?.id ?? city_id,
                           canAddProduct: _canAddProduct ? 1 : 0, // Send 1 if selected, 0 if not
                           addToReport: _addToReport ? 1 : 0, // Send 1 if selected, 0 if not

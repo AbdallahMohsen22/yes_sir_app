@@ -17,7 +17,7 @@ class TrackOrderView extends StatelessWidget {
       AppLocalizations.of(context).translate("start"),
       AppLocalizations.of(context).translate("end"),
       AppLocalizations.of(context).translate("finished"),
-
+      orderStatus=="finished_and_pay_cach" ?AppLocalizations.of(context).translate("finished_and_pay_cach") : AppLocalizations.of(context).translate("finished_and_pay_online"),
     ];
   }
 
@@ -33,6 +33,10 @@ class TrackOrderView extends StatelessWidget {
         return 3;
       case "finished":
         return 4;
+      case "finished_and_pay_online":
+        return 5;
+      case "finished_and_pay_cach":
+        return 5;
       default:
         return 0;
     }
