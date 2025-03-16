@@ -85,6 +85,7 @@ void main() async {
   country_id = sharedPreferences!.getInt("country_id");
   worker=sharedPreferences!.getBool("worker");
   client=sharedPreferences!.getBool("client");
+  currency=sharedPreferences!.getString("currency");
   if(kDebugMode){
     log("token===>>$token");
     log("deviceToken===>>$deviceToken");
@@ -92,6 +93,7 @@ void main() async {
     log("country_id===>>$country_id");
     log("Worker===>>$worker");
     log("Client===>>$client");
+    log("currency===>>$currency");
   }
 
   final firebaseNotifications = FirebaseNotifications();

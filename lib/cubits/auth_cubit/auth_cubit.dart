@@ -19,6 +19,7 @@ class AuthCubit extends Cubit<AuthState> {
   String? email;
   String? phone;
   String? id_number;
+  String? _currency;
   double? long;
   double? lat;
   int? cityId;
@@ -230,6 +231,7 @@ class AuthCubit extends Cubit<AuthState> {
           countryId = responseBody["data"]["client"]["country_id"];
           long = responseBody["data"]["client"]["longitude"];
           lat = responseBody["data"]["client"]["latitude"];
+          _currency = responseBody["data"]["currency"];
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -243,6 +245,7 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setBool("IsSignInDone", true);
           await prefs.setBool("worker", false);
           await prefs.setBool("client", true);
+          await prefs.setString("currency", _currency ?? "");
 
           worker=prefs.getBool("worker");
           client=prefs.getBool("client");
@@ -251,6 +254,7 @@ class AuthCubit extends Cubit<AuthState> {
           country_id = prefs.getInt("country_id");
           longitude = prefs.getDouble("long");
           latitude = prefs.getDouble("lat");
+          currency = prefs.getString("currency");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {
@@ -296,6 +300,7 @@ class AuthCubit extends Cubit<AuthState> {
           countryId = responseBody["data"]["worker"]["country_id"];
           long = responseBody["data"]["worker"]["longitude"];
           lat = responseBody["data"]["worker"]["latitude"];
+          _currency = responseBody["data"]["currency"];
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -309,6 +314,7 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setBool("IsSignInDone", true);
           await prefs.setBool("worker", true);
           await prefs.setBool("client", false);
+          await prefs.setString("currency", _currency ?? "");
 
           worker=prefs.getBool("worker");
           client=prefs.getBool("client");
@@ -317,6 +323,7 @@ class AuthCubit extends Cubit<AuthState> {
           country_id = prefs.getInt("country_id");
           longitude = prefs.getDouble("long");
           latitude = prefs.getDouble("lat");
+          currency = prefs.getString("currency");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {
