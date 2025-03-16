@@ -1,12 +1,10 @@
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/approve_order_worker/approve_order_worker_state.dart';
@@ -21,7 +19,6 @@ import '../../services/orders_services.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/shared_constants.dart';
-import '../root_view.dart';
 import 'accepted_all_orders.dart';
 
 class AcceptedOneOrderDetails extends StatefulWidget {
@@ -49,10 +46,10 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
 
   @override
   void initState() {
-    // determineOrderID();
-    // isOrderDeleted = false;
-    // removeOrderNotificationID();
-    BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
+    determineOrderID();
+    isOrderDeleted = false;
+    removeOrderNotificationID();
+    //BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
     super.initState();
   }
 
@@ -142,7 +139,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
               ),
             ),
             body: RefreshIndicator(
-              onRefresh: () { return BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!); },
+              onRefresh: () { return BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(theOrderID!); },
               backgroundColor: kMainColor,
               color: Colors.white,
               child: SingleChildScrollView(
@@ -337,7 +334,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                             gravity: ToastGravity.BOTTOM,
                             color: Colors.green,
                           );
-                          BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
+                          BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(theOrderID!);
 
                         } else if (state is RequestProductFailure) {
 
@@ -433,7 +430,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                             color: Colors.green,
                           );
 
-                          BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
+                          BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(theOrderID!);
                         } else if (state is StartOrderWorkerFailure) {
 
                           Constants.showToast(
@@ -466,7 +463,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                             gravity: ToastGravity.BOTTOM,
                             color: Colors.green,
                           );
-                          BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
+                          BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(theOrderID!);
                         } else if (state is EndOrderWorkerFailure) {
                           Constants.showToast(
                             msg: state.error,

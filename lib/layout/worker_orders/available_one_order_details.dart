@@ -31,10 +31,10 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
   @override
   void initState() {
 
-    // determineOrderID();
-    // isOrderDeleted = false;
-    // removeOrderNotificationID();
-    BlocProvider.of<OrdersCubit>(context).getOneAvailableOrder(widget.orderId!);
+    determineOrderID();
+    isOrderDeleted = false;
+    removeOrderNotificationID();
+    //BlocProvider.of<OrdersCubit>(context).getOneAvailableOrder(widget.orderId!);
     super.initState();
   }
 

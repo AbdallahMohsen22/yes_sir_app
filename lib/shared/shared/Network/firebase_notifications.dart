@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:short_navigation/short_navigation.dart';
 import 'package:yes_sir/layout/orders/order_detail_screen.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 
 import '../../../layout/chat/chat_screen.dart';
 import '../../../layout/worker_orders/available_one_order_details.dart';
@@ -83,19 +84,27 @@ class FirebaseNotifications {
     int? orderID = int.tryParse(message.data['order_id'] ?? '');
 
     log("orderID: $orderID");
+    log("message: ${message.data}");
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    if (orderID != null) {
+    if (orderID != null && worker == true) {
       prefs.setInt("order_id", orderID); // Save order_id to SharedPreferences
-      Go.to(AvailableOrderDetailScreen(orderId: orderID)); // Navigate to AvailableOrderDetailScreen
+      Go.toName("accepted_order_details_page",arguments: orderID); // Navigate to AvailableOrderDetailScreen
       return;
     }
 
-    // Handle other types of notifications (e.g., chat messages)
-    if (message.notification?.title == "لديك رسالة جديدة") {
-      Go.to(ChatScreen());
+    if (orderID != null && worker == true) {
+      prefs.setInt("order_id", orderID); // Save order_id to SharedPreferences
+      Go.toName("available_order_details_page",arguments: orderID); // Navigate to AvailableOrderDetailScreen
       return;
     }
+
+    if (orderID != null && client == true ) {
+      prefs.setInt("order_id", orderID); // Save order_id to SharedPreferences
+      Go.toName("order_details_page",arguments: orderID); // Navigate to AvailableOrderDetailScreen
+      return;
+    }
+
 
     // Default navigation
     Go.toName("root_view");

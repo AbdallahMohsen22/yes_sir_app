@@ -154,7 +154,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ),
             ),
             body: RefreshIndicator(
-              onRefresh: () { return BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!); },
+              onRefresh: () { return BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!); },
               backgroundColor: kMainColor,
               color: Colors.white,
               child: SingleChildScrollView(
@@ -309,7 +309,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                           if (state is AcceptProductSuccess) {
                                             _showMessage(AppLocalizations.of(context).translate('product_accepted'));
                                             // Refetch order details to update the UI
-                                            BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                                            BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
                                           } else
                                           if (state is AcceptProductFailure) {
                                             _showMessage(state.error);
@@ -333,7 +333,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                           if (state is RejectProductSuccess) {
                                             _showMessage(AppLocalizations.of(context).translate('product_rejected'));
                                             // Refetch order details to update the UI
-                                            BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                                            BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
                                           } else
                                           if (state is RejectProductFailure) {
                                             _showMessage(state.error);
@@ -449,7 +449,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           );
 
                           // Refetch order details to update the UI
-                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
                         } else if (state is FinishOrderFailure) {
 
                           Constants.showToast(
@@ -484,7 +484,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           // );
 
                           // Refetch order details to update the UI
-                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(widget.orderId!);
+                          BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
                         } else if (state is PayOnlineFailure) {
 
                           Constants.showToast(

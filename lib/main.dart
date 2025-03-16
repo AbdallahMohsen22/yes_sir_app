@@ -14,6 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:short_navigation/short_navigation.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:yes_sir/cubits/make_order/make_order_cuibt.dart';
+import 'package:yes_sir/layout/worker_orders/accepted_one_order_details.dart';
+import 'package:yes_sir/layout/worker_orders/available_one_order_details.dart';
 import 'package:yes_sir/provider/cart_provider.dart';
 import 'package:yes_sir/services/floating_action_provider.dart';
 import 'package:yes_sir/services/login_controller.dart';
@@ -155,14 +157,16 @@ class MyApp extends StatelessWidget {
                   navigatorKey: Go.navigatorKey,
                   routes: {
                     "root_view": (context) => const RootView(),
-                    "sub_categories_page": (context) => SubCategoriesGrid(),
-                    "product_details_page": (context) => ProductScreen(),
-                    "order_details_page": (context) => OrderDetailScreen(),
+                    "sub_categories_page": (context) => const SubCategoriesGrid(),
+                    "product_details_page": (context) => const ProductScreen(),
+                    "order_details_page": (context) => const OrderDetailScreen(),
+                    "available_order_details_page": (context) => const AvailableOrderDetailScreen(),
+                    "accepted_order_details_page": (context) => const AcceptedOneOrderDetails(),
                   },
                   debugShowCheckedModeBanner: false,
                   theme: theme,
                   //home: token != null ? const SplashScreen() :const AuthContainer(),
-                  home:  SplashScreen(),
+                  home:  const SplashScreen(),
                   builder: EasyLoading.init(),
                   localizationsDelegates: const [
                     AppLocalizations.delegate,
@@ -171,8 +175,8 @@ class MyApp extends StatelessWidget {
                     GlobalCupertinoLocalizations.delegate,
                   ],
                   supportedLocales: const [
-                    Locale('en', ''),
                     Locale('ar', ''),
+                    Locale('en', ''),
                   ],
                   locale: locale,
                 );
