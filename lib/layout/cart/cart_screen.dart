@@ -101,7 +101,7 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                     ),
                     Text(
-                      '${cartProvider.getTotal()} LE',
+                      '${cartProvider.getTotal().toStringAsFixed(2)} $currency',
                       style: TextStyle(
                           fontSize: constraints.maxWidth * 0.045,
                           fontWeight: FontWeight.w600),
@@ -236,7 +236,7 @@ class CartItemTile extends StatelessWidget {
                     style: TextStyle(fontSize: constraints.maxWidth * 0.04),
                   ),
                   Text(
-                    '\$${itemPrice.toStringAsFixed(2)}',
+                    '${itemPrice.toStringAsFixed(2)} $currency',
                     style: TextStyle(fontSize: constraints.maxWidth * 0.04),
                   ),
                 ],

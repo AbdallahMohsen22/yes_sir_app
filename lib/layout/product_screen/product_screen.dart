@@ -250,7 +250,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             ),
                             SizedBox(height: size.height * 0.012),
                             Text(
-                              '${product.cities![0].pivot!.price} ${AppLocalizations.of(context).translate("currency")}',
+                              '${product.cities![0].pivot!.price} $currency',
                               style: TextStyle(
                                   fontSize: size.width * 0.045,
                                   fontWeight: FontWeight.bold),

@@ -247,7 +247,7 @@ class OrderItem extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "${AppLocalizations.of(context).translate("price")}: ${order.totalPrice}",
+                  "${AppLocalizations.of(context).translate("price")}: ${order.totalPrice} $currency",
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,

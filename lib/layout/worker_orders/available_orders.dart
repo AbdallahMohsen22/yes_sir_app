@@ -246,7 +246,7 @@ class OrderItem extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              "${AppLocalizations.of(context).translate("visit_price")}: ${order.visitPrice!}",
+              "${AppLocalizations.of(context).translate("visit_price")}: ${order.visitPrice!} $currency",
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 color: Colors.grey[700],
@@ -257,7 +257,7 @@ class OrderItem extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "${AppLocalizations.of(context).translate("price")}: ${order.totalPrice}",
+                  "${AppLocalizations.of(context).translate("price")}: ${order.totalPrice} $currency",
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,

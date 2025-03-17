@@ -13,6 +13,7 @@ import 'package:yes_sir/cubits/pay_online_cubit/pay_online_state.dart';
 import 'package:yes_sir/layout/orders/track_order.dart';
 import 'package:yes_sir/layout/rating/rate_worker.dart';
 import 'package:yes_sir/layout/root_view.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 import '../../cubits/accept_reject_product_client/accept_or_reject_product.dart';
 import '../../cubits/accept_reject_product_client/accept_or_reject_product_state.dart';
 import '../../cubits/cancel_order_cubit/cancel_order_cubit.dart';
@@ -173,7 +174,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         ),
                         _buildDetailRow(
                           label: AppLocalizations.of(context).translate('price'),
-                          value: '${order.totalPrice} LE',
+                          value: '${order.totalPrice} $currency',
                         ),
                         _buildDetailRow(
                           label: AppLocalizations.of(context).translate('status'),
@@ -251,7 +252,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ),
                               ),
                               subtitle: Text(
-                                '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
+                                '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} $currency - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
                                 style: GoogleFonts.lato(
                                   textStyle: const TextStyle(
                                     fontSize: 14,

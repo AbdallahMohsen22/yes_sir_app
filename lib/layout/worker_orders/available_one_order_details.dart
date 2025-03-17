@@ -150,11 +150,11 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                         ),
                         _buildDetailRow(
                           label: AppLocalizations.of(context).translate('visit_price'),
-                          value: order.visitPrice!,
+                          value: "${order.visitPrice!} $currency",
                         ),
                         _buildDetailRow(
                           label: AppLocalizations.of(context).translate('price'),
-                          value: '${order.totalPrice} LE',
+                          value: '${order.totalPrice} $currency',
                         ),
                         _buildDetailRow(
                           label: AppLocalizations.of(context).translate('status'),

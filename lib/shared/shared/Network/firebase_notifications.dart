@@ -82,31 +82,43 @@ class FirebaseNotifications {
     if (message == null) return;
 
     int? orderID = int.tryParse(message.data['order_id'] ?? '');
+    String? orderStatus = message.data['order_status'] ?? '';
 
     log("orderID: $orderID");
+    log("orderStatus: $orderStatus");
     log("message: ${message.data}");
+    log("worker: $worker");
+    log("client: $client");
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    if (orderID != null && worker == true) {
-      prefs.setInt("order_id", orderID); // Save order_id to SharedPreferences
-      Go.toName("accepted_order_details_page",arguments: orderID); // Navigate to AvailableOrderDetailScreen
+    if (orderID == null) {
+      log("Invalid orderID, navigating to root_view");
+      Go.toName("root_view");
       return;
     }
 
-    if (orderID != null && worker == true) {
-      prefs.setInt("order_id", orderID); // Save order_id to SharedPreferences
-      Go.toName("available_order_details_page",arguments: orderID); // Navigate to AvailableOrderDetailScreen
+    if (worker == true) {
+      if (orderStatus!.isEmpty || orderStatus == 'pending') {
+        log("Navigating to available_order_details_page");
+        prefs.setInt("order_id", orderID);
+        Go.toName("available_order_details_page", arguments: orderID);
+        return;
+      } else if (orderStatus.isNotEmpty && orderStatus != 'pending') {
+        log("Navigating to accepted_order_details_page");
+        prefs.setInt("order_id", orderID);
+        Go.toName("accepted_order_details_page", arguments: orderID);
+        return;
+      }
+    }
+
+    if (client == true) {
+      log("Navigating to order_details_page");
+      prefs.setInt("order_id", orderID);
+      Go.toName("order_details_page", arguments: orderID);
       return;
     }
 
-    if (orderID != null && client == true ) {
-      prefs.setInt("order_id", orderID); // Save order_id to SharedPreferences
-      Go.toName("order_details_page",arguments: orderID); // Navigate to AvailableOrderDetailScreen
-      return;
-    }
-
-
-    // Default navigation
+    log("Navigating to root_view");
     Go.toName("root_view");
   }
 

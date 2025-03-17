@@ -157,7 +157,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                         ),
                         _buildDetailRow(
                           label: AppLocalizations.of(context).translate('price'),
-                          value: '${order.totalPrice} LE',
+                          value: '${order.totalPrice} $currency',
                         ),
                         _buildDetailRow(
                           label: AppLocalizations.of(context).translate('status'),

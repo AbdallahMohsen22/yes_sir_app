@@ -393,7 +393,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                           ),
                                           SizedBox(height: screenHeight * 0.001),
                                           Text(
-                                            "\$ $totalPrice",
+                                            "$totalPrice $currency",
                                             style: TextStyle(
                                               color: Colors.amber,
                                               fontSize: screenWidth * 0.035,
