@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,25 +51,38 @@ class FirebaseNotifications {
     const AndroidInitializationSettings initializationSettingsAndroid =
     AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    final InitializationSettings initializationSettings =
+    // Create a notification channel
+    const AndroidNotificationChannel channel = AndroidNotificationChannel(
+      'high_importance_channel', // Same as in AndroidManifest.xml
+      'High Importance Notifications',
+      importance: Importance.high,
+    );
+
+
+    const InitializationSettings initializationSettings =
     InitializationSettings(android: initializationSettingsAndroid);
 
     _flutterLocalNotificationsPlugin.initialize(initializationSettings);
+
+    // Create the notification channel
+    _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(channel);
   }
 
   Future<void> _showNotification(RemoteMessage message) async {
     const AndroidNotificationDetails androidDetails =
     AndroidNotificationDetails(
-      'message_channel_id',
-      'Message Notifications',
+      'high_importance_channel', // Same as in AndroidManifest.xml
+      'High Importance Notifications',
       importance: Importance.high,
       priority: Priority.high,
       playSound: true,
       //sound: RawResourceAndroidNotificationSound('notification_sound'), // Custom sound
     );
 
-    const NotificationDetails notificationDetails =
-    NotificationDetails(android: androidDetails);
+    const NotificationDetails notificationDetails = NotificationDetails(android: androidDetails);
 
     await _flutterLocalNotificationsPlugin.show(
       0, // Notification ID
@@ -126,4 +140,13 @@ class FirebaseNotifications {
     FirebaseMessaging.instance.getInitialMessage().then(_handleMessage);
     FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
   }
+}
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // Ensure Firebase is initialized
+  await Firebase.initializeApp();
+
+  // Handle the message
+  FirebaseNotifications()._handleMessage(message);
 }
