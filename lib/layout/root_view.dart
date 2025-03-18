@@ -27,22 +27,23 @@ class _RootViewState extends State<RootView> {
   @override
   void initState() {
     super.initState();
-    // Initialize the screens list
-    worker ==true ?
-    screens = [
-      const AcceptedAllOrders(),
-      const NotificationsScreen(),
-      const HomePage(),
-      const AvailableOrders(),
-      const SettingsAndProfileScreen(),
-    ] :
-    screens = [
-      const CartScreen(),
-      const NotificationsScreen(),
-      const HomePage(),
-      const OrdersScreen(),
-      const SettingsAndProfileScreen(),
-    ];
+    // Initialize the screens list based on the user role (worker or client)
+    if (worker == true) {
+      screens = [
+        const AcceptedAllOrders(),
+        const NotificationsScreen(),
+        const AvailableOrders(),
+        const SettingsAndProfileScreen(),
+      ];
+    } else {
+      screens = [
+        const CartScreen(),
+        const NotificationsScreen(),
+        const HomePage(),
+        const OrdersScreen(),
+        const SettingsAndProfileScreen(),
+      ];
+    }
   }
 
   @override
@@ -55,53 +56,71 @@ class _RootViewState extends State<RootView> {
   late List<Widget> screens;
 
   /// List of icons for the CurvedNavigationBar
-  final List<Widget> _icons = [
-    worker ==true ? Image.asset(
-      AppAssets.acceptedOrders,
-      height: 30,
-      width: 30,
-      color: Colors.white,
-    ) : SvgPicture.asset(
-      AppAssets.cart,
-      height: 30,
-      width: 30,
-      color: Colors.white,
-    ),
-    SvgPicture.asset(
-      AppAssets.notification,
-      height: 30,
-      width: 30,
-      color: Colors.white,
-    ),
-    worker ==true ? Image.asset(
-      AppAssets.homeWorker,
-      height: 30,
-      width: 30,
-      color: Colors.white,
-    ) :SvgPicture.asset(
-      AppAssets.home,
-      height: 30,
-      width: 30,
-      color: Colors.white,
-    ),
-    worker ==true ? Image.asset(
-      AppAssets.availableOrders,
-      height: 30,
-      width: 30,
-      color: Colors.white,
-    ) : Image.asset(
-      AppAssets.reservation,
-      height: 30,
-      width: 30,
-      color: Colors.white,
-    ),
-    Image.asset(
-      AppAssets.setting,
-      height: 30,
-      width: 30,
-      color: Colors.white,
-    ),
-  ];
+  List<Widget> get _icons {
+    if (worker == true) {
+      // Icons for worker (4 items)
+      return [
+        Image.asset(
+          AppAssets.acceptedOrders,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+        SvgPicture.asset(
+          AppAssets.notification,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+        SvgPicture.asset(
+          AppAssets.home,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+        Image.asset(
+          AppAssets.setting,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+      ];
+    } else {
+      // Icons for client (5 items)
+      return [
+        SvgPicture.asset(
+          AppAssets.cart,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+        SvgPicture.asset(
+          AppAssets.notification,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+        SvgPicture.asset(
+          AppAssets.home,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+        Image.asset(
+          AppAssets.reservation,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+        Image.asset(
+          AppAssets.setting,
+          height: 30,
+          width: 30,
+          color: Colors.white,
+        ),
+      ];
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,14 +133,12 @@ class _RootViewState extends State<RootView> {
         children: screens,
       ),
       bottomNavigationBar: CurvedNavigationBar(
-        color:  worker==true ? kMainColorWorker : kMainColor, // Background color of the navigation bar
-        buttonBackgroundColor: worker==true ? kMainColorWorker : kMainColor, // Color of the selected button
+        color: worker == true ? kMainColorWorker : kMainColor, // Background color of the navigation bar
+        buttonBackgroundColor: worker == true ? kMainColorWorker : kMainColor, // Color of the selected button
         backgroundColor: Colors.transparent, // Transparent background
         index: currentScreen, // Current selected index
         height: kBottomNavigationBarHeight, // Height of the navigation bar
-        items: _icons.map((icon) {
-          return icon;
-        }).toList(),
+        items: _icons, // Use the dynamic icons list
         onTap: (index) {
           setState(() {
             currentScreen = index; // Update the current screen index
