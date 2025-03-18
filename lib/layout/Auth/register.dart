@@ -1062,7 +1062,6 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       deviceToken = stringPrefs.getString("device_token");
 
                                       UserModel user = UserModel(
-                                        id:workerIdController.text,
                                         name: workerNameController.text,
                                         phone: workerPhoneController.text,
                                         password: workerPasswordController.text,
@@ -1072,6 +1071,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         tradeId: _selectedTrade!.id.toString(),
                                         latitude: _latitude,
                                         longitude: _longitude,
+                                        idNumber: workerIdController.text,
                                       );
 
                                       await BlocProvider.of<AuthCubit>(context)

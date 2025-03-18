@@ -116,11 +116,14 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
             } else {
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        _buildSettingsList(constraints.maxWidth),
-                      ],
+                  return Padding(
+                    padding:  EdgeInsets.symmetric(vertical: 40.h,horizontal: 5.h),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          _buildSettingsList(constraints.maxWidth),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -289,7 +292,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
             padding: EdgeInsets.symmetric(horizontal: maxWidth * 0.04,vertical: 1.h),
             child: Column(
               children: [
-                _buildSettingItem(
+                token != null ? _buildSettingItem(
                   icon: Icons.person,
                   label: AppLocalizations.of(context).translate("my profile"),
                   onTap: () {
@@ -298,7 +301,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                       MaterialPageRoute(builder: (context) => const MyProfileScreen()),
                     );
                   },
-                ),
+                ) : Container(),
                 worker ==true ?
                 _buildSettingItem(
                   icon: FontAwesomeIcons.listCheck,
@@ -351,7 +354,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     );
                   },
                 ),
-                _buildSettingItem(
+                token != null ? _buildSettingItem(
                   icon: Icons.logout,
                   label: AppLocalizations.of(context).translate("signout"),
                   onTap: () async {
@@ -417,6 +420,11 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                               await prefs.remove('name');
                                               await prefs.remove('email');
                                               await prefs.setBool("isKeptSignIn", false);
+                                              await prefs.remove('currency');
+                                              await prefs.remove('city_id');
+                                              await prefs.remove('country_id');
+                                              await prefs.remove('worker');
+                                              await prefs.remove('client');
                                               context.read<CartCubit>().clearCart();
 
                                               navigateAndFinish(context, const ShopLoginScreen());
@@ -482,7 +490,13 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     );
 
                   },
-                ),
+                ) : _buildSettingItem(
+                  icon: Icons.logout,
+                  label: AppLocalizations.of(context).translate("sign in"),
+                  onTap: ()  {
+                    navigateAndFinish(context, const ShopLoginScreen());
+                  },
+                ) ,
 
                 SizedBox(height: 15.h),
                 Row(

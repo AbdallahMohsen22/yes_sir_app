@@ -144,7 +144,7 @@ class AuthCubit extends Cubit<AuthState> {
         }
 
         // Emit failure state with the error message
-        emit(AuthFailure(responseBody['msg']));
+        emit(AuthFailure(responseBody['message']));
         log("Failed to register user. Please try again.");
       } else {
         // Handle unexpected error response
