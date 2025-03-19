@@ -12,6 +12,7 @@ import 'package:yes_sir/cubits/pay_online_cubit/pay_online_cubit.dart';
 import 'package:yes_sir/cubits/pay_online_cubit/pay_online_state.dart';
 import 'package:yes_sir/layout/orders/track_order.dart';
 import 'package:yes_sir/layout/rating/rate_worker.dart';
+import 'package:yes_sir/layout/receipt/receipt_screen.dart';
 import 'package:yes_sir/layout/root_view.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 import '../../cubits/accept_reject_product_client/accept_or_reject_product.dart';
@@ -438,9 +439,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
                     const SizedBox(height: 20),
 
-                    /// finish Order (pay cash)
-                    order.status == "end" ?
-                    BlocConsumer<FinishOrderCubit,FinishOrderState>(
+                    /// Finish Order (pay cash)
+                    order.status == "end"
+                        ? BlocConsumer<FinishOrderCubit, FinishOrderState>(
                       listener: (context, state) {
                         if (state is FinishOrderSuccess) {
                           Constants.showToast(
@@ -451,8 +452,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
                           // Refetch order details to update the UI
                           BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
-                        } else if (state is FinishOrderFailure) {
 
+                          // Navigate to ReceiptScreen after finishing the order
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ReceiptScreen(order: order), // Pass the order object
+                            ),
+                          );
+                        } else if (state is FinishOrderFailure) {
                           Constants.showToast(
                             msg: state.error,
                             gravity: ToastGravity.BOTTOM,
@@ -462,32 +470,34 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       },
                       builder: (context, state) {
                         return defaultButton(
-                            buttonColor: Colors.green,
-                            function: () async{
-                              await BlocProvider.of<FinishOrderCubit>(context).finishOrder(order.id!);
-                            },
-                            text: AppLocalizations.of(context).translate('finish_order')
+                          buttonColor: Colors.green,
+                          function: () async {
+                            await BlocProvider.of<FinishOrderCubit>(context).finishOrder(order.id!);
+                          },
+                          text: AppLocalizations.of(context).translate('finish_order'),
                         );
                       },
-                    ) : Container(),
+                    )
+                        : Container(),
 
                     const SizedBox(height: 10),
 
-                    /// pay online
-                    order.status == "end" ?
-                    BlocConsumer<PayOnlineCubit,PayOnlineState>(
+                    /// Pay online
+                    order.status == "end"
+                        ? BlocConsumer<PayOnlineCubit, PayOnlineState>(
                       listener: (context, state) {
                         if (state is PayOnlineSuccess) {
-                          // Constants.showToast(
-                          //   msg: state.response['msg'],
-                          //   gravity: ToastGravity.BOTTOM,
-                          //   color: Colors.green,
-                          // );
-
                           // Refetch order details to update the UI
                           BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
-                        } else if (state is PayOnlineFailure) {
 
+                          // Navigate to ReceiptScreen after successful payment
+                          // Navigator.push(
+                          //   context,
+                          //   MaterialPageRoute(
+                          //     builder: (context) => ReceiptScreen(order: order), // Pass the order object
+                          //   ),
+                          // );
+                        } else if (state is PayOnlineFailure) {
                           Constants.showToast(
                             msg: state.error,
                             gravity: ToastGravity.BOTTOM,
@@ -497,14 +507,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       },
                       builder: (context, state) {
                         return defaultButton(
-                            buttonColor: Colors.green,
-                            function: () async{
-                              await BlocProvider.of<PayOnlineCubit>(context).payOnline(order.id!, context);
-                            },
-                            text: AppLocalizations.of(context).translate('complete_payment')
+                          buttonColor: Colors.green,
+                          function: () async {
+                            await BlocProvider.of<PayOnlineCubit>(context).payOnline(order.id!, context);
+                          },
+                          text: AppLocalizations.of(context).translate('complete_payment'),
                         );
                       },
-                    ) : Container(),
+                    )
+                        : Container(),
 
                     const SizedBox(height: 10),
 

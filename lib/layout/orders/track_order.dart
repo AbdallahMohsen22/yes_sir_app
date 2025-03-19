@@ -85,11 +85,11 @@ class TrackOrderView extends StatelessWidget {
                 }),
               ),
             ),
-            TextButton(
-                onPressed: (){
-                  navigateTo(context, const ReceiptScreen());
-                }, 
-                child: Text(AppLocalizations.of(context).translate("receipt")),),
+            // TextButton(
+            //     onPressed: (){
+            //       navigateTo(context, const ReceiptScreen());
+            //     },
+            //     child: Text(AppLocalizations.of(context).translate("receipt")),),
           ],
         ),
       ),
