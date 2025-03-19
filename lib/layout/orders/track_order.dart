@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:timeline_tile/timeline_tile.dart';
+import 'package:yes_sir/layout/receipt/receipt_screen.dart';
 
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
@@ -45,7 +46,7 @@ class TrackOrderView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     _initStatusTexts(context);
-    final height = MediaQuery.of(context).size.height;
+    //final height = MediaQuery.of(context).size.height;
     final statusIndex = _getStatusIndex(orderStatus);
 
     return Scaffold(
@@ -84,6 +85,11 @@ class TrackOrderView extends StatelessWidget {
                 }),
               ),
             ),
+            TextButton(
+                onPressed: (){
+                  navigateTo(context, const ReceiptScreen());
+                }, 
+                child: Text(AppLocalizations.of(context).translate("receipt")),),
           ],
         ),
       ),
