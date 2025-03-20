@@ -59,6 +59,7 @@ Future<void> updateProfileServiceClient(UserModel profile, String imagePath) asy
   request.fields['email'] = profile.email ?? '';
   request.fields['phone'] = profile.phone ?? '';
   request.fields['city_id'] = profile.cityId ?? '';
+  request.fields['country_id'] = profile.countryId ?? '';
   request.fields['longitude'] = profile.longitude ?? '';
   request.fields['latitude'] = profile.latitude ?? '';
 
@@ -140,6 +141,7 @@ Future<void> updateProfileServiceWorker(UserModel profile, String imagePath) asy
   request.fields['email'] = profile.email ?? '';
   request.fields['phone'] = profile.phone ?? '';
   request.fields['city_id'] = profile.cityId ?? '';
+  request.fields['country_id'] = profile.countryId ?? '';
   request.fields['longitude'] = profile.longitude ?? '';
   request.fields['latitude'] = profile.latitude ?? '';
   request.fields['id_number'] = profile.idNumber ?? '';

@@ -37,7 +37,7 @@ class ReceiptScreen extends StatelessWidget {
             /// Header Section
             _buildSection(
               children: [
-                _buildRow(AppLocalizations.of(context).translate("the_side"), 'فرش بلس'),
+                _buildRow(AppLocalizations.of(context).translate("the_side"), 'YES SIR'),
                 _buildRow(AppLocalizations.of(context).translate("tax_number"), '3021078072'),
                 _buildRow(AppLocalizations.of(context).translate("commercial_register"), '4030189110'),
               ],
@@ -51,7 +51,7 @@ class ReceiptScreen extends StatelessWidget {
               children: [
                 _buildRow(AppLocalizations.of(context).translate("client_name"), order.client?.name ?? 'N/A'),
                 _buildRow(AppLocalizations.of(context).translate("phone_number"), order.client?.phone ?? 'N/A'),
-                _buildRow(AppLocalizations.of(context).translate("customer_area"), order.client?.address1 ?? 'N/A'),
+                _buildRow(AppLocalizations.of(context).translate("customer_area"), order.client?.address2?? 'N/A'),
                 // _buildRow(AppLocalizations.of(context).translate("service_request_day"), order.createdAt ?? 'N/A'),
                 // _buildRow(AppLocalizations.of(context).translate("date_of_worker_arrival"), order.arrivalDate ?? 'N/A'),
                 _buildRow(AppLocalizations.of(context).translate("receipt_number"), order.id.toString()),
@@ -60,10 +60,10 @@ class ReceiptScreen extends StatelessWidget {
             const Divider(thickness: 1, color: Colors.green),
             const Divider(thickness: 1, color: Colors.green),
 
-            /// Products Section
+            /// Services Section
             _buildSection(
               children: [
-                _buildProductRow(AppLocalizations.of(context).translate("services"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
+                _buildProductTitle(AppLocalizations.of(context).translate("services"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
                 for (var item in order.services!) // Loop through order items
                   _buildProductRow(item.titleAr!, item.pivot!.quantity.toString(), item.pivot!.price.toString()),
               ],
@@ -71,11 +71,26 @@ class ReceiptScreen extends StatelessWidget {
             const Divider(thickness: 1, color: Colors.green),
             const Divider(thickness: 1, color: Colors.green),
 
+            /// Products Section
+            if( order.products != null && order.products!.isNotEmpty)...[
+            _buildSection(
+              children: [
+                _buildProductTitle(AppLocalizations.of(context).translate("products"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
+                for (var item in order.products!) // Loop through order items
+                  _buildProductRow(item.name!, item.amount.toString(), item.price.toString()),
+              ],
+            ),
+            const Divider(thickness: 1, color: Colors.green),
+            const Divider(thickness: 1, color: Colors.green),
+            ] else...[
+              Container()
+            ],
+
             /// Summary Section
             _buildSection(
               children: [
                 _buildRow(AppLocalizations.of(context).translate("price_before_tax"), "25"),
-                _buildRow(AppLocalizations.of(context).translate("tax_on_services"), "order.tax.toString()"),
+                _buildRow(AppLocalizations.of(context).translate("tax_on_services"), "14%"),
                 // _buildRow(AppLocalizations.of(context).translate("delivery_fees"), order.deliveryFee.toString()),
               ],
             ),
@@ -138,7 +153,7 @@ class ReceiptScreen extends StatelessWidget {
     );
   }
 
-  // Helper method to build a product row
+  /// Helper method to build a product row
   Widget _buildProductRow(String product, String quantity, String price) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -165,6 +180,40 @@ class ReceiptScreen extends StatelessWidget {
             child: Text(
               price,
               style: const TextStyle(fontSize: 16),
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductTitle(String product, String quantity, String price) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              "\"$product\"",
+              style: const TextStyle(fontSize: 16,color: Colors.green),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Text(
+              "\"$quantity\"",
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold,color: Colors.green),
+              textAlign: TextAlign.end,
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Text(
+              "\"$price\"",
+              style: const TextStyle(fontSize: 16,color: Colors.green),
               textAlign: TextAlign.end,
             ),
           ),

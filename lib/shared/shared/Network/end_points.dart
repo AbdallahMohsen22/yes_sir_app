@@ -41,6 +41,7 @@ const ALLBANNERS = '/all/banners';
 const ALLCountries = '/all/countries';
 const ALLCities = '/all/cities';
 const ALLTrades = '/all/trades';
+const all_services = '/all-services';
 const ONETradeWithID = '/one/trade/';
 const Myorders = '/my-orders';
 const OneOrders = '/my-order/';

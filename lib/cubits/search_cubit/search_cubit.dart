@@ -26,7 +26,7 @@ class SearchCubit extends Cubit<SearchState> {
 
       final searchResults = products!.where((product) {
         final titleMatch =
-            product.myTitle?.toLowerCase().contains(query.toLowerCase()) ??
+            product.titleAr?.toLowerCase().contains(query.toLowerCase()) ??
                 false;
         final descMatch = product.myDescription
                 ?.toLowerCase()

@@ -25,7 +25,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   @override
   void initState() {
-    context.read<AllProductsCubit>().getAllProducts();
+    context.read<AllProductsCubit>().getAllServices();
     super.initState();
   }
 
@@ -139,7 +139,7 @@ class _HomePageState extends State<HomePage> {
                             );
                           }
                           return const Center(
-                              child: Text('No products available.'));
+                              child: Text('No services available.'));
                         },
                       ),
                     );
@@ -162,7 +162,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         SizedBox(width: screenWidth * 0.025),
                         Text(
-                          'Search',
+                          AppLocalizations.of(context).translate("search_what_you_want"),
                           style: TextStyle(
                               color: Colors.grey[600],
                               fontSize: screenWidth * 0.04),

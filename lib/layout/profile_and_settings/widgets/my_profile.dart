@@ -650,6 +650,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       latitude: _latitude,
                                       longitude: _longitude,
                                       cityId: _selectedCity?.id.toString(),
+                                      countryId: _selectedCountry?.id.toString(),
                                     );
                                     UserModel profileWorker = UserModel(
                                       name: nameController.text,
@@ -659,6 +660,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                       latitude: _latitude,
                                       longitude: _longitude,
                                       cityId: _selectedCity?.id.toString(),
+                                      countryId: _selectedCountry?.id.toString(),
                                       tradeId: _selectedTrade?.id.toString(),
                                       idNumber: workerIdController.text,
                                     );

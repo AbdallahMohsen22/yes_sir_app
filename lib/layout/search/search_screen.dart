@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../cubits/search_cubit/search_cubit.dart';
+import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../product_screen/product_screen.dart';
 
@@ -22,7 +23,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kMainColor,
-        title: const Text('Search Products'),
+        title: Text(AppLocalizations.of(context).translate("search_what_you_want")),
         leading: IconButton(
             onPressed: () {
               Navigator.of(context).pop();
@@ -40,7 +41,7 @@ class _SearchScreenState extends State<SearchScreen> {
               },
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
-                labelText: 'Search...',
+                labelText: AppLocalizations.of(context).translate("search..."),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30.0),
                 ),
@@ -74,22 +75,28 @@ class _SearchScreenState extends State<SearchScreen> {
                             title: Text(
                                 style: const TextStyle(
                                     fontSize: 18, fontWeight: FontWeight.bold),
-                                product.myTitle ?? 'No Title'),
+                                product.titleAr ?? 'No Title'),
                             subtitle: Text(
                                 style: const TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w400),
-                                product.myDescription ?? 'No Description'),
-                            leading: CachedNetworkImage(
-                                errorWidget: (context, url, error) =>
-                                    const Icon(Icons.error),
-                                imageUrl: product.photo!),
+                                product.titleEn ?? 'No Title'),
+
+                            leading: product.photo != null && product.photo!.isNotEmpty
+                                ? CachedNetworkImage(
+                              imageUrl: product.photo!,
+                              errorWidget: (context, url, error) =>
+                              const Icon(Icons.error),
+                              placeholder: (context, url) =>
+                              const CircularProgressIndicator(),
+                            )
+                                : const SizedBox(),
                           ),
                         );
                       },
                     );
                   }
                 }
-                return const Center(child: Text('Start typing to search...'));
+                return  Center(child: Text(AppLocalizations.of(context).translate("start_search")));
               },
             ),
           ),

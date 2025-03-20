@@ -1,5 +1,5 @@
 class UserModel {
-  String? id,name, email, deviceToken, password, phone,cityId,clientId,tradeId,idNumber,latitude,longitude;
+  String? id,name, email, deviceToken, password, phone,cityId,countryId,clientId,tradeId,idNumber,latitude,longitude;
   dynamic image;
 
   UserModel(
@@ -13,6 +13,7 @@ class UserModel {
       this.tradeId,
       this.idNumber,
       this.clientId,
+      this.countryId,
       this.latitude,
       this.longitude,
       this.deviceToken,});
@@ -26,7 +27,8 @@ class UserModel {
       "email": email,
       "phone": phone,
       "device_token": deviceToken,
-      "city_id": cityId,
+      "city_id": countryId,
+      "country_id": cityId,
       "trade_id": tradeId,
       "client_id": clientId,
       "latitude": latitude,

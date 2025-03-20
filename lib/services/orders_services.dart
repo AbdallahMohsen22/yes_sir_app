@@ -100,6 +100,7 @@ Future<OneOrderModel> fetchAcceptedOrder(int orderID) async {
     log("Accepted order ==>>${jsonResponse}");
     return OneOrderModel.fromJson(jsonResponse);
   } else {
+    log("Accepted order ==>>${response.body}");
     throw Exception("Failed to load order");
   }
 }
