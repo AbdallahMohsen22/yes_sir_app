@@ -77,7 +77,7 @@ class ReceiptScreen extends StatelessWidget {
             /// Services Section
             _buildSection(
               children: [
-                _buildProductTitle(AppLocalizations.of(context).translate("services"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
+                _buildServiceTitle(AppLocalizations.of(context).translate("services"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
                 for (var item in order.services!) // Loop through order items
                   _buildProductRow(item.titleAr!, item.pivot!.quantity.toString(), item.pivot!.price.toString()),
               ],
@@ -86,17 +86,30 @@ class ReceiptScreen extends StatelessWidget {
             const Divider(thickness: 1, color: Colors.green),
 
             /// Products Section
-            if( order.products != null && order.products!.isNotEmpty)...[
-            _buildSection(
-              children: [
-                _buildProductTitle(AppLocalizations.of(context).translate("products"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
-                for (var item in order.products!) // Loop through order items
-                  _buildProductRow(item.name!, item.amount?.toString() ?? '', item.price.toString()),
-              ],
-            ),
-            const Divider(thickness: 1, color: Colors.green),
-            const Divider(thickness: 1, color: Colors.green),
-            ] else...[
+            if (order.products != null && order.products!.isNotEmpty) ...[
+              _buildSection(
+                children: [
+                  _buildProductTitle(
+                    AppLocalizations.of(context).translate("products"),
+                    AppLocalizations.of(context).translate("price"),
+                  ),
+                  for (var item in order.products!) // Loop through order items
+                    _buildProductRow(
+                      item.name!,
+                      item.amount?.toString() ?? '',
+                      item.price.toString(),
+                    ),
+                  // Add a row for the total of products
+                  _buildProductRow(
+                    AppLocalizations.of(context).translate("total_products"),
+                    '', // Leave quantity empty
+                    _calculateTotalProducts(order.products!).toStringAsFixed(2), // Display total
+                  ),
+                ],
+              ),
+              const Divider(thickness: 1, color: Colors.green),
+              const Divider(thickness: 1, color: Colors.green),
+            ] else ...[
               Container()
             ],
 
@@ -116,14 +129,19 @@ class ReceiptScreen extends StatelessWidget {
               children: [
                 Center(
                   child: Text(
-                    AppLocalizations.of(context).translate("final_total_including_delivery_and_tax"),
+                    order.addToReport == 1 ?
+                    AppLocalizations.of(context).translate("final_total_including_services_and_tax_and_products") :
+                    AppLocalizations.of(context).translate("final_total_including_services_and_tax_only"),
                     style: const TextStyle(color: Colors.green),
                   ),
                 ),
                 SizedBox(height: 7.h),
                 Center(
                   child: Text(
-                    finalTotal!, // Display final total
+                    // Conditional logic based on order.addToReport
+                    order.addToReport == 1
+                        ? (double.tryParse(finalTotal!)! + _calculateTotalProducts(order.products!)).toStringAsFixed(2)
+                        : finalTotal!,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -158,6 +176,17 @@ class ReceiptScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // Helper method to calculate the total of products
+  double _calculateTotalProducts(List<Product> products) {
+    double total = 0.0;
+    for (var product in products) {
+      final price = double.tryParse(product.price ?? '0') ?? 0.0;
+      //final quantity = double.tryParse(product.amount ?? '0') ?? 0.0;
+      total += price ;
+    }
+    return total;
   }
 
   // Helper method to build a section
@@ -227,7 +256,7 @@ class ReceiptScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProductTitle(String product, String quantity, String price) {
+  Widget _buildServiceTitle(String product, String quantity, String price) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
@@ -246,6 +275,32 @@ class ReceiptScreen extends StatelessWidget {
               "\"$quantity\"",
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold,color: Colors.green),
               textAlign: TextAlign.end,
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Text(
+              "\"$price\"",
+              style: const TextStyle(fontSize: 16,color: Colors.green),
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductTitle(String product, String price) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              "\"$product\"",
+              style: const TextStyle(fontSize: 16,color: Colors.green),
             ),
           ),
           Expanded(

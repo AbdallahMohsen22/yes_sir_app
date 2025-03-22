@@ -523,7 +523,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     defaultButton(
                         buttonColor: Colors.green,
                         function: () {
-                          navigateTo(context, TrackOrderView(orderStatus: order.status!));
+                          navigateTo(context, TrackOrderView(order: order));
                         },
                         text: AppLocalizations.of(context).translate('track order')
                     ),

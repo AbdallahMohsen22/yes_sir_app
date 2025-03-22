@@ -364,15 +364,15 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                                   hintMaxLines: 4,
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            TextFormField(
-                              controller: _quantityController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).translate('quantity'),
-                                border: const OutlineInputBorder(),
-                              ),
-                            ),
+                            // const SizedBox(height: 10),
+                            // TextFormField(
+                            //   controller: _quantityController,
+                            //   keyboardType: TextInputType.number,
+                            //   decoration: InputDecoration(
+                            //     labelText: AppLocalizations.of(context).translate('quantity'),
+                            //     border: const OutlineInputBorder(),
+                            //   ),
+                            // ),
                             const SizedBox(height: 10),
                             TextFormField(
                               controller: _requestPriceController,
@@ -398,20 +398,20 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                                     return;
                                   }
 
-                                  final amount = int.tryParse(_quantityController.text);
-                                  if (amount == null) {
-                                    _showMessage(AppLocalizations.of(context).translate('invalid_amount'));
-                                    return;
-                                  }
+                                  // final amount = int.tryParse(_quantityController.text);
+                                  // if (amount == null) {
+                                  //   _showMessage(AppLocalizations.of(context).translate('invalid_amount'));
+                                  //   return;
+                                  // }
 
                                   // Call the RequestProductCubit to send the request
                                   await context.read<RequestProductCubit>().requestProductWorker(
                                     orderId: order.id!,
                                     price: price,
-                                    amount: amount,
+                                    //amount: amount,
                                     name: _requestDescriptionController.text,
                                   );
-                                  log("name= ${_requestDescriptionController.text} || price= $price || amount= $amount");
+                                  log("name= ${_requestDescriptionController.text} || price= $price");
                                   // Clear the fields after submission
                                   _requestDescriptionController.clear();
                                   _requestPriceController.clear();
@@ -429,7 +429,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                     defaultButton(
                         buttonColor: Colors.green,
                         function: () {
-                          navigateTo(context, TrackOrderView(orderStatus: order.status!));
+                          navigateTo(context, TrackOrderView(order: order));
                         },
                         text: AppLocalizations.of(context).translate('track order')
                     ),

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:yes_sir/layout/receipt/receipt_screen.dart';
-
+import 'package:yes_sir/models/one_order_model.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 
 class TrackOrderView extends StatelessWidget {
-  TrackOrderView({super.key, required this.orderStatus});
-  final String orderStatus;
+  final Data order; // Add this line to accept the order object
+  TrackOrderView({super.key, required this.order});
 
   late final List<String> statusTexts;
 
@@ -18,7 +18,7 @@ class TrackOrderView extends StatelessWidget {
       AppLocalizations.of(context).translate("start"),
       AppLocalizations.of(context).translate("end"),
       AppLocalizations.of(context).translate("finished"),
-      orderStatus=="finished_and_pay_cach" ?AppLocalizations.of(context).translate("finished_and_pay_cach") : AppLocalizations.of(context).translate("finished_and_pay_online"),
+      order.status =="finished_and_pay_cach" ?AppLocalizations.of(context).translate("finished_and_pay_cach") : AppLocalizations.of(context).translate("finished_and_pay_online"),
     ];
   }
 
@@ -47,7 +47,7 @@ class TrackOrderView extends StatelessWidget {
   Widget build(BuildContext context) {
     _initStatusTexts(context);
     //final height = MediaQuery.of(context).size.height;
-    final statusIndex = _getStatusIndex(orderStatus);
+    final statusIndex = _getStatusIndex(order.status!);
 
     return Scaffold(
       appBar: AppBar(
@@ -85,11 +85,16 @@ class TrackOrderView extends StatelessWidget {
                 }),
               ),
             ),
-            // TextButton(
-            //     onPressed: (){
-            //       navigateTo(context, const ReceiptScreen());
-            //     },
-            //     child: Text(AppLocalizations.of(context).translate("receipt")),),
+            TextButton(
+                onPressed: (){
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ReceiptScreen(order: order), // Pass the order object
+                    ),
+                  );
+                },
+                child: Text(AppLocalizations.of(context).translate("receipt")),),
           ],
         ),
       ),
