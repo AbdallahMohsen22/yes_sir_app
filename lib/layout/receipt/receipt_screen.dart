@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:yes_sir/layout/root_view.dart';
 import 'package:yes_sir/models/one_order_model.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
+import 'package:yes_sir/shared/shared/assets.dart';
 import 'package:yes_sir/shared/shared/components/components.dart';
 
 class ReceiptScreen extends StatelessWidget {
@@ -12,6 +14,18 @@ class ReceiptScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Generate QR data (e.g., order ID and total price)
+    final qrData = "Order ID: ${order.id}\nTotal Price: ${order.totalPrice}";
+
+    // Calculate price before tax
+    final priceBeforeTax = double.tryParse(order.totalPrice!)! / 1.15;
+
+    // Calculate tax on services (15%)
+    final taxOnServices = priceBeforeTax * 0.15;
+
+    // Final total including delivery and tax
+    final finalTotal = order.totalPrice;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -77,7 +91,7 @@ class ReceiptScreen extends StatelessWidget {
               children: [
                 _buildProductTitle(AppLocalizations.of(context).translate("products"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
                 for (var item in order.products!) // Loop through order items
-                  _buildProductRow(item.name!, item.amount.toString(), item.price.toString()),
+                  _buildProductRow(item.name!, item.amount?.toString() ?? '', item.price.toString()),
               ],
             ),
             const Divider(thickness: 1, color: Colors.green),
@@ -89,8 +103,8 @@ class ReceiptScreen extends StatelessWidget {
             /// Summary Section
             _buildSection(
               children: [
-                _buildRow(AppLocalizations.of(context).translate("price_before_tax"), "25"),
-                _buildRow(AppLocalizations.of(context).translate("tax_on_services"), "14%"),
+                _buildRow(AppLocalizations.of(context).translate("price_before_tax"), priceBeforeTax.toStringAsFixed(2)), // Display price before tax
+                _buildRow(AppLocalizations.of(context).translate("tax_on_services"), taxOnServices.toStringAsFixed(2)), // Display tax on services
                 // _buildRow(AppLocalizations.of(context).translate("delivery_fees"), order.deliveryFee.toString()),
               ],
             ),
@@ -109,12 +123,37 @@ class ReceiptScreen extends StatelessWidget {
                 SizedBox(height: 7.h),
                 Center(
                   child: Text(
-                    order.totalPrice.toString(),
+                    finalTotal!, // Display final total
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
             ),
+
+            /// QR Code Section
+            _buildSection(
+                children: [
+                  Center(
+                    child: QrImageView(
+                      data: qrData, // Data to encode in the QR code
+                      version: QrVersions.auto,
+                      size: 150.0, // Size of the QR code
+                      backgroundColor: Colors.white,
+                      embeddedImage: const AssetImage(AppAssets.logo), // Optional: Add a logo in the center
+                      embeddedImageStyle:  QrEmbeddedImageStyle(size: Size(40.w, 40.h), // Size of the embedded logo
+                         ),
+                    ),
+                  ),
+                  // SizedBox(height: 10.h),
+                  // Center(
+                  //   child: Text(
+                  //     AppLocalizations.of(context).translate("scan_qr_for_details"),
+                  //     style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  //   ),
+                  // ),
+                ]
+            ),
+
           ],
         ),
       ),

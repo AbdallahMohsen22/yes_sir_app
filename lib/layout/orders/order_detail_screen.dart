@@ -284,7 +284,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               margin: const EdgeInsets.symmetric(vertical: 8.0),
                               child: ListTile(
                                 title: Text(
-                                  product.name ?? 'Unknown Product',
+                                  product.name ?? AppLocalizations.of(context).translate('unknown'),
                                   style: GoogleFonts.lato(
                                     textStyle: const TextStyle(
                                       fontSize: 16,
@@ -293,7 +293,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '${AppLocalizations.of(context).translate('price')}: ${product.price} LE',
+                                  '${AppLocalizations.of(context).translate('price')}: ${product.price} $currency',
                                   style: GoogleFonts.lato(
                                     textStyle: const TextStyle(
                                       fontSize: 14,

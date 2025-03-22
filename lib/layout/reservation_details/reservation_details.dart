@@ -442,8 +442,9 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     function: () async {
                       if (addressController.text.isEmpty ||
                           dateController.text.isEmpty ||
-                          timeController.text.isEmpty ||
-                          noteController.text.isEmpty ) {
+                          timeController.text.isEmpty
+                          //|| noteController.text.isEmpty
+                      ) {
                         Constants.showToast(
                           msg: 'Please enter all fields',
                           gravity: ToastGravity.BOTTOM,
@@ -451,6 +452,8 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                         );
                         return;
                       }
+
+
 
                       // Create orders for each group of services
                       for (var tradeId in groupedServices.keys) {

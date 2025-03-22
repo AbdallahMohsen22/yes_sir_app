@@ -36,11 +36,13 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
   int? theOrderID;
   final TextEditingController _requestDescriptionController = TextEditingController();
   final TextEditingController _requestPriceController = TextEditingController();
+  final TextEditingController _quantityController = TextEditingController();
 
   @override
   void dispose() {
     _requestDescriptionController.dispose();
     _requestPriceController.dispose();
+    _quantityController.dispose();
     super.dispose();
   }
 
@@ -193,7 +195,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                       title: AppLocalizations.of(context).translate('note'),
                       children: [
                         Text(
-                          order.note ?? 'No note available',
+                          order.note ?? AppLocalizations.of(context).translate('no_note_available'),
                           style: GoogleFonts.lato(
                             textStyle: const TextStyle(
                               fontSize: 16,
@@ -234,7 +236,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                                 ),
                               ),
                               subtitle: Text(
-                                '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} LE - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
+                                '${AppLocalizations.of(context).translate('price')}: ${service.pivot!.price} $currency - ${AppLocalizations.of(context).translate('quantity')}: ${service.pivot?.quantity ?? 0}',
                                 style: GoogleFonts.lato(
                                   textStyle: const TextStyle(
                                     fontSize: 14,
@@ -280,15 +282,15 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                               const SizedBox(height: 10),
                               _buildDetailRow(
                                 label: AppLocalizations.of(context).translate('full name'),
-                                value: order.client!.name ?? 'Unknown',
+                                value: order.client!.name ?? AppLocalizations.of(context).translate('unknown'),
                               ),
                               _buildDetailRow(
                                 label: AppLocalizations.of(context).translate('email'),
-                                value: order.client!.email ?? 'Unknown',
+                                value: order.client!.email ?? AppLocalizations.of(context).translate('unknown'),
                               ),
                               _buildDetailRow(
                                 label: AppLocalizations.of(context).translate('phone'),
-                                value: order.client!.phone ?? 'Unknown',
+                                value: order.client!.phone ?? AppLocalizations.of(context).translate('unknown'),
                               ),
                               const SizedBox(height: 10),
 
@@ -351,15 +353,24 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                           children: [
                             TextFormField(
                               controller: _requestDescriptionController,
+                              keyboardType: TextInputType.text,
                               maxLines: 4,
-
                               decoration: InputDecoration(
                                   alignLabelWithHint: true,
                                   labelText: AppLocalizations.of(context).translate('description'),
                                   border: const OutlineInputBorder(),
                                   hintText: " مثال: مسامير10 سم = 20 ج",
-                                  hintStyle: TextStyle(color: Colors.grey),
+                                  hintStyle: const TextStyle(color: Colors.grey),
                                   hintMaxLines: 4,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextFormField(
+                              controller: _quantityController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).translate('quantity'),
+                                border: const OutlineInputBorder(),
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -376,7 +387,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                               child: defaultButton(
                                 buttonColor: Colors.blue,
                                 function: () async {
-                                  if (_requestDescriptionController.text.isEmpty || _requestPriceController.text.isEmpty) {
+                                  if (_requestDescriptionController.text.isEmpty || _requestPriceController.text.isEmpty ||_quantityController.text.isEmpty) {
                                     _showMessage(AppLocalizations.of(context).translate('fill_all_fields'));
                                     return;
                                   }
@@ -387,13 +398,20 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                                     return;
                                   }
 
+                                  final amount = int.tryParse(_quantityController.text);
+                                  if (amount == null) {
+                                    _showMessage(AppLocalizations.of(context).translate('invalid_amount'));
+                                    return;
+                                  }
+
                                   // Call the RequestProductCubit to send the request
                                   await context.read<RequestProductCubit>().requestProductWorker(
                                     orderId: order.id!,
                                     price: price,
+                                    amount: amount,
                                     name: _requestDescriptionController.text,
                                   );
-                                  log("name= ${_requestDescriptionController.text} || price= $price");
+                                  log("name= ${_requestDescriptionController.text} || price= $price || amount= $amount");
                                   // Clear the fields after submission
                                   _requestDescriptionController.clear();
                                   _requestPriceController.clear();

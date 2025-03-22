@@ -12,6 +12,7 @@ class RequestProductCubit extends Cubit<RequestProductState> {
 
   Future<void> requestProductWorker({
     required int orderId,
+    required int amount,
     required double price,
     required String name,
   }) async {
@@ -38,6 +39,7 @@ class RequestProductCubit extends Cubit<RequestProductState> {
     final formData = FormData.fromMap({
       "name": name,
       "price": price,
+      "amount": amount,
     });
 
     // Log the request payload for debugging
