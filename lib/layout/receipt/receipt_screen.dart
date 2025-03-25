@@ -28,7 +28,12 @@ class ReceiptScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: kMainColor,
+        centerTitle: true,
+        title: Text(
+          AppLocalizations.of(context).translate("electronic_receipt"),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
         leading: IconButton(
           onPressed: () {
             navigateAndFinish(context, const RootView());
@@ -37,14 +42,16 @@ class ReceiptScreen extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding:  EdgeInsets.symmetric(horizontal: 16.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Text(
-                AppLocalizations.of(context).translate("receipt"),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              child: Image.asset(
+                AppAssets.logo,
+                width: 100.w,
+                height: 80.h,
+                fit: BoxFit.cover,
               ),
             ),
 
@@ -58,7 +65,7 @@ class ReceiptScreen extends StatelessWidget {
             ),
 
             const Divider(thickness: 1, color: Colors.green),
-            const Divider(thickness: 1, color: Colors.green),
+            //const Divider(thickness: 1, color: Colors.green),
 
             /// Customer Information Section
             _buildSection(
@@ -72,18 +79,7 @@ class ReceiptScreen extends StatelessWidget {
               ],
             ),
             const Divider(thickness: 1, color: Colors.green),
-            const Divider(thickness: 1, color: Colors.green),
-
-            /// Services Section
-            _buildSection(
-              children: [
-                _buildServiceTitle(AppLocalizations.of(context).translate("services"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
-                for (var item in order.services!) // Loop through order items
-                  _buildProductRow(item.titleAr!, item.pivot!.quantity.toString(), item.pivot!.price.toString()),
-              ],
-            ),
-            const Divider(thickness: 1, color: Colors.green),
-            const Divider(thickness: 1, color: Colors.green),
+            //const Divider(thickness: 1, color: Colors.green),
 
             /// Products Section
             if (order.products != null && order.products!.isNotEmpty) ...[
@@ -108,10 +104,22 @@ class ReceiptScreen extends StatelessWidget {
                 ],
               ),
               const Divider(thickness: 1, color: Colors.green),
-              const Divider(thickness: 1, color: Colors.green),
+              //const Divider(thickness: 1, color: Colors.green),
             ] else ...[
               Container()
             ],
+
+            /// Services Section
+            _buildSection(
+              children: [
+                _buildServiceTitle(AppLocalizations.of(context).translate("services"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
+                for (var item in order.services!) // Loop through order items
+                  _buildProductRow(item.titleAr!, item.pivot!.quantity.toString(), item.pivot!.price.toString()),
+              ],
+            ),
+            const Divider(thickness: 1, color: Colors.green),
+            //const Divider(thickness: 1, color: Colors.green),
+
 
             /// Summary Section
             _buildSection(
@@ -122,7 +130,7 @@ class ReceiptScreen extends StatelessWidget {
               ],
             ),
             const Divider(thickness: 1, color: Colors.green),
-            const Divider(thickness: 1, color: Colors.green),
+            //const Divider(thickness: 1, color: Colors.green),
 
             /// Total Section
             _buildSection(
@@ -194,9 +202,9 @@ class ReceiptScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 8),
+         SizedBox(height: 1.h),
         ...children,
-        const SizedBox(height: 16),
+        SizedBox(height: 1.h),
       ],
     );
   }
@@ -204,7 +212,7 @@ class ReceiptScreen extends StatelessWidget {
   // Helper method to build a row
   Widget _buildRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      padding:  EdgeInsets.symmetric(vertical: 1.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -224,7 +232,7 @@ class ReceiptScreen extends StatelessWidget {
   /// Helper method to build a product row
   Widget _buildProductRow(String product, String quantity, String price) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      padding:  EdgeInsets.symmetric(vertical: 1.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -258,7 +266,7 @@ class ReceiptScreen extends StatelessWidget {
 
   Widget _buildServiceTitle(String product, String quantity, String price) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      padding:  EdgeInsets.symmetric(vertical: 1.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -292,7 +300,7 @@ class ReceiptScreen extends StatelessWidget {
 
   Widget _buildProductTitle(String product, String price) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      padding:  EdgeInsets.symmetric(vertical: 1.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

@@ -37,8 +37,6 @@ class _ProductScreenState extends State<ProductScreen> {
   int? productNotificationIdFromNotisScreen;
   int? productNotificationID;
   String? theProductID;
-  bool isVacuumPackaging = false;
-  int isPackaging = 0; // Default packaging value (0 for no, 1 for yes)
 
   Future<void> determineProductID() async {
     final prefs = await SharedPreferences.getInstance();
@@ -64,7 +62,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
   void triggerProductCubit() {
     final cubit = BlocProvider.of<GetOneProductCubit>(context, listen: false);
-    cubit.getOneProduct(theProductID!, city_id.toString());
+    cubit.getOneProduct(theProductID!, city_id?.toString() ?? "1");
   }
 
   bool isFavorite = false;
@@ -250,7 +248,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             ),
                             SizedBox(height: size.height * 0.012),
                             Text(
-                              '${product.cities![0].pivot!.price} $currency',
+                              '${product.cities![0].pivot!.price} ${currency ?? ""}',
                               style: TextStyle(
                                   fontSize: size.width * 0.045,
                                   fontWeight: FontWeight.bold),

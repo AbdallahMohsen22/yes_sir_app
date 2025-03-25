@@ -81,38 +81,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           children: [
             SettingsSection(
-              icon: Icons.person,
-              sectionName: AppLocalizations.of(context).translate("account"),
-              sectionWidgetOne: Column(
-                children: [
-                  token != null ? InkWell(
-                    onTap: () {
-                      worker == false ?
-                      navigateTo(context, ForgotPasswordScreenClients()) :
-                      navigateTo(context, ForgotPasswordScreenWorkers());
-                    },
-                    child: ListTile(
-                      trailing: Icon(Icons.chevron_right,
-                          size: screenSize.width * 0.05),
-                      title: Text(
-                        AppLocalizations.of(context)
-                            .translate("change password"),
-                        style: TextStyle(fontSize: screenSize.width * 0.035),
-                      ),
-                    ),
-                  ) : Container(),
-
-                ],
-              ),
-            ),
-            SizedBox(
-              height: screenSize.height * 0.015,
-            ),
-            SettingsSection(
               icon: Icons.more,
               sectionName: AppLocalizations.of(context).translate("more"),
               sectionWidgetOne: Column(
                 children: [
+                  Column(
+                    children: [
+                      token != null ? InkWell(
+                        onTap: () {
+                          worker == false ?
+                          navigateTo(context, ForgotPasswordScreenClients()) :
+                          navigateTo(context, ForgotPasswordScreenWorkers());
+                        },
+                        child: ListTile(
+                          trailing: Icon(Icons.chevron_right,
+                              size: screenSize.width * 0.05),
+                          title: Text(
+                            AppLocalizations.of(context)
+                                .translate("change password"),
+                            style: TextStyle(fontSize: 20.sp,),
+                          ),
+                        ),
+                      ) : Container(),
+
+                    ],
+                  ),
                   ListTile(
                     trailing: const FittedBox(
                       child: Row(
@@ -123,13 +116,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     title: Text(
                       AppLocalizations.of(context).translate("language"),
-                      style: TextStyle(fontSize: 19.sp),
+                      style: TextStyle(fontSize: 20.sp),
                     ),
                   ),
                   SwitchListTile(
                     title: Text(
                       AppLocalizations.of(context).translate("dark mode"),
-                      style: TextStyle(fontSize: 19.sp),
+                      style: TextStyle(fontSize: 20.sp),
                     ),
                     value: _isDarkMode,
                     onChanged: (bool value) {
@@ -190,7 +183,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   //     ),
                   //   ),
                   // ),
-                  BlocConsumer<ProfileCubit, ProfileState>(
+                  token != null ? BlocConsumer<ProfileCubit, ProfileState>(
                     listener: (context, state) {
                       if (state is ProfileDeletedSuccess) {
                         log("User logged out and profile deleted");
@@ -212,7 +205,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             context: context,
                             builder: (BuildContext context) {
                               return AlertDialog(
-                                title: Text(AppLocalizations.of(context).translate('delete_profile')),
+                                title: Text(AppLocalizations.of(context).translate('delete_account')),
                                 content: Text(AppLocalizations.of(context).translate('confirm_delete_profile')),
                                 actions: [
                                   TextButton(
@@ -222,9 +215,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     child: Text(AppLocalizations.of(context).translate('no')),
                                   ),
                                   TextButton(
-                                    onPressed: () {
+                                    onPressed: () async{
                                       Navigator.of(context).pop(); // Close the dialog
-                                      BlocProvider.of<ProfileCubit>(context).deleteProfile();
+                                      await BlocProvider.of<ProfileCubit>(context).deleteProfile();
                                     },
                                     child: Text(AppLocalizations.of(context).translate('yes')),
                                   ),
@@ -247,13 +240,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             AppLocalizations.of(context).translate("delete_account"),
                             style: TextStyle(
                               color: Colors.red,
-                              fontSize: 19.sp,
+                              fontSize: 20.sp,
                             ),
                           ),
                         ),
                       );
                     },
-                  )
+                  ) : Container(),
 
                 ],
               ),
@@ -291,32 +284,32 @@ class SettingsSection extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            padding: EdgeInsets.all(screenSize.width * 0.04),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border(
-                  bottom: BorderSide(color: Colors.grey.shade300, width: 1)),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  color: worker==true ? kMainColorWorker : kMainColor,
-                  size: screenSize.width * 0.055,
-                ),
-                SizedBox(
-                  width: screenSize.width * 0.04,
-                ),
-                Text(
-                  sectionName,
-                  style: TextStyle(
-                      fontSize: 22.sp,
-                      fontWeight: FontWeight.bold),
-                )
-              ],
-            ),
-          ),
+          // Container(
+          //   padding: EdgeInsets.all(screenSize.width * 0.04),
+          //   decoration: BoxDecoration(
+          //     borderRadius: BorderRadius.circular(8),
+          //     border: Border(
+          //         bottom: BorderSide(color: Colors.grey.shade300, width: 1)),
+          //   ),
+          //   child: Row(
+          //     children: [
+          //       Icon(
+          //         icon,
+          //         color: worker==true ? kMainColorWorker : kMainColor,
+          //         size: screenSize.width * 0.055,
+          //       ),
+          //       SizedBox(
+          //         width: screenSize.width * 0.04,
+          //       ),
+          //       Text(
+          //         sectionName,
+          //         style: TextStyle(
+          //             fontSize: 22.sp,
+          //             fontWeight: FontWeight.bold),
+          //       )
+          //     ],
+          //   ),
+          // ),
           SizedBox(
             height: screenSize.height * 0.03,
           ),
@@ -350,7 +343,7 @@ class LanguageSwitcher extends StatelessWidget {
       context: context,
       builder: (context) {
         return Dialog(
-          insetPadding: EdgeInsets.all(16), // Add some padding around the dialog
+          insetPadding: const EdgeInsets.all(16), // Add some padding around the dialog
           child: Container(
             width: screenSize.width * 0.9, // 90% of screen width
             height: screenSize.height * 0.5, // 50% of screen height
@@ -359,7 +352,7 @@ class LanguageSwitcher extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
             ),
             child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(16, 30, 16, 30),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 30, 16, 30),
               child: Column(
                 mainAxisSize: MainAxisSize.max,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -367,17 +360,17 @@ class LanguageSwitcher extends StatelessWidget {
                   Container(
                     width: 120,
                     height: 120,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: Color(0xFFFCEBEB),
                       shape: BoxShape.circle,
                     ),
-                    alignment: AlignmentDirectional(0, 0),
+                    alignment: const AlignmentDirectional(0, 0),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(0),
-                      child: Icon(
+                      child: const Icon(
                         Icons.translate_outlined,
                         size: 52,
-                        color: Theme.of(context).primaryColor,
+                        color: kMainColor,
                       ),
                     ),
                   ),
@@ -408,7 +401,7 @@ class LanguageSwitcher extends StatelessWidget {
                             Navigator.pop(context);
                           },
                           style: TextButton.styleFrom(
-                            padding: EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
+                            padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
                             backgroundColor: Colors.transparent,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
@@ -429,7 +422,7 @@ class LanguageSwitcher extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 16),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: TextButton(
                           onPressed: () async {
@@ -442,8 +435,8 @@ class LanguageSwitcher extends StatelessWidget {
                             Navigator.pop(context);
                           },
                           style: TextButton.styleFrom(
-                            padding: EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
-                            backgroundColor: Theme.of(context).primaryColor,
+                            padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
+                            backgroundColor: kMainColor,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),

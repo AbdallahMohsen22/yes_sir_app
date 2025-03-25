@@ -19,6 +19,8 @@ class ContactUs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: worker==true ? kMainColorWorker : kMainColor,
@@ -60,53 +62,53 @@ class ContactUs extends StatelessWidget {
                 } else if (profileState is ProfileLoading) {
                   return const Center(child: CircularProgressIndicator());
                 } else {
-                  return SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            defaultButton(
-                              height: MediaQuery.of(context).size.height * 0.059,
-                              width: MediaQuery.of(context).size.width * 0.5,
-                              function: () async {
-                                navigateTo(context, const ShopLoginScreen());
-                              },
-                              text: AppLocalizations.of(context).translate("login"),
-                              isUpperCase: true,
-                            ),
-                            SizedBox(height: MediaQuery.of(context).size.height * 0.015),
-                            SizedBox(
-                              width: MediaQuery.of(context).size.width * 0.5,
-                              height: MediaQuery.of(context).size.height * 0.055,
-                              child: DecoratedBox(
+                  return Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          defaultButton(
+                            height: screenHeight * 0.059,
+                            width: screenWidth * 0.5,
+                            function: () async {
+                              navigateTo(context, const ShopLoginScreen());
+                            },
+                            text: AppLocalizations.of(context)
+                                .translate("login"),
+                            isUpperCase: true,
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          SizedBox(
+                            width: screenWidth * 0.5,
+                            height: screenHeight * 0.055,
+                            child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  border: Border.all(color: kMainColor),
-                                  borderRadius: BorderRadius.circular(CupertinoContextMenu.kOpenBorderRadius),
+                                  border:
+                                  Border.all(color: kMainColor),
+                                  borderRadius: BorderRadius.circular(
+                                      CupertinoContextMenu
+                                          .kOpenBorderRadius),
                                 ),
                                 child: TextButton(
-                                  onPressed: () {
-                                    navigateTo(context, const ShopRegisterScreen());
-                                  },
-                                  child: FittedBox(
-                                    fit: BoxFit.fill,
-                                    child: Text(
-                                      AppLocalizations.of(context).translate("create account"),
-                                      style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                          color: kMainColor,
-                                          fontSize: MediaQuery.of(context).size.width * 0.04,
-                                          fontWeight: FontWeight.w900,
+                                    onPressed: () {
+                                      navigateTo(context, const ShopRegisterScreen());
+                                    },
+                                    child: FittedBox(
+                                      fit: BoxFit.fill,
+                                      child: Text(
+                                        AppLocalizations.of(context).translate("create account"),
+                                        style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              color: kMainColor,
+                                              fontSize: screenWidth * 0.04,
+                                              fontWeight: FontWeight.w900),
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                ),
-                              ),
+                                    ))
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   );

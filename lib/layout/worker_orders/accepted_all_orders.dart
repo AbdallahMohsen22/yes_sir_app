@@ -210,7 +210,7 @@ class OrderItem extends StatelessWidget {
                   ),
                   child: Text(
                     order.status! == "accepted_by_worker"
-                        ? AppLocalizations.of(context).translate("accepted")
+                        ? AppLocalizations.of(context).translate("accepted_worker")
                         : order.status! == "pending"
                         ? AppLocalizations.of(context).translate("pending")
                         : order.status! == "start"

@@ -392,16 +392,17 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     },
                     activeColor: kMainColor,
                   ),
-                  CheckboxListTile(
-                    title: Text(AppLocalizations.of(context).translate("add_to_report")),
-                    value: _addToReport,
-                    onChanged: (value) {
-                      setState(() {
-                        _addToReport = value ?? false;
-                      });
-                    },
-                    activeColor: kMainColor,
-                  ),
+                  // CheckboxListTile(
+                  //   title: Text(AppLocalizations.of(context).translate("add_to_report")),
+                  //   value: _addToReport,
+                  //   onChanged: (value) {
+                  //     setState(() {
+                  //       _addToReport = value ?? false;
+                  //     });
+                  //   },
+                  //   activeColor: kMainColor,
+                  // ),
+                  const SizedBox(height: 16),
 
                   /// Photo Upload Section
                   Text(
@@ -469,7 +470,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                           lng: _longitude ?? longitude!.toString(),
                           cityId: _selectedCity?.id ?? city_id,
                           canAddProduct: _canAddProduct ? 1 : 0, // Send 1 if selected, 0 if not
-                          addToReport: _addToReport ? 1 : 0, // Send 1 if selected, 0 if not
+                          addToReport:1,            //_addToReport ? 1 : 0,        // Send 1 if selected, 0 if not
                           services: services.map((item) => {
                             "service_id": item.data!.id,
                             "quantity": item.data!.quantity,

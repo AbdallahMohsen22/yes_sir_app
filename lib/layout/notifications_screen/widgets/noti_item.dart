@@ -1,12 +1,16 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
 
 import '../../../cubits/notis_cubit/notis_cubit.dart';
 import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
+import '../../Auth/login.dart';
+import '../../Auth/register.dart';
 import '../../home/widgets/sub_categories_grid.dart';
 import '../../orders/order_detail_screen.dart';
 import '../../product_screen/product_screen.dart';
@@ -33,7 +37,58 @@ class _NotiItemClientState extends State<NotiItemClient> {
     final screenHeight = MediaQuery.of(context).size.height;
     return BlocBuilder<NotisCubit, NotisState>(
       builder: (context, state) {
-        if (state is GetNotisLoading) {
+        if(token ==null){
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  defaultButton(
+                    height: screenHeight * 0.059,
+                    width: screenWidth * 0.5,
+                    function: () async {
+                      navigateTo(context, const ShopLoginScreen());
+                    },
+                    text: AppLocalizations.of(context)
+                        .translate("login"),
+                    isUpperCase: true,
+                  ),
+                  SizedBox(height: screenHeight * 0.015),
+                  SizedBox(
+                    width: screenWidth * 0.5,
+                    height: screenHeight * 0.055,
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          border:
+                          Border.all(color: kMainColor),
+                          borderRadius: BorderRadius.circular(
+                              CupertinoContextMenu
+                                  .kOpenBorderRadius),
+                        ),
+                        child: TextButton(
+                            onPressed: () {
+                              navigateTo(context, const ShopRegisterScreen());
+                            },
+                            child: FittedBox(
+                              fit: BoxFit.fill,
+                              child: Text(
+                                AppLocalizations.of(context).translate("create account"),
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: kMainColor,
+                                      fontSize: screenWidth * 0.04,
+                                      fontWeight: FontWeight.w900),
+                                ),
+                              ),
+                            ))
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }else if (state is GetNotisLoading) {
           return ListView.builder(
             itemCount: 10,
             itemBuilder: (context, index) {

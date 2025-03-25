@@ -70,12 +70,12 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
             ),
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            navigateTo(context, const RootView());
-          },
-        ),
+        // leading: IconButton(
+        //   icon: const Icon(Icons.arrow_back_ios),
+        //   onPressed: () {
+        //     navigateTo(context, const RootView());
+        //   },
+        // ),
       ),
       body: BlocProvider(
         create: (context) => AboutUsCubit()..getAboutUs(),
@@ -639,10 +639,10 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                     alignment: const AlignmentDirectional(0, 0),
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(0),
-                                      child: Icon(
+                                      child: const Icon(
                                         Icons.exit_to_app_rounded,
                                         size: 52,
-                                        color: Theme.of(context).primaryColor,
+                                        color: kMainColor,
                                       ),
                                     ),
                                   ),
@@ -687,20 +687,20 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                           },
                                           style: TextButton.styleFrom(
                                             padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
-                                            backgroundColor: Colors.red,
+                                            backgroundColor: kMainColor,
                                             shape: RoundedRectangleBorder(
                                               borderRadius: BorderRadius.circular(16),
-                                              side: BorderSide(
-                                                color: Theme.of(context).primaryColor,
+                                              side: const BorderSide(
+                                                color: kMainColor,
                                                 width: 1,
                                               ),
                                             ),
                                           ),
-                                          child: Text(
+                                          child: const Text(
                                             'Confirm',
                                             style: TextStyle(
                                               fontFamily: 'SF UI Font',
-                                              color: Theme.of(context).primaryColor,
+                                              color: Colors.white,
                                               fontSize: 18,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -715,16 +715,20 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                           },
                                           style: TextButton.styleFrom(
                                             padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 18),
-                                            backgroundColor: Theme.of(context).primaryColor,
+                                            backgroundColor: Colors.transparent,
                                             shape: RoundedRectangleBorder(
                                               borderRadius: BorderRadius.circular(16),
+                                              side: BorderSide(
+                                                color: Theme.of(context).primaryColor,
+                                                width: 1,
+                                              ),
                                             ),
                                           ),
                                           child: Text(
                                             'Cancel',
                                             style: TextStyle(
                                               fontFamily: 'SF UI Font',
-                                              color: Theme.of(context).cardColor,
+                                              color: Theme.of(context).primaryColor,
                                               fontSize: 18,
                                               fontWeight: FontWeight.w600,
                                             ),

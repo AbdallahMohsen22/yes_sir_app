@@ -64,7 +64,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
 
   void triggerCategoriesCubit() {
     BlocProvider.of<GetSubCategoriesCubit>(context)
-        .getSubCategoreis(theCategoryNumber!, city_id);
+        .getSubCategoreis(theCategoryNumber!, city_id ?? 1);
   }
 
   void onSubCategorySelected(int subCategoryId, List<Services> services) {
@@ -89,6 +89,11 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
 
     if (!isSignInDone) {
       navigateTo(context, const ShopLoginScreen());
+      Constants.showToast(
+        msg: AppLocalizations.of(context).translate("login_first"),
+        gravity: ToastGravity.BOTTOM,
+        color: AppColors.red,
+      );
       return;
     }
 
@@ -173,9 +178,28 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
 
           if (subCategories!.isEmpty) {
             return Scaffold(
-              appBar: AppBar(),
-              body: const Center(
-                child: Text('No categories available at the moment'),
+              appBar: AppBar(
+                backgroundColor: kMainColor,
+                title: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.subName ?? "",
+                    style: GoogleFonts.lato(
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 25,
+                        fontFamily: 'SF UI Font',
+                      ),
+                    ),
+                  ),
+                ),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+              body:  Center(
+                child: Text(AppLocalizations.of(context).translate('services_not_found_now')),
               ),
             );
           }
@@ -296,7 +320,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (selectedSubCategoryServices != null && token != null)
+                      if (selectedSubCategoryServices != null)
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -393,7 +417,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                           ),
                                           SizedBox(height: screenHeight * 0.001),
                                           Text(
-                                            "$totalPrice $currency",
+                                            "$totalPrice ${currency ?? ""}",
                                             style: TextStyle(
                                               color: Colors.amber,
                                               fontSize: screenWidth * 0.035,
@@ -408,7 +432,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                             );
                           },
                         ),
-                      if (services != null && services.isNotEmpty && selectedSubCategoryServices == null && token != null)
+                      if (services != null && services.isNotEmpty && selectedSubCategoryServices == null)
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -504,7 +528,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                           ),
                                           SizedBox(height: screenHeight * 0.001),
                                           Text(
-                                            "$totalPrice $currency",
+                                            "$totalPrice ${currency ?? ""}",
                                             style: TextStyle(
                                               color: Colors.amber,
                                               fontSize: screenWidth * 0.035,

@@ -359,7 +359,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                                   alignLabelWithHint: true,
                                   labelText: AppLocalizations.of(context).translate('description'),
                                   border: const OutlineInputBorder(),
-                                  hintText: " مثال: مسامير10 سم = 20 ج",
+                                  hintText: " مثال: مسامير10 سم",
                                   hintStyle: const TextStyle(color: Colors.grey),
                                   hintMaxLines: 4,
                               ),
@@ -387,7 +387,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                               child: defaultButton(
                                 buttonColor: Colors.blue,
                                 function: () async {
-                                  if (_requestDescriptionController.text.isEmpty || _requestPriceController.text.isEmpty ||_quantityController.text.isEmpty) {
+                                  if (_requestDescriptionController.text.isEmpty || _requestPriceController.text.isEmpty) {
                                     _showMessage(AppLocalizations.of(context).translate('fill_all_fields'));
                                     return;
                                   }

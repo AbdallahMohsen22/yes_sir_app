@@ -49,12 +49,12 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            navigateTo(context, const RootView());
-          },
-        ),
+        // leading: IconButton(
+        //   icon: const Icon(Icons.arrow_back_ios),
+        //   onPressed: () {
+        //     navigateTo(context, const RootView());
+        //   },
+        // ),
       ),
       body: token != null
           ? cartProvider.getCartItems.isEmpty

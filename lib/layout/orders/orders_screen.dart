@@ -40,12 +40,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kMainColor,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () {
-            navigateTo(context, const RootView());
-          },
-        ),
+        // leading: IconButton(
+        //   icon: const Icon(Icons.arrow_back_ios),
+        //   onPressed: () {
+        //     navigateTo(context, const RootView());
+        //   },
+        // ),
         title: Text(
           AppLocalizations.of(context).translate("orders"),
           style: GoogleFonts.lato(
@@ -169,96 +169,109 @@ class OrderItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: kSecondaryColor.withOpacity(.5),
-      margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-      ),
-      elevation: 4,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "${AppLocalizations.of(context).translate("order_id")}: ${order.id}",
-                  style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: _getStatusColor(order.status!),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    order.status! == "accepted_by_worker"
-                        ? AppLocalizations.of(context).translate("accepted")
-                        : order.status! == "pending"
-                        ? AppLocalizations.of(context).translate("pending")
-                        : order.status! == "start"
-                        ? AppLocalizations.of(context).translate("start")
-                        : order.status! == "end"
-                        ? AppLocalizations.of(context).translate("end")
-                        : order.status! == "finished"
-                        ? AppLocalizations.of(context).translate("finished")
-                        : order.status! == "finished_and_pay_online"
-                        ? AppLocalizations.of(context).translate("finished_and_pay_online")
-                        : order.status! == "finished_and_pay_cach"
-                        ? AppLocalizations.of(context).translate("finished_and_pay_cach")
-                        : order.status! == "cancelled"
-                        ? AppLocalizations.of(context).translate("cancelled")
-                        : AppLocalizations.of(context).translate("unknown"),
-                    style: const TextStyle(
-                      color: Colors.white,
+    return InkWell(
+      onTap: (){
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => OrderDetailScreen(
+              orderId: order.id!,
+              status: order.status ?? "",
+            ),
+          ),
+        );
+      },
+      child: Card(
+        color: kSecondaryColor.withOpacity(.5),
+        margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+        elevation: 4,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "${AppLocalizations.of(context).translate("order_id")}: ${order.id}",
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                )
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              "${AppLocalizations.of(context).translate("order_createdAt")}: ${order.createdAt!}",
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: Colors.grey[700],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "${AppLocalizations.of(context).translate("price")}: ${order.totalPrice} $currency",
-                  style: GoogleFonts.poppins(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.arrow_forward_ios, size: 20, color: Colors.grey),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => OrderDetailScreen(
-                          orderId: order.id!,
-                          status: order.status ?? "",
-                        ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(order.status!),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      order.status! == "accepted_by_worker"
+                          ? AppLocalizations.of(context).translate("accepted")
+                          : order.status! == "pending"
+                          ? AppLocalizations.of(context).translate("pending")
+                          : order.status! == "start"
+                          ? AppLocalizations.of(context).translate("start")
+                          : order.status! == "end"
+                          ? AppLocalizations.of(context).translate("end")
+                          : order.status! == "finished"
+                          ? AppLocalizations.of(context).translate("finished")
+                          : order.status! == "finished_and_pay_online"
+                          ? AppLocalizations.of(context).translate("finished_and_pay_online")
+                          : order.status! == "finished_and_pay_cach"
+                          ? AppLocalizations.of(context).translate("finished_and_pay_cach")
+                          : order.status! == "cancelled"
+                          ? AppLocalizations.of(context).translate("cancelled")
+                          : AppLocalizations.of(context).translate("unknown"),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
-                    );
-                  },
-                )
-              ],
-            ),
-          ],
+                    ),
+                  )
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                "${AppLocalizations.of(context).translate("order_createdAt")}: ${order.createdAt!}",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: Colors.grey[700],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "${AppLocalizations.of(context).translate("price")}: ${order.totalPrice} $currency",
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_forward_ios, size: 20, color: Colors.grey),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => OrderDetailScreen(
+                            orderId: order.id!,
+                            status: order.status ?? "",
+                          ),
+                        ),
+                      );
+                    },
+                  )
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

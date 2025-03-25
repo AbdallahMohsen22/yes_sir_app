@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 import 'package:yes_sir/layout/receipt/receipt_screen.dart';
 import 'package:yes_sir/models/one_order_model.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 
@@ -85,8 +87,9 @@ class TrackOrderView extends StatelessWidget {
                 }),
               ),
             ),
-            TextButton(
-                onPressed: (){
+            SizedBox(height: 10.h,),
+            (client == true && (order.status == "finished_and_pay_cach" || order.status == "finished_and_pay_online")) ? defaultButton(
+              function: (){
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -94,7 +97,8 @@ class TrackOrderView extends StatelessWidget {
                     ),
                   );
                 },
-                child: Text(AppLocalizations.of(context).translate("receipt")),),
+              text: AppLocalizations.of(context).translate("view_receipt"),
+            ) : Container(),
           ],
         ),
       ),
