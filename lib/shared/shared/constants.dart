@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 SharedPreferences? sharedPreferences;
 
 String? token;
+String? language;
 String? currency;
 bool? worker;
 bool? client;

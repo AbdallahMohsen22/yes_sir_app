@@ -287,7 +287,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                 ),
                                 SizedBox(height: screenHeight * 0.01),
                                 Text(
-                                  subCategories[index].titleAr!,
+                                  language == "en" ? subCategories[index].titleEn! : subCategories[index].titleAr!,
                                   style: TextStyle(
                                     fontSize: screenWidth * 0.035,
                                     fontWeight: FontWeight.bold,
@@ -409,7 +409,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           Text(
-                                            service.titleAr ?? "No Title",
+                                            language == "en" ? service.titleEn ?? "No Title": service.titleAr ?? "No Title",
                                             style: TextStyle(
                                               fontSize: screenWidth * 0.035,
                                               fontWeight: FontWeight.bold,
@@ -520,7 +520,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           Text(
-                                            service.titleAr ?? "No Title",
+                                            language == "en" ? service.titleEn ?? "No Title": service.titleAr ?? "No Title",
                                             style: TextStyle(
                                               fontSize: screenWidth * 0.035,
                                               fontWeight: FontWeight.bold,

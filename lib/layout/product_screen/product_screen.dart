@@ -155,7 +155,7 @@ class _ProductScreenState extends State<ProductScreen> {
           return Scaffold(
             appBar: AppBar(
               title: Text(
-                product.titleAr!,
+                language =="en" ? product.titleEn ?? '': product.titleAr ?? '',
                 style: TextStyle(
                     fontSize: size.width * 0.05,
                     fontWeight: FontWeight.w500),
@@ -263,7 +263,8 @@ class _ProductScreenState extends State<ProductScreen> {
                             //   ],
                             // ),
                             SubtitleTextWidget(
-                                label: "${product.description_ar}"),
+                                label: language =="en" ? "${product.description_en}": "${product.description_ar}"
+                            ),
 
                             const SizedBox(),
                             // Row(

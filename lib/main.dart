@@ -81,6 +81,7 @@ void main() async {
   sharedPreferences = await SharedPreferences.getInstance();
   token = sharedPreferences!.getString("token");
   String? deviceToken = sharedPreferences!.getString("device_token");
+  language =sharedPreferences!.getString("langCode");
   city_id = sharedPreferences!.getInt("city_id");
   country_id = sharedPreferences!.getInt("country_id");
   worker=sharedPreferences!.getBool("worker");
@@ -94,6 +95,7 @@ void main() async {
     log("Worker===>>$worker");
     log("Client===>>$client");
     log("currency===>>$currency");
+    log("language===>>$language");
   }
 
   final firebaseNotifications = FirebaseNotifications();

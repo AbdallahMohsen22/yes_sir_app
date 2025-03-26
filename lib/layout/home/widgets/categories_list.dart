@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:yes_sir/layout/home/widgets/sub_categories_grid.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 
 import '../../../cubits/get_categories_cubit/get_categories_cubit.dart';
 
@@ -111,7 +112,7 @@ class _CategoriesListState extends State<CategoriesList> {
                     MaterialPageRoute(
                       builder: (context) => SubCategoriesGrid(
                         subNumber: category.id!,
-                        subName: category.title_ar!,
+                        subName: language =="en" ? category.title_en ?? '': category.title_ar ?? '',
                       ),
                     ),
                   );
@@ -137,7 +138,7 @@ class _CategoriesListState extends State<CategoriesList> {
                     ),
                     SizedBox(height: size.height * 0.002), // Reduced spacing
                     Text(
-                      category.title_ar!,
+                      language == "en" ? category.title_en ?? 'category': category.title_ar ?? 'category',
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       maxLines: 2,

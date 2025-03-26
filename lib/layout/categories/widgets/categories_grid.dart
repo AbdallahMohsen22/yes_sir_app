@@ -8,6 +8,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../cubits/get_categories_cubit/get_categories_cubit.dart';
 import '../../../shared/shared/assets.dart';
+import '../../../shared/shared/constants.dart';
 import '../../home/widgets/sub_categories_grid.dart';
 
 class CategoriesGrid extends StatefulWidget {
@@ -140,7 +141,7 @@ class _CategoriesGridState extends State<CategoriesGrid> {
                           ),
                           child: Center(
                             child: Text(
-                              categories[index].title_ar!,
+                              language == "en" ? categories[index].title_en! : categories[index].title_ar!,
                               textAlign: TextAlign.center,
                               style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
