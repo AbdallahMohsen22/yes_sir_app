@@ -38,7 +38,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
   TextEditingController timeController = TextEditingController();
   TextEditingController noteController = TextEditingController();
   bool _canAddProduct = false; // Default value for can_add_product
-  bool _addToReport = false; // Default value for add_to_report
+ // bool _addToReport = false; // Default value for add_to_report
   File? _selectedImage; // To store the selected image
   final ImagePicker _picker = ImagePicker();
 
@@ -235,7 +235,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                         //const SizedBox(height: 8),
                         for (var item in groupedServices[tradeId]!)
                           ServiceItem(
-                            serviceName: item.data!.titleAr ?? "",
+                            serviceName: language== "en" ? item.data?.titleEn ?? "": item.data?.titleAr ?? "",
                             price: item.data!.price ?? 0,
                             quantity: item.data!.quantity ?? 0,
                             // onQuantityChanged: (quantity) {

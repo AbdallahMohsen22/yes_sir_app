@@ -12,7 +12,6 @@ import 'package:yes_sir/layout/Auth/login.dart';
 import 'package:yes_sir/layout/cart/cart_screen.dart';
 import 'package:yes_sir/models/sub_categories.dart';
 import 'package:yes_sir/provider/cart_provider.dart';
-import 'package:yes_sir/shared/shared/dimens.dart';
 import '../../../cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
 import '../../../shared/shared/app_colors.dart';
 import '../../../shared/shared/app_localization.dart';
@@ -98,13 +97,14 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
     }
 
     // Calculate the total price
-    double totalPrice = price * quantity;
+   // double totalPrice = price * quantity;
 
     // Create a new ServiceData object with the correct price and quantity
     final serviceData = ServiceData(
       id: service.id,
       photo: service.photo,
       titleAr: service.titleAr,
+      titleEn: service.titleEn,
       quantity: quantity,
       price: price.toInt(), // Ensure price is set correctly
       cities: service.cities, // Pass the cities if needed
@@ -174,7 +174,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
         } else if (state is GetSubCategoriesSuccess) {
           final subCategories = state.subCategories.data!.categories;
           final services = state.subCategories.data!.services;
-          final catID = state.subCategories.data!.id;
+          //final catID = state.subCategories.data!.id;
 
           if (subCategories!.isEmpty) {
             return Scaffold(
@@ -356,7 +356,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                   children: [
                                     TextButton(
                                       onPressed: () {
-                                        final cartProvider = Provider.of<CartProvider>(context, listen: false);
+                                        //final cartProvider = Provider.of<CartProvider>(context, listen: false);
 
                                         // Retrieve the price from the service
                                         double price = double.tryParse(service.price?.toString() ?? '0') ?? 0.0;
@@ -448,7 +448,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                             final service = services[index];
                             String price = 'No Price';
                             if (service.price != null) {
-                              price = service.price!.toString() ?? 'No Price';
+                              price = service.price?.toString() ?? 'No Price';
                             }
                             int quantity = quantities[service.id!] ?? 1;
                             double totalPrice = double.tryParse(price)! * quantity;
@@ -467,7 +467,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                   children: [
                                     TextButton(
                                       onPressed: () {
-                                        final cartProvider = Provider.of<CartProvider>(context, listen: false);
+                                        //final cartProvider = Provider.of<CartProvider>(context, listen: false);
 
                                         // Retrieve the price from the service
                                         double price = double.tryParse(service.price?.toString() ?? '0') ?? 0.0;
@@ -476,6 +476,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                         final serviceData = ServiceData(
                                           id: service.id,
                                           titleAr: service.titleAr,
+                                          titleEn: service.titleEn,
                                           photo: service.photo,
                                           quantity: quantity,
                                           price: price.toInt(), // Pass the price

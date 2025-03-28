@@ -60,7 +60,7 @@ class ContactUs extends StatelessWidget {
                     ),
                   );
                 } else if (profileState is ProfileLoading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(child: CupertinoActivityIndicator());
                 } else {
                   return Padding(
                     padding: const EdgeInsets.all(16.0),

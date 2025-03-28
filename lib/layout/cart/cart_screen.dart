@@ -2,25 +2,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:yes_sir/layout/cart/success_view.dart';
 import 'package:yes_sir/models/one_service_model.dart';
-import 'dart:convert';
 import '../../provider/cart_provider.dart';
-import '../../services/address_services.dart';
-import '../../shared/shared/Network/end_points.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
 import '../Auth/register.dart';
-import '../orders/payment_form_screen.dart';
-import '../orders/shipping_address_screen.dart';
-import '../orders/webview_screen.dart';
 import 'package:provider/provider.dart';
 import '../reservation_details/reservation_details.dart';
-import '../root_view.dart';
 
 
 class CartScreen extends StatefulWidget {
@@ -232,7 +222,7 @@ class CartItemTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    data.titleAr ?? 'Unknown Service',
+                    language== "en" ? data.titleEn ?? '': data.titleAr ?? 'Unknown Service',
                     style: TextStyle(fontSize: constraints.maxWidth * 0.04),
                   ),
                   Text(

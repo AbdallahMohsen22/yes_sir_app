@@ -1,10 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_phoenix/flutter_phoenix.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:yes_sir/shared/shared/constants.dart';
 import '../../cubits/lang_cubit/lang_cubit.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/assets.dart';
@@ -62,6 +61,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   prefs.setString("langCode", langCode);
                   context.read<LangCubit>().changeLanguage(langCode);
+                  language = langCode;
                   navigateAndFinish(context, const OnBoarding());
                 },
                 text: "English",
@@ -83,6 +83,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                       SharedPreferences prefs = await SharedPreferences.getInstance();
                       prefs.setString("langCode", langCode);
                       context.read<LangCubit>().changeLanguage(langCode);
+                      language = langCode;
                       navigateAndFinish(context, const OnBoarding());
                     },
                     child: FittedBox(

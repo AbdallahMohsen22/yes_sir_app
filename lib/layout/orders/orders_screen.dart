@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/all_orders_model.dart';
 import '../../services/orders_services.dart';
+import '../../shared/shared/Network/firebase_notifications.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/assets.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
 import '../Auth/register.dart';
-import '../root_view.dart';
 import 'order_detail_screen.dart';
 import 'package:intl/intl.dart';
 
@@ -23,12 +23,38 @@ class OrdersScreen extends StatefulWidget {
 
 class _OrdersScreenState extends State<OrdersScreen> {
   late Future<AllOrdersModel> futureOrders;
+  final FirebaseNotifications _firebaseNotifications = FirebaseNotifications();
 
   @override
   void initState() {
     super.initState();
+    _initializeNotifications();
     futureOrders = fetchAllOrders(); // استدعاء خدمة جلب الطلبات
     log("token===>>$token");
+  }
+  void _initializeNotifications() {
+    _firebaseNotifications.initNotifications();
+
+    // Set up the callback to refresh orders when a notification is received
+    _firebaseNotifications.onOrderStatusChanged = (orderId) {
+      if (mounted) {
+        setState(() {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const OrdersScreen(),
+            ),
+          ).then((_) {
+            // This callback is executed when returning to the previous screen
+            // You can trigger a refresh here if needed
+            const Center(child: CupertinoActivityIndicator());
+            setState(() {
+              futureOrders =fetchAllOrders(); // Refetch data
+            });
+          });
+        });
+      }
+    };
   }
 
 
@@ -57,7 +83,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () { return fetchAllOrders(); },
+        onRefresh: () { return futureOrders = fetchAllOrders(); },
         backgroundColor: kMainColor,
         color: Colors.white,
         child: FutureBuilder<AllOrdersModel>(
@@ -147,7 +173,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     child: Text(AppLocalizations.of(context).translate("orders empty")));
               }
               return ListView.builder(
-                itemCount: orders.length ?? 0,
+                itemCount: orders.length,
                 itemBuilder: (context, index) {
                   return OrderItem(order: orders[index]); // عرض الطلب
                 },

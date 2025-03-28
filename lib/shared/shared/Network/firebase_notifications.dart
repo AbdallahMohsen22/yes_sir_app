@@ -4,17 +4,16 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:short_navigation/short_navigation.dart';
-import 'package:yes_sir/layout/orders/order_detail_screen.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
-
-import '../../../layout/chat/chat_screen.dart';
-import '../../../layout/worker_orders/available_one_order_details.dart';
 
 
 class FirebaseNotifications {
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
   FlutterLocalNotificationsPlugin();
+
+  // Add this callback
+  Function(int?)? onOrderStatusChanged;
 
   Future<void> initNotifications() async {
     // Request permissions
@@ -103,6 +102,11 @@ class FirebaseNotifications {
     log("message: ${message.data}");
     log("worker: $worker");
     log("client: $client");
+
+    // Call the callback if it exists
+    if (onOrderStatusChanged != null) {
+      onOrderStatusChanged!(orderID);
+    }
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     if (orderID == null) {

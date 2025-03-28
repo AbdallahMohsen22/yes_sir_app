@@ -123,7 +123,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             child: CupertinoActivityIndicator(),
           );
         } else if (state is GetOneOrderSuccess) {
-          final order = state.order.data;
+          final order = state.order.data?.order;
+          final orderModel = state.order.data;
           return Scaffold(
             appBar: AppBar(
               backgroundColor: kMainColor,
@@ -200,7 +201,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         ),
                         _buildDetailRow(
                           label: AppLocalizations.of(context).translate('order_createdAt'),
-                          value: order.createdAt!,
+                          value: order.createdAt ?? '',
                         ),
                       ],
                     ),
@@ -457,7 +458,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => ReceiptScreen(order: order), // Pass the order object
+                              builder: (context) => ReceiptScreen(orderModel: orderModel!), // Pass the order object
                             ),
                           );
                         } else if (state is FinishOrderFailure) {
@@ -523,7 +524,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     defaultButton(
                         buttonColor: Colors.green,
                         function: () {
-                          navigateTo(context, TrackOrderView(order: order));
+                          navigateTo(context, TrackOrderView(orderModel: orderModel!));
                         },
                         text: AppLocalizations.of(context).translate('track order')
                     ),

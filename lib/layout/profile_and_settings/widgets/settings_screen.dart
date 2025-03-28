@@ -397,6 +397,7 @@ class LanguageSwitcher extends StatelessWidget {
                             await SharedPreferences.getInstance();
                             await prefs.setString("langCode", langCode);
                             context.read<LangCubit>().changeLanguage(langCode);
+                            language = langCode;
                             Phoenix.rebirth(context);
                             Navigator.pop(context);
                           },
@@ -431,6 +432,7 @@ class LanguageSwitcher extends StatelessWidget {
                             await SharedPreferences.getInstance();
                             await prefs.setString("langCode", langCode);
                             context.read<LangCubit>().changeLanguage(langCode);
+                            language = langCode;
                             Phoenix.rebirth(context);
                             Navigator.pop(context);
                           },

@@ -87,7 +87,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               errorWidget: (context, url, error) =>
                               const Icon(Icons.error),
                               placeholder: (context, url) =>
-                              const CircularProgressIndicator(),
+                              const CupertinoActivityIndicator(),
                             )
                                 : const SizedBox(),
                           ),

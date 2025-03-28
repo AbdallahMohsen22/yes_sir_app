@@ -8,8 +8,8 @@ import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 
 class TrackOrderView extends StatelessWidget {
-  final Data order; // Add this line to accept the order object
-  TrackOrderView({super.key, required this.order});
+  final Data orderModel; // Add this line to accept the order object
+  TrackOrderView({super.key, required this.orderModel});
 
   late final List<String> statusTexts;
 
@@ -20,7 +20,7 @@ class TrackOrderView extends StatelessWidget {
       AppLocalizations.of(context).translate("start"),
       AppLocalizations.of(context).translate("end"),
       AppLocalizations.of(context).translate("finished"),
-      order.status =="finished_and_pay_cach" ?AppLocalizations.of(context).translate("finished_and_pay_cach") : AppLocalizations.of(context).translate("finished_and_pay_online"),
+      orderModel.order?.status =="finished_and_pay_cach" ?AppLocalizations.of(context).translate("finished_and_pay_cach") : AppLocalizations.of(context).translate("finished_and_pay_online"),
     ];
   }
 
@@ -49,7 +49,7 @@ class TrackOrderView extends StatelessWidget {
   Widget build(BuildContext context) {
     _initStatusTexts(context);
     //final height = MediaQuery.of(context).size.height;
-    final statusIndex = _getStatusIndex(order.status!);
+    final statusIndex = _getStatusIndex(orderModel.order!.status!);
 
     return Scaffold(
       appBar: AppBar(
@@ -88,12 +88,12 @@ class TrackOrderView extends StatelessWidget {
               ),
             ),
             SizedBox(height: 10.h,),
-            (client == true && (order.status == "finished_and_pay_cach" || order.status == "finished_and_pay_online")) ? defaultButton(
+            (client == true && (orderModel.order!.status == "finished_and_pay_cach" || orderModel.order!.status == "finished_and_pay_online")) ? defaultButton(
               function: (){
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => ReceiptScreen(order: order), // Pass the order object
+                      builder: (context) => ReceiptScreen(orderModel: orderModel), // Pass the order object
                     ),
                   );
                 },

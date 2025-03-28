@@ -108,7 +108,8 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
             child: CupertinoActivityIndicator(),
           );
         } else if (state is GetOneOrderSuccess) {
-          final order = state.order.data;
+          final order = state.order.data?.order;
+          final orderModel = state.order.data;
           return Scaffold(
             appBar: AppBar(
               backgroundColor: worker==true ? kMainColorWorker : kMainColor,
@@ -429,7 +430,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                     defaultButton(
                         buttonColor: Colors.green,
                         function: () {
-                          navigateTo(context, TrackOrderView(order: order));
+                          navigateTo(context, TrackOrderView(orderModel: orderModel!));
                         },
                         text: AppLocalizations.of(context).translate('track order')
                     ),

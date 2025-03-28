@@ -26,6 +26,29 @@ class OneOrderModel {
 }
 
 class Data {
+  Order? order;
+  Tax? tax;
+
+  Data({this.order, this.tax});
+
+  Data.fromJson(Map<String, dynamic> json) {
+    order = json['order'] != null ? Order.fromJson(json['order']) : null;
+    tax = json['tax'] != null ? Tax.fromJson(json['tax']) : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (order != null) {
+      data['order'] = order!.toJson();
+    }
+    if (tax != null) {
+      data['tax'] = tax!.toJson();
+    }
+    return data;
+  }
+}
+
+class Order {
   int? id;
   int? tradeId;
   int? clientId;
@@ -34,32 +57,33 @@ class Data {
   String? status;
   String? photo;
   String? note;
-  String? cancellationReason;
-  int? couponId;
-  String? couponAmount;
+  dynamic cancellationReason;
+  dynamic couponId;
+  dynamic couponAmount;
   String? createdAt;
   String? updatedAt;
   String? totalPrice;
   String? visitDate;
   String? visitTime;
-  String? realAddress;
+  dynamic realAddress;
   String? lat;
   String? lng;
   int? workerApproval;
   int? cityId;
   int? countryId;
-  String? finishedAt;
+  dynamic finishedAt;
   int? canAddProduct;
   int? addToReport;
+  String? endWorkerPhoto;
+  dynamic workerNote;
   List<Service>? services;
-  Client? client;
-  List<Log>? logs; // Updated to use the Log class
+  List<Log>? logs;
   Worker? worker;
+  Client? client;
   Trade? trade;
-  List<Product>? products; // Updated to use the Product class
+  List<Product>? products;
 
-
-  Data({
+  Order({
     this.id,
     this.tradeId,
     this.clientId,
@@ -85,6 +109,8 @@ class Data {
     this.finishedAt,
     this.canAddProduct,
     this.addToReport,
+    this.endWorkerPhoto,
+    this.workerNote,
     this.services,
     this.logs,
     this.worker,
@@ -93,7 +119,7 @@ class Data {
     this.products,
   });
 
-  Data.fromJson(Map<String, dynamic> json) {
+  Order.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     tradeId = json['trade_id'];
     clientId = json['client_id'];
@@ -119,6 +145,8 @@ class Data {
     finishedAt = json['finished_at'];
     canAddProduct = json['can_add_product'];
     addToReport = json['add_to_report'];
+    endWorkerPhoto = json['end_worker_photo'];
+    workerNote = json['worker_note'];
     if (json['services'] != null) {
       services = <Service>[];
       json['services'].forEach((v) {
@@ -169,6 +197,8 @@ class Data {
     data['finished_at'] = finishedAt;
     data['can_add_product'] = canAddProduct;
     data['add_to_report'] = addToReport;
+    data['end_worker_photo'] = endWorkerPhoto;
+    data['worker_note'] = workerNote;
     if (services != null) {
       data['services'] = services!.map((v) => v.toJson()).toList();
     }
@@ -198,7 +228,7 @@ class Service {
   String? titleAr;
   int? active;
   int? tradeId;
-  int? categoryId;
+  dynamic categoryId;
   String? createdAt;
   String? updatedAt;
   String? descriptionEn;
@@ -292,14 +322,14 @@ class Worker {
   String? phone;
   String? photo;
   String? idNumber;
-  String? idPhoto;
-  String? emailVerifiedAt;
+  dynamic idPhoto;
+  dynamic emailVerifiedAt;
   int? active;
   dynamic verifyCode;
   String? deviceToken;
-  String? zipcode;
-  String? address1;
-  String? address2;
+  dynamic zipcode;
+  dynamic address1;
+  dynamic address2;
   int? wallet;
   int? cityId;
   int? countryId;
@@ -307,7 +337,7 @@ class Worker {
   double? longitude;
   int? isOpen;
   dynamic currentOrder;
-  String? birthDate;
+  dynamic birthDate;
   dynamic rememberToken;
   String? createdAt;
   String? updatedAt;
@@ -374,8 +404,7 @@ class Worker {
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
     tradeId = json['trade_id'];
-    rate = json['rate'] != null ? json['rate'].toDouble() : null; // Handle int or double
-
+    rate = json['rate']?.toDouble();
   }
 
   Map<String, dynamic> toJson() {
@@ -468,17 +497,17 @@ class Client {
   String? email;
   String? phone;
   String? photo;
-  String? emailVerifiedAt;
+  dynamic emailVerifiedAt;
   int? active;
   dynamic verifyCode;
   String? deviceToken;
-  String? zipcode;
+  dynamic zipcode;
   int? points;
   int? wallet;
   dynamic address1;
   dynamic address2;
   int? cityId;
-  String? birthDate;
+  dynamic birthDate;
   int? countryId;
   double? latitude;
   double? longitude;
@@ -539,7 +568,7 @@ class Client {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
-    rate = json['rate'] != null ? json['rate'].toDouble() : null; // Handle int or double
+    rate = json['rate']?.toDouble();
   }
 
   Map<String, dynamic> toJson() {
@@ -622,6 +651,27 @@ class Log {
   }
 }
 
+class Tax {
+  String? taxNumber;
+  String? commercialRegister;
+  String? appName;
+
+  Tax({this.taxNumber, this.commercialRegister, this.appName});
+
+  Tax.fromJson(Map<String, dynamic> json) {
+    taxNumber = json['tax_number'];
+    commercialRegister = json['commercial_register'];
+    appName = json['app_name'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['tax_number'] = taxNumber;
+    data['commercial_register'] = commercialRegister;
+    data['app_name'] = appName;
+    return data;
+  }
+}
 class Product {
   int? id;
   int? orderId;

@@ -6,25 +6,26 @@ import 'package:yes_sir/models/one_order_model.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
 import 'package:yes_sir/shared/shared/assets.dart';
 import 'package:yes_sir/shared/shared/components/components.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 
 class ReceiptScreen extends StatelessWidget {
-  final Data order; // Add this line to accept the order object
+  final Data orderModel; // Add this line to accept the order object
 
-  const ReceiptScreen({super.key, required this.order}); // Update the constructor
+  const ReceiptScreen({super.key, required this.orderModel}); // Update the constructor
 
   @override
   Widget build(BuildContext context) {
     // Generate QR data (e.g., order ID and total price)
-    final qrData = "Order ID: ${order.id}\nTotal Price: ${order.totalPrice}";
+    final qrData = "Order ID: ${orderModel.order!.id}\nTotal Price: ${orderModel.order!.totalPrice}";
 
     // Calculate price before tax
-    final priceBeforeTax = double.tryParse(order.totalPrice!)! / 1.15;
+    final priceBeforeTax = double.tryParse(orderModel.order!.totalPrice!)! / 1.15;
 
     // Calculate tax on services (15%)
     final taxOnServices = priceBeforeTax * 0.15;
 
     // Final total including delivery and tax
-    final finalTotal = order.totalPrice;
+    final finalTotal = orderModel.order!.totalPrice;
 
     return Scaffold(
       appBar: AppBar(
@@ -58,9 +59,9 @@ class ReceiptScreen extends StatelessWidget {
             /// Header Section
             _buildSection(
               children: [
-                _buildRow(AppLocalizations.of(context).translate("the_side"), 'YES SIR'),
-                _buildRow(AppLocalizations.of(context).translate("tax_number"), '3021078072'),
-                _buildRow(AppLocalizations.of(context).translate("commercial_register"), '4030189110'),
+                _buildRow(AppLocalizations.of(context).translate("the_side"), orderModel.tax?.appName ?? ''),
+                _buildRow(AppLocalizations.of(context).translate("tax_number"), orderModel.tax?.taxNumber ?? ''),
+                _buildRow(AppLocalizations.of(context).translate("commercial_register"), orderModel.tax?.commercialRegister ?? ''),
               ],
             ),
 
@@ -70,26 +71,26 @@ class ReceiptScreen extends StatelessWidget {
             /// Customer Information Section
             _buildSection(
               children: [
-                _buildRow(AppLocalizations.of(context).translate("client_name"), order.client?.name ?? 'N/A'),
-                _buildRow(AppLocalizations.of(context).translate("phone_number"), order.client?.phone ?? 'N/A'),
-                _buildRow(AppLocalizations.of(context).translate("customer_area"), order.client?.address2?? 'N/A'),
+                _buildRow(AppLocalizations.of(context).translate("client_name"), orderModel.order!.client?.name ?? 'N/A'),
+                _buildRow(AppLocalizations.of(context).translate("phone_number"), orderModel.order!.client?.phone ?? 'N/A'),
+                _buildRow(AppLocalizations.of(context).translate("customer_area"), orderModel.order!.client?.address2?? 'N/A'),
                 // _buildRow(AppLocalizations.of(context).translate("service_request_day"), order.createdAt ?? 'N/A'),
                 // _buildRow(AppLocalizations.of(context).translate("date_of_worker_arrival"), order.arrivalDate ?? 'N/A'),
-                _buildRow(AppLocalizations.of(context).translate("receipt_number"), order.id.toString()),
+                _buildRow(AppLocalizations.of(context).translate("receipt_number"), orderModel.order!.id.toString()),
               ],
             ),
             const Divider(thickness: 1, color: Colors.green),
             //const Divider(thickness: 1, color: Colors.green),
 
             /// Products Section
-            if (order.products != null && order.products!.isNotEmpty) ...[
+            if (orderModel.order!.products != null && orderModel.order!.products!.isNotEmpty) ...[
               _buildSection(
                 children: [
                   _buildProductTitle(
                     AppLocalizations.of(context).translate("products"),
                     AppLocalizations.of(context).translate("price"),
                   ),
-                  for (var item in order.products!) // Loop through order items
+                  for (var item in orderModel.order!.products!) // Loop through order items
                     _buildProductRow(
                       item.name!,
                       item.amount?.toString() ?? '',
@@ -99,7 +100,7 @@ class ReceiptScreen extends StatelessWidget {
                   _buildProductRow(
                     AppLocalizations.of(context).translate("total_products"),
                     '', // Leave quantity empty
-                    _calculateTotalProducts(order.products!).toStringAsFixed(2), // Display total
+                    _calculateTotalProducts(orderModel.order!.products!).toStringAsFixed(2), // Display total
                   ),
                 ],
               ),
@@ -113,8 +114,8 @@ class ReceiptScreen extends StatelessWidget {
             _buildSection(
               children: [
                 _buildServiceTitle(AppLocalizations.of(context).translate("services"), AppLocalizations.of(context).translate("quantity"), AppLocalizations.of(context).translate("price")),
-                for (var item in order.services!) // Loop through order items
-                  _buildProductRow(item.titleAr!, item.pivot!.quantity.toString(), item.pivot!.price.toString()),
+                for (var item in orderModel.order!.services!) // Loop through order items
+                  _buildProductRow( language == "en" ? item.titleEn!: item.titleAr!, item.pivot!.quantity.toString(), item.pivot!.price.toString()),
               ],
             ),
             const Divider(thickness: 1, color: Colors.green),
@@ -137,7 +138,7 @@ class ReceiptScreen extends StatelessWidget {
               children: [
                 Center(
                   child: Text(
-                    order.addToReport == 1 ?
+                    orderModel.order!.addToReport == 1 ?
                     AppLocalizations.of(context).translate("final_total_including_services_and_tax_and_products") :
                     AppLocalizations.of(context).translate("final_total_including_services_and_tax_only"),
                     style: const TextStyle(color: Colors.green),
@@ -147,8 +148,8 @@ class ReceiptScreen extends StatelessWidget {
                 Center(
                   child: Text(
                     // Conditional logic based on order.addToReport
-                    order.addToReport == 1
-                        ? (double.tryParse(finalTotal!)! + _calculateTotalProducts(order.products!)).toStringAsFixed(2)
+                    orderModel.order!.addToReport == 1
+                        ? (double.tryParse(finalTotal!)! + _calculateTotalProducts(orderModel.order!.products!)).toStringAsFixed(2)
                         : finalTotal!,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
