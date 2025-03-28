@@ -15,6 +15,9 @@ class FirebaseNotifications {
   // Add this callback
   Function(int?)? onOrderStatusChanged;
 
+  // Add this to track if we're already handling a notification
+  bool _isHandlingNotification = false;
+
   Future<void> initNotifications() async {
     // Request permissions
     await _firebaseMessaging.requestPermission(
@@ -35,15 +38,18 @@ class FirebaseNotifications {
     _initializeLocalNotifications();
 
     // Handle foreground messages
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       log('Received a foreground message: ${message.data}');
 
       if (message.notification != null) {
-        _showNotification(message);
+        await _showNotification(message);
       }
+
+      // Trigger refresh when notification is received
+      _handleMessage(message, triggerRefresh: true);
     });
 
-    _handleBackgroundNotification();
+    await _handleBackgroundNotification();
   }
 
   void _initializeLocalNotifications() {
@@ -91,58 +97,71 @@ class FirebaseNotifications {
     );
   }
 
-  void _handleMessage(RemoteMessage? message) async {
-    if (message == null) return;
+  void _handleMessage(RemoteMessage? message, {bool triggerRefresh = false}) async {
+    if (message == null || _isHandlingNotification) return;
+    _isHandlingNotification = true;
 
-    int? orderID = int.tryParse(message.data['order_id'] ?? '');
-    String? orderStatus = message.data['order_status'] ?? '';
+    try {
+      int? orderID = int.tryParse(message.data['order_id'] ?? '');
+      String? orderStatus = message.data['order_status'] ?? '';
 
-    log("orderID: $orderID");
-    log("orderStatus: $orderStatus");
-    log("message: ${message.data}");
-    log("worker: $worker");
-    log("client: $client");
+      log("Notification data - orderID: $orderID, orderStatus: $orderStatus");
 
-    // Call the callback if it exists
-    if (onOrderStatusChanged != null) {
-      onOrderStatusChanged!(orderID);
-    }
-
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    if (orderID == null) {
-      log("Invalid orderID, navigating to root_view");
-      Go.toName("root_view");
-      return;
-    }
-
-    if (worker == true) {
-      if (orderStatus!.isEmpty || orderStatus == 'pending') {
-        log("Navigating to available_order_details_page");
-        prefs.setInt("order_id", orderID);
-        Go.toName("available_order_details_page", arguments: orderID);
-        return;
-      } else if (orderStatus.isNotEmpty && orderStatus != 'pending') {
-        log("Navigating to accepted_order_details_page");
-        prefs.setInt("order_id", orderID);
-        Go.toName("accepted_order_details_page", arguments: orderID);
-        return;
+      // Call the callback to refresh first
+      if (onOrderStatusChanged != null && triggerRefresh) {
+        onOrderStatusChanged!(orderID);
       }
-    }
 
-    if (client == true) {
-      log("Navigating to order_details_page");
-      prefs.setInt("order_id", orderID);
-      Go.toName("order_details_page", arguments: orderID);
-      return;
-    }
+      SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    log("Navigating to root_view");
-    Go.toName("root_view");
+      // Only navigate if we're not just refreshing
+      if (!triggerRefresh) {
+        if (orderID == null) {
+          log("Invalid orderID, navigating to root_view");
+          Go.toName("root_view");
+          return;
+        }
+
+        if (worker == true) {
+          if (orderStatus!.isEmpty || orderStatus == 'pending') {
+            log("Navigating to available_order_details_page");
+            prefs.setInt("order_id", orderID);
+            Go.toName("available_order_details_page", arguments: orderID);
+            return;
+          } else if (orderStatus.isNotEmpty && orderStatus != 'pending') {
+            log("Navigating to accepted_order_details_page");
+            prefs.setInt("order_id", orderID);
+            Go.toName("accepted_order_details_page", arguments: orderID);
+            return;
+          }
+        }
+
+        if (client == true) {
+          log("Navigating to order_details_page");
+          prefs.setInt("order_id", orderID);
+          Go.toName("order_details_page", arguments: orderID);
+          return;
+        }
+
+        log("Navigating to root_view");
+        Go.toName("root_view");
+      }
+    } finally {
+      _isHandlingNotification = false;
+    }
   }
 
   Future<void> _handleBackgroundNotification() async {
-    FirebaseMessaging.instance.getInitialMessage().then(_handleMessage);
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
+    // Handle initial message (app opened from terminated state)
+    RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      _handleMessage(initialMessage);
+    }
+
+    // Handle when app is opened from background
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      _handleMessage(message);
+    });
   }
 }
 

@@ -16,6 +16,7 @@ import '../../cubits/approve_order_worker/approve_order_worker_cubit.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
 import '../../cubits/request_product_worker/request_product_cubit.dart';
 import '../../services/orders_services.dart';
+import '../../shared/shared/Network/firebase_notifications.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/shared_constants.dart';
@@ -31,6 +32,7 @@ class AcceptedOneOrderDetails extends StatefulWidget {
 }
 
 class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
+  final FirebaseNotifications _firebaseNotifications = FirebaseNotifications();
   bool? isOrderDeleted;
   String? orderTybe;
   int? theOrderID;
@@ -51,8 +53,33 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
     determineOrderID();
     isOrderDeleted = false;
     removeOrderNotificationID();
+    _initializeNotifications();
     //BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(widget.orderId!);
     super.initState();
+  }
+  void _initializeNotifications() {
+    _firebaseNotifications.initNotifications();
+
+    // Set up the callback to refresh orders when a notification is received
+    _firebaseNotifications.onOrderStatusChanged = (orderId) {
+      if (mounted) {
+        setState(() {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AcceptedOneOrderDetails(),
+            ),
+          ).then((_) {
+            // This callback is executed when returning to the previous screen
+            // You can trigger a refresh here if needed
+            const Center(child: CupertinoActivityIndicator());
+            setState(() {
+              BlocProvider.of<OrdersCubit>(context).getOneAcceptedOrder(theOrderID!); // Refetch data
+            });
+          });
+        });
+      }
+    };
   }
 
   Future<void> determineOrderID() async {

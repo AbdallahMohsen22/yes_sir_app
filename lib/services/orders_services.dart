@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/models/one_available_order.dart';
 import 'dart:convert';
 import '../models/all_orders_model.dart';
 import '../models/one_order_model.dart';
@@ -47,7 +48,7 @@ Future<OneOrderModel> fetchOrder(int orderID) async {
 }
 
 ///Workers
-Future<OneOrderModel> fetchAvailableOrder(int orderID) async {
+Future<OneAvailableOrderModel> fetchAvailableOrder(int orderID) async {
   String? token;
   await SharedPreferences.getInstance().then((value) {
     token = value.getString("token");
@@ -60,7 +61,7 @@ Future<OneOrderModel> fetchAvailableOrder(int orderID) async {
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
     log("Available order ==>> ${jsonResponse}");
-    return OneOrderModel.fromJson(jsonResponse);
+    return OneAvailableOrderModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load order===>>${response.body}");
   }

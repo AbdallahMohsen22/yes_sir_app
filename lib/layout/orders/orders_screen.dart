@@ -24,6 +24,7 @@ class OrdersScreen extends StatefulWidget {
 class _OrdersScreenState extends State<OrdersScreen> {
   late Future<AllOrdersModel> futureOrders;
   final FirebaseNotifications _firebaseNotifications = FirebaseNotifications();
+  final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
 
   @override
   void initState() {
@@ -32,27 +33,22 @@ class _OrdersScreenState extends State<OrdersScreen> {
     futureOrders = fetchAllOrders(); // استدعاء خدمة جلب الطلبات
     log("token===>>$token");
   }
+  void _loadOrders() {
+    setState(() {
+      futureOrders = fetchAllOrders();
+    });
+  }
+
   void _initializeNotifications() {
     _firebaseNotifications.initNotifications();
 
     // Set up the callback to refresh orders when a notification is received
     _firebaseNotifications.onOrderStatusChanged = (orderId) {
       if (mounted) {
-        setState(() {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const OrdersScreen(),
-            ),
-          ).then((_) {
-            // This callback is executed when returning to the previous screen
-            // You can trigger a refresh here if needed
-            const Center(child: CupertinoActivityIndicator());
-            setState(() {
-              futureOrders =fetchAllOrders(); // Refetch data
-            });
-          });
-        });
+        // Trigger the refresh indicator animation
+        _refreshIndicatorKey.currentState?.show();
+        // Then load new data
+        _loadOrders();
       }
     };
   }
@@ -83,7 +79,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () { return futureOrders = fetchAllOrders(); },
+        key: _refreshIndicatorKey,
+        onRefresh: () async {
+          _loadOrders();
+          // Wait a bit to allow the refresh indicator to show
+          await Future.delayed(const Duration(milliseconds: 500));
+        },
         backgroundColor: kMainColor,
         color: Colors.white,
         child: FutureBuilder<AllOrdersModel>(

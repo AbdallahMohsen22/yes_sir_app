@@ -56,7 +56,7 @@ final class GetOneOrderFaluire extends OrdersState {
 final class GetOneAvailableOrderLoading extends OrdersState {}
 
 final class GetOneAvailableOrderSuccess extends OrdersState {
-  final OneOrderModel order;
+  final OneAvailableOrderModel order;
   GetOneAvailableOrderSuccess(this.order);
 }
 

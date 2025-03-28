@@ -113,8 +113,7 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
             child: CupertinoActivityIndicator(),
           );
         } else if (state is GetOneAvailableOrderSuccess) {
-          final order = state.order.data?.order;
-          final orderModel = state.order.data;
+          final order = state.order.data;
           return Scaffold(
             appBar: AppBar(
               backgroundColor: worker==true ? kMainColorWorker : kMainColor,
