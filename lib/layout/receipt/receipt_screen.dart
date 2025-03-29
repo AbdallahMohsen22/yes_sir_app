@@ -74,7 +74,7 @@ class ReceiptScreen extends StatelessWidget {
                 _buildRow(AppLocalizations.of(context).translate("client_name"), orderModel.order!.client?.name ?? 'N/A'),
                 _buildRow(AppLocalizations.of(context).translate("phone_number"), orderModel.order!.client?.phone ?? 'N/A'),
                 _buildRow(AppLocalizations.of(context).translate("customer_area"), "${orderModel.order!.realAddress ?? ''} - ${language=="en" ? orderModel.order!.city!.titleEn ??'' : orderModel.order!.city!.titleAr ?? ''}"),
-                //_buildRow(AppLocalizations.of(context).translate("order_payed"), order.createdAt ?? 'N/A'),
+                _buildRow(AppLocalizations.of(context).translate("order_payed"), orderModel.order!.status=="finished_and_pay_cach" ? AppLocalizations.of(context).translate("finished_and_pay_cach") : AppLocalizations.of(context).translate("finished_and_pay_online")),
                 // _buildRow(AppLocalizations.of(context).translate("date_of_worker_arrival"), order.arrivalDate ?? 'N/A'),
                 _buildRow(AppLocalizations.of(context).translate("receipt_number"), orderModel.order!.id.toString()),
               ],

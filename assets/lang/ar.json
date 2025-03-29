@@ -186,6 +186,7 @@
     "select country": "اختر الدولة",
     "select city": "اختر المدينة",
     "city": "المدينة",
+    "order_payed": "طريقة الدفع",
     "get_started": "ابدأ",
     "forgot password?": "هل نسيت كلمة السر؟",
     "keep sign in": "الاحتفاظ بتسجيل الدخول",

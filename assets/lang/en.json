@@ -188,6 +188,7 @@
     "select country": "Select Country",
     "select city": "Select City",
     "city": "City",
+    "order_payed": "Order Payed",
     "get_started": "GET STARTED",
     "forgot password?": "Forgot Password?",
     "keep sign in": "Keep me signed in",
