@@ -70,12 +70,12 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
             ),
           ),
         ),
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back_ios),
-        //   onPressed: () {
-        //     navigateTo(context, const RootView());
-        //   },
-        // ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
+        ),
       ),
       body: BlocProvider(
         create: (context) => AboutUsCubit()..getAboutUs(),

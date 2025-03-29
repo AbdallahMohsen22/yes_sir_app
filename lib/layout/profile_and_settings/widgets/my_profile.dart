@@ -501,53 +501,53 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               ],
 
                               /// Country Dropdown
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: Colors.white,
-                                ),
-                                child: DropdownButtonFormField<CountryData>(
-                                  value: _selectedCountry,
-                                  decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).translate("select country"),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(20),
-                                      borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                                    ),
-                                    //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
-                                  ),
-                                  items: _countries.map((CountryData? country) {
-                                    return DropdownMenuItem<CountryData>(
-                                      value: country,
-                                      child: Text(country?.title_ar ?? ''),
-                                    );
-                                  }).toList(),
-                                  onChanged: (CountryData? newValue) {
-                                    setState(() {
-                                      _selectedCountry = newValue;
-                                      _selectedCity = null; // Reset selected city when country changes
-                                      if (newValue != null) {
-                                        _fetchCities(newValue.id!);
-                                      }
-                                    });
-                                  },
-                                  validator: (value) {
-                                    if (value == null) {
-                                      return 'Please select a country';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 20.0),
+                              // Container(
+                              //   decoration: BoxDecoration(
+                              //     borderRadius: BorderRadius.circular(12),
+                              //     color: Colors.white,
+                              //   ),
+                              //   child: DropdownButtonFormField<CountryData>(
+                              //     value: _selectedCountry,
+                              //     decoration: InputDecoration(
+                              //       labelText: AppLocalizations.of(context).translate("select country"),
+                              //       border: OutlineInputBorder(
+                              //         borderRadius: BorderRadius.circular(12),
+                              //         borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                              //       ),
+                              //       enabledBorder: OutlineInputBorder(
+                              //         borderRadius: BorderRadius.circular(12),
+                              //         borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                              //       ),
+                              //       focusedBorder: OutlineInputBorder(
+                              //         borderRadius: BorderRadius.circular(20),
+                              //         borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                              //       ),
+                              //       //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                              //     ),
+                              //     items: _countries.map((CountryData? country) {
+                              //       return DropdownMenuItem<CountryData>(
+                              //         value: country,
+                              //         child: Text(country?.title_ar ?? ''),
+                              //       );
+                              //     }).toList(),
+                              //     onChanged: (CountryData? newValue) {
+                              //       setState(() {
+                              //         _selectedCountry = newValue;
+                              //         _selectedCity = null; // Reset selected city when country changes
+                              //         if (newValue != null) {
+                              //           _fetchCities(newValue.id!);
+                              //         }
+                              //       });
+                              //     },
+                              //     validator: (value) {
+                              //       if (value == null) {
+                              //         return 'Please select a country';
+                              //       }
+                              //       return null;
+                              //     },
+                              //   ),
+                              // ),
+                              // const SizedBox(height: 20.0),
 
                               /// City Dropdown
                               Container(
@@ -763,7 +763,6 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: kSecondaryColor,
           title: Text(AppLocalizations.of(context).translate("success")),
           content: Text(AppLocalizations.of(context).translate("profile update success")),
           actions: <Widget>[

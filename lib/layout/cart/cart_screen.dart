@@ -11,6 +11,7 @@ import '../Auth/login.dart';
 import '../Auth/register.dart';
 import 'package:provider/provider.dart';
 import '../reservation_details/reservation_details.dart';
+import '../root_view.dart';
 
 
 class CartScreen extends StatefulWidget {
@@ -39,12 +40,12 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ),
         ),
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back_ios),
-        //   onPressed: () {
-        //     navigateTo(context, const RootView());
-        //   },
-        // ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
+        ),
       ),
       body: token != null
           ? cartProvider.getCartItems.isEmpty

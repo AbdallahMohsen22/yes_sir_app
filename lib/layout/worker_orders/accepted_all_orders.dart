@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:yes_sir/services/orders_services.dart';
+import 'package:yes_sir/shared/shared/Network/firebase_notifications.dart';
 import 'package:yes_sir/shared/shared/components/components.dart';
 import '../../models/all_orders_model.dart';
 import '../../shared/shared/app_localization.dart';
@@ -23,10 +24,13 @@ class AcceptedAllOrders extends StatefulWidget {
 
 class _AcceptedAllOrdersState extends State<AcceptedAllOrders> {
   late Future<AllOrdersModel> futureOrders;
+  final FirebaseNotifications _firebaseNotifications = FirebaseNotifications();
+  final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
 
   @override
   void initState() {
     super.initState();
+    _initializeNotifications();
     fetchData(); // استدعاءالطلبات المقبولة
     log("token===>>$token");
   }
@@ -41,6 +45,19 @@ class _AcceptedAllOrdersState extends State<AcceptedAllOrders> {
     setState(() {
       futureOrders = fetchAcceptedOrdersWorker(); // Fetch the latest data
     });
+  }
+  void _initializeNotifications() {
+    _firebaseNotifications.initNotifications();
+
+    // Set up the callback to refresh orders when a notification is received
+    _firebaseNotifications.onOrderStatusChanged = (orderId) {
+      if (mounted) {
+        // Trigger the refresh indicator animation
+        _refreshIndicatorKey.currentState?.show();
+        // Then load new data
+        fetchData();
+      }
+    };
   }
 
   @override
@@ -68,7 +85,12 @@ class _AcceptedAllOrdersState extends State<AcceptedAllOrders> {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () { return fetchAcceptedOrdersWorker(); },
+        key: _refreshIndicatorKey,
+        onRefresh: () async {
+          fetchData();
+          // Wait a bit to allow the refresh indicator to show
+          await Future.delayed(const Duration(milliseconds: 500));
+        },
         backgroundColor: kMainColor,
         color: Colors.white,
         child: FutureBuilder<AllOrdersModel>(

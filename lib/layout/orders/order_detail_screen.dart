@@ -21,6 +21,7 @@ import '../../cubits/cancel_order_cubit/cancel_order_cubit.dart';
 import '../../cubits/cancel_order_cubit/cancel_order_state.dart';
 import '../../cubits/orders_cubit/orders_cubit.dart';
 import '../../services/orders_services.dart';
+import '../../shared/shared/Network/firebase_notifications.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../../shared/shared/shared_constants.dart';
@@ -39,13 +40,35 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   bool? isOrderDeleted;
   String? orderTybe;
   int? theOrderID;
+  final FirebaseNotifications _firebaseNotifications = FirebaseNotifications();
+  final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
 
   @override
   void initState() {
     determineOrderID();
+    _initializeNotifications();
     isOrderDeleted = false;
     removeOrderNotificationID();
     super.initState();
+  }
+  void _loadOrders() {
+    setState(() {
+      BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
+    });
+  }
+
+  void _initializeNotifications() {
+    _firebaseNotifications.initNotifications();
+
+    // Set up the callback to refresh orders when a notification is received
+    _firebaseNotifications.onOrderStatusChanged = (orderId) {
+      if (mounted) {
+        // Trigger the refresh indicator animation
+        _refreshIndicatorKey.currentState?.show();
+        // Then load new data
+        _loadOrders();
+      }
+    };
   }
 
   Future<void> determineOrderID() async {
@@ -157,7 +180,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ),
             ),
             body: RefreshIndicator(
-              onRefresh: () { return BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!); },
+              key: _refreshIndicatorKey,
+              onRefresh: () async {
+                _loadOrders;
+                // Wait a bit to allow the refresh indicator to show
+                await Future.delayed(const Duration(milliseconds: 500));
+              },
               backgroundColor: kMainColor,
               color: Colors.white,
               child: SingleChildScrollView(

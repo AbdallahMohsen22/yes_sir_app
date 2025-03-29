@@ -11,6 +11,7 @@ import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
 import '../Auth/register.dart';
+import '../root_view.dart';
 import 'order_detail_screen.dart';
 import 'package:intl/intl.dart';
 
@@ -62,12 +63,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kMainColor,
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back_ios),
-        //   onPressed: () {
-        //     navigateTo(context, const RootView());
-        //   },
-        // ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
+        ),
         title: Text(
           AppLocalizations.of(context).translate("orders"),
           style: GoogleFonts.lato(
@@ -209,7 +210,7 @@ class OrderItem extends StatelessWidget {
         );
       },
       child: Card(
-        color: kSecondaryColor.withOpacity(.5),
+        color: Colors.white.withOpacity(.9),
         margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),

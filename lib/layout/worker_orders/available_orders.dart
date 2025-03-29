@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:yes_sir/layout/root_view.dart';
 import 'package:yes_sir/models/available_orders_model.dart';
 import 'package:yes_sir/services/available_orders_service.dart';
+import 'package:yes_sir/shared/shared/Network/firebase_notifications.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
 import 'package:yes_sir/shared/shared/components/components.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
@@ -23,13 +24,37 @@ class AvailableOrders extends StatefulWidget {
 
 class _AvailableOrdersState extends State<AvailableOrders> {
   late Future<AvailableOrdersModel> futureOrders;
+  final FirebaseNotifications _firebaseNotifications = FirebaseNotifications();
+  final GlobalKey<RefreshIndicatorState> _refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
 
   @override
   void initState() {
     super.initState();
+    _initializeNotifications();
     futureOrders = fetchAvailableOrders(); // استدعاء خدمة جلب الطلبات
     log("token===>>$token");
   }
+
+  void _loadOrders() {
+    setState(() {
+      futureOrders = fetchAvailableOrders();
+    });
+  }
+
+  void _initializeNotifications() {
+    _firebaseNotifications.initNotifications();
+
+    // Set up the callback to refresh orders when a notification is received
+    _firebaseNotifications.onOrderStatusChanged = (orderId) {
+      if (mounted) {
+        // Trigger the refresh indicator animation
+        _refreshIndicatorKey.currentState?.show();
+        // Then load new data
+        _loadOrders();
+      }
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
@@ -55,7 +80,12 @@ class _AvailableOrdersState extends State<AvailableOrders> {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () { return fetchAvailableOrders(); },
+        key: _refreshIndicatorKey,
+        onRefresh: () async {
+          _loadOrders();
+          // Wait a bit to allow the refresh indicator to show
+          await Future.delayed(const Duration(milliseconds: 500));
+        },
         backgroundColor: kMainColor,
         color: Colors.white,
         child: FutureBuilder<AvailableOrdersModel>(

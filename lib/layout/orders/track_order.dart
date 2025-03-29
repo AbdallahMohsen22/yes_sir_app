@@ -8,21 +8,11 @@ import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 
 class TrackOrderView extends StatelessWidget {
-  final Data orderModel; // Add this line to accept the order object
-  TrackOrderView({super.key, required this.orderModel});
+  final Data orderModel;
+  final List<String> statusTexts;
 
-  late final List<String> statusTexts;
-
-  void _initStatusTexts(BuildContext context) {
-    statusTexts = [
-      AppLocalizations.of(context).translate("pending"),
-      AppLocalizations.of(context).translate("accepted"),
-      AppLocalizations.of(context).translate("start"),
-      AppLocalizations.of(context).translate("end"),
-      AppLocalizations.of(context).translate("finished"),
-      orderModel.order?.status =="finished_and_pay_cach" ?AppLocalizations.of(context).translate("finished_and_pay_cach") : AppLocalizations.of(context).translate("finished_and_pay_online"),
-    ];
-  }
+  TrackOrderView({super.key, required this.orderModel}) :
+        statusTexts = []; // Initialize with empty list, will be set in build
 
   int _getStatusIndex(String status) {
     switch (status) {
@@ -47,8 +37,18 @@ class TrackOrderView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    _initStatusTexts(context);
-    //final height = MediaQuery.of(context).size.height;
+    // Initialize statusTexts here instead of in a separate method
+    final localizedStatusTexts = [
+      AppLocalizations.of(context).translate("pending"),
+      AppLocalizations.of(context).translate("accepted"),
+      AppLocalizations.of(context).translate("start"),
+      AppLocalizations.of(context).translate("end"),
+      AppLocalizations.of(context).translate("finished"),
+      orderModel.order?.status == "finished_and_pay_cach"
+          ? AppLocalizations.of(context).translate("finished_and_pay_cach")
+          : AppLocalizations.of(context).translate("finished_and_pay_online"),
+    ];
+
     final statusIndex = _getStatusIndex(orderModel.order!.status!);
 
     return Scaffold(
@@ -74,31 +74,32 @@ class TrackOrderView extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
               ),
-              padding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Column(
-                children: List.generate(statusTexts.length, (index) {
+                children: List.generate(localizedStatusTexts.length, (index) {
                   return TimeLineWidget(
                     isFirst: index == 0,
-                    isLast: index == statusTexts.length - 1,
+                    isLast: index == localizedStatusTexts.length - 1,
                     isPast: index <= statusIndex,
-                    eventText: statusTexts[index],
+                    eventText: localizedStatusTexts[index],
                   );
                 }),
               ),
             ),
-            SizedBox(height: 10.h,),
-            (client == true && (orderModel.order!.status == "finished_and_pay_cach" || orderModel.order!.status == "finished_and_pay_online")) ? defaultButton(
-              function: (){
-                  Navigator.push(
+            SizedBox(height: 10.h),
+            (client == true && (orderModel.order!.status == "finished_and_pay_cach" ||
+                orderModel.order!.status == "finished_and_pay_online"))
+                ? defaultButton(
+              function: () {
+                Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => ReceiptScreen(orderModel: orderModel), // Pass the order object
-                    ),
-                  );
-                },
+                    builder: (context) => ReceiptScreen(orderModel: orderModel),
+                ));
+              },
               text: AppLocalizations.of(context).translate("view_receipt"),
-            ) : Container(),
+            )
+                : Container(),
           ],
         ),
       ),
