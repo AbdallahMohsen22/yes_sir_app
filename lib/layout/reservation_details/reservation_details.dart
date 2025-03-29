@@ -33,6 +33,7 @@ class ReservationDetails extends StatefulWidget {
 }
 
 class _ReservationDetailsState extends State<ReservationDetails> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   TextEditingController addressController = TextEditingController();
   TextEditingController dateController = TextEditingController();
   TextEditingController timeController = TextEditingController();
@@ -221,270 +222,294 @@ class _ReservationDetailsState extends State<ReservationDetails> {
           return SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var tradeId in groupedServices.keys)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var tradeId in groupedServices.keys)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Text(
+                          //   AppLocalizations.of(context).translate("trade") + " $tradeId",
+                          //   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          // ),
+                          //const SizedBox(height: 8),
+                          for (var item in groupedServices[tradeId]!)
+                            ServiceItem(
+                              serviceName: language== "en" ? item.data?.titleEn ?? "": item.data?.titleAr ?? "",
+                              price: item.data!.price ?? 0,
+                              quantity: item.data!.quantity ?? 0,
+                              // onQuantityChanged: (quantity) {
+                              //   cartProvider.updateQuantity(
+                              //     serviceId: item.data!.id.toString(),
+                              //     quantity: quantity,
+                              //   );
+                              // },
+                            ),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+
+                    Text(
+                      AppLocalizations.of(context).translate("order details"),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 16),
+
+                    ///add address
+                    Text(
+                      "*${AppLocalizations.of(context).translate("address")}",
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
                       children: [
-                        // Text(
-                        //   AppLocalizations.of(context).translate("trade") + " $tradeId",
-                        //   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        // ),
-                        //const SizedBox(height: 8),
-                        for (var item in groupedServices[tradeId]!)
-                          ServiceItem(
-                            serviceName: language== "en" ? item.data?.titleEn ?? "": item.data?.titleAr ?? "",
-                            price: item.data!.price ?? 0,
-                            quantity: item.data!.quantity ?? 0,
-                            // onQuantityChanged: (quantity) {
-                            //   cartProvider.updateQuantity(
-                            //     serviceId: item.data!.id.toString(),
-                            //     quantity: quantity,
-                            //   );
-                            // },
+                        Expanded(
+                          flex: 4,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              color: const Color(0xFFE8EFF3),
+                            ),
+                            child: defaultFormField(
+                              fillColor: Colors.white,
+                              controller: addressController,
+                              type: TextInputType.name,
+                              validate: (String? value) {
+                                if (value!.isEmpty) {
+                                  return 'please enter your address';
+                                }
+                                return null;
+                              },
+                              label: AppLocalizations.of(context).translate("add_address"),
+                               prefix: Icons.location_city_outlined,
+                            ),
                           ),
-                        const SizedBox(height: 16),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                            onPressed: _getCurrentLocation,
+                            icon: const Icon(Icons.location_on,size: 30,color: Colors.blue,),
+                        ),
                       ],
                     ),
+                    const SizedBox(height: 25),
 
-                  Text(
-                    AppLocalizations.of(context).translate("order details"),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 16),
-
-                  ///add address
-                  Text(
-                     AppLocalizations.of(context).translate("address"),
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 4,
-                        child: TextField(
-                          controller: addressController,
-                          decoration:  InputDecoration(
-                            border: const OutlineInputBorder(),
-                            hintText: AppLocalizations.of(context).translate("add_address"),
+                    /// City Dropdown
+                    Text(
+                      "*${AppLocalizations.of(context).translate("city")}",
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.white,
+                      ),
+                      child: DropdownButtonFormField<CityData>(
+                        value: _selectedCity, // Initial value
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).translate("select city"),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Colors.grey),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Colors.black),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: const BorderSide(color: Colors.blue, width: 2),
                           ),
                         ),
+                        items: _cities.map((CityData city) {
+                          return DropdownMenuItem<CityData>(
+                            value: city,
+                            child: Text(city.title_ar ?? ''),
+                          );
+                        }).toList(),
+                        onChanged: (CityData? newValue) {
+                          setState(() {
+                            _selectedCity = newValue;
+                          });
+                        },
+                        validator: (value) {
+                          if (value == null) {
+                            return 'Please select a city';
+                          }
+                          return null;
+                        },
                       ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                          onPressed: _getCurrentLocation,
-                          icon: const Icon(Icons.location_on,size: 30,color: Colors.blue,),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 25),
-
-                  /// City Dropdown
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: Colors.white,
                     ),
-                    child: DropdownButtonFormField<CityData>(
-                      value: _selectedCity, // Initial value
+                    const SizedBox(height: 16),
+
+                    ///arrival_date
+                    Text(
+                      "*${AppLocalizations.of(context).translate("arrival_date")}",
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: dateController,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).translate("select city"),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.grey),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.grey),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: const BorderSide(color: Colors.blue, width: 2),
+                        border: const OutlineInputBorder(),
+                        hintText: AppLocalizations.of(context).translate("enter_date"),
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.calendar_today),
+                          onPressed: () => _selectDate(context),
                         ),
                       ),
-                      items: _cities.map((CityData city) {
-                        return DropdownMenuItem<CityData>(
-                          value: city,
-                          child: Text(city.title_ar ?? ''),
-                        );
-                      }).toList(),
-                      onChanged: (CityData? newValue) {
+                      readOnly: true,
+                    ),
+                    const SizedBox(height: 16),
+
+                    ///arrival time
+                    Text(
+                      "*${AppLocalizations.of(context).translate("arrival_time")}",
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: timeController,
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        hintText: AppLocalizations.of(context).translate("enter_time"),
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.access_time),
+                          onPressed: () => _selectTime(context),
+                        ),
+                      ),
+                      readOnly: true,
+                    ),
+                    const SizedBox(height: 16),
+
+                    ///Notes
+                    Text(
+                       AppLocalizations.of(context).translate("details"),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: noteController,
+                      decoration:  InputDecoration(
+                        border: const OutlineInputBorder(),
+                        hintText: AppLocalizations.of(context).translate("add_details"),
+                      ),
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 16),
+
+                    CheckboxListTile(
+                      title: Text(AppLocalizations.of(context).translate("can_add_product")),
+                      value: _canAddProduct,
+                      onChanged: (value) {
                         setState(() {
-                          _selectedCity = newValue;
+                          _canAddProduct = value ?? false;
                         });
                       },
-                      validator: (value) {
-                        if (value == null) {
-                          return 'Please select a city';
-                        }
-                        return null;
-                      },
+                      activeColor: kMainColor,
                     ),
-                  ),
-                  const SizedBox(height: 16),
+                    // CheckboxListTile(
+                    //   title: Text(AppLocalizations.of(context).translate("add_to_report")),
+                    //   value: _addToReport,
+                    //   onChanged: (value) {
+                    //     setState(() {
+                    //       _addToReport = value ?? false;
+                    //     });
+                    //   },
+                    //   activeColor: kMainColor,
+                    // ),
+                    const SizedBox(height: 16),
 
-                  ///arrival_date
-                  Text(
-                    AppLocalizations.of(context).translate("arrival_date"),
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: dateController,
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(),
-                      hintText: AppLocalizations.of(context).translate("enter_date"),
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.calendar_today),
-                        onPressed: () => _selectDate(context),
-                      ),
+                    /// Photo Upload Section
+                    Text(
+                      AppLocalizations.of(context).translate("upload_photo"),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
-                    readOnly: true,
-                  ),
-                  const SizedBox(height: 16),
-
-                  ///arrival time
-                  Text(
-                    AppLocalizations.of(context).translate("arrival_time"),
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: timeController,
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(),
-                      hintText: AppLocalizations.of(context).translate("enter_time"),
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.access_time),
-                        onPressed: () => _selectTime(context),
-                      ),
-                    ),
-                    readOnly: true,
-                  ),
-                  const SizedBox(height: 16),
-
-                  ///Notes
-                  Text(
-                     AppLocalizations.of(context).translate("details"),
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: noteController,
-                    decoration:  InputDecoration(
-                      border: const OutlineInputBorder(),
-                      hintText: AppLocalizations.of(context).translate("add_details"),
-                    ),
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: 16),
-
-                  CheckboxListTile(
-                    title: Text(AppLocalizations.of(context).translate("can_add_product")),
-                    value: _canAddProduct,
-                    onChanged: (value) {
-                      setState(() {
-                        _canAddProduct = value ?? false;
-                      });
-                    },
-                    activeColor: kMainColor,
-                  ),
-                  // CheckboxListTile(
-                  //   title: Text(AppLocalizations.of(context).translate("add_to_report")),
-                  //   value: _addToReport,
-                  //   onChanged: (value) {
-                  //     setState(() {
-                  //       _addToReport = value ?? false;
-                  //     });
-                  //   },
-                  //   activeColor: kMainColor,
-                  // ),
-                  const SizedBox(height: 16),
-
-                  /// Photo Upload Section
-                  Text(
-                    AppLocalizations.of(context).translate("upload_photo"),
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: GestureDetector(
-                      onTap: _showImagePickerModal, // Trigger the image picker modal
-                      child: Container(
-                        width: 200,
-                        height: 200,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: _selectedImage != null
-                            ? ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.file(
-                            _selectedImage!,
-                            fit: BoxFit.cover,
+                    const SizedBox(height: 8),
+                    Center(
+                      child: GestureDetector(
+                        onTap: _showImagePickerModal, // Trigger the image picker modal
+                        child: Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                        )
-                            : const Icon(
-                          Icons.add_a_photo,
-                          size: 40,
-                          color: Colors.grey,
+                          child: _selectedImage != null
+                              ? ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(
+                              _selectedImage!,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                              : const Icon(
+                            Icons.add_a_photo,
+                            size: 40,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
 
-                  defaultButton(
-                    function: () async {
-                      if (addressController.text.isEmpty ||
-                          dateController.text.isEmpty ||
-                          timeController.text.isEmpty
-                          //|| noteController.text.isEmpty
-                      ) {
-                        Constants.showToast(
-                          msg: 'Please enter all fields',
-                          gravity: ToastGravity.BOTTOM,
-                          color: AppColors.red,
-                        );
-                        return;
-                      }
+                    defaultButton(
+                      function: () async {
+                        if (addressController.text.isEmpty ||
+                            dateController.text.isEmpty ||
+                            timeController.text.isEmpty
+                            //|| noteController.text.isEmpty
+                        ) {
+                          Constants.showToast(
+                            msg: 'Please enter all fields',
+                            gravity: ToastGravity.BOTTOM,
+                            color: AppColors.red,
+                          );
+                          return;
+                        }
 
 
 
-                      // Create orders for each group of services
-                      for (var tradeId in groupedServices.keys) {
-                        final services = groupedServices[tradeId]!;
-                        await context.read<OrderCubit>().makeOrder(
-                          tradeId: tradeId,
-                          note: noteController.text,
-                          photo: _selectedImage,
-                          visitDate: dateController.text,
-                          visitTime: timeController.text,
-                          realAddress: addressController.text,
-                          lat: _latitude ?? latitude!.toString(),
-                          lng: _longitude ?? longitude!.toString(),
-                          cityId: _selectedCity?.id ?? city_id,
-                          canAddProduct: _canAddProduct ? 1 : 0, // Send 1 if selected, 0 if not
-                          addToReport:1,            //_addToReport ? 1 : 0,        // Send 1 if selected, 0 if not
-                          services: services.map((item) => {
-                            "service_id": item.data!.id,
-                            "quantity": item.data!.quantity,
-                          }).toList(),
-                        );
+                        // Create orders for each group of services
+                        for (var tradeId in groupedServices.keys) {
+                          final services = groupedServices[tradeId]!;
 
-                        log("tradeId: $tradeId || services: $services");
-                        log("latitude: $_latitude || longitude: $_longitude");
-                        log("_selectedCity: ${_selectedCity!.id}");
-                      }
-                    },
-                    text: AppLocalizations.of(context).translate("make_order"),
-                  ),
-                ],
+                          await context.read<OrderCubit>().makeOrder(
+                            tradeId: tradeId,
+                            note: noteController.text,
+                            photo: _selectedImage,
+                            visitDate: dateController.text,
+                            visitTime: timeController.text,
+                            realAddress: addressController.text,
+                            lat: _latitude ?? latitude!.toString(),
+                            lng: _longitude ?? longitude!.toString(),
+                            cityId: _selectedCity?.id ?? city_id,
+                            canAddProduct: _canAddProduct ? 1 : 0, // Send 1 if selected, 0 if not
+                            addToReport:1,            //_addToReport ? 1 : 0,        // Send 1 if selected, 0 if not
+                            services: services.map((item) => {
+                              "service_id": item.data!.id,
+                              "quantity": item.data!.quantity,
+                            }).toList(),
+                          );
+
+                          log("tradeId: $tradeId || services: $services");
+                          log("latitude: $_latitude || longitude: $_longitude");
+                          log("_selectedCity: ${_selectedCity!.id}");
+                        }
+                      },
+                      text: AppLocalizations.of(context).translate("make_order"),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
