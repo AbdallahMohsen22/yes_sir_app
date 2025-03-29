@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -221,7 +222,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
           }
           return SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding:  EdgeInsets.symmetric(horizontal: 25.h,vertical: 15.h),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -358,7 +359,9 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     TextField(
                       controller: dateController,
                       decoration: InputDecoration(
-                        border: const OutlineInputBorder(),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
                         hintText: AppLocalizations.of(context).translate("enter_date"),
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.calendar_today),
@@ -378,7 +381,9 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     TextField(
                       controller: timeController,
                       decoration: InputDecoration(
-                        border: const OutlineInputBorder(),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
                         hintText: AppLocalizations.of(context).translate("enter_time"),
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.access_time),
@@ -398,7 +403,9 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                     TextField(
                       controller: noteController,
                       decoration:  InputDecoration(
-                        border: const OutlineInputBorder(),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        ),
                         hintText: AppLocalizations.of(context).translate("add_details"),
                       ),
                       maxLines: 3,

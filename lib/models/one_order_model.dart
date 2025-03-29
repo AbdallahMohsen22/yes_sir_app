@@ -76,6 +76,7 @@ class Order {
   int? addToReport;
   String? endWorkerPhoto;
   dynamic workerNote;
+  City? city; // Added city field
   List<Service>? services;
   List<Log>? logs;
   Worker? worker;
@@ -111,6 +112,7 @@ class Order {
     this.addToReport,
     this.endWorkerPhoto,
     this.workerNote,
+    this.city, // Added to constructor
     this.services,
     this.logs,
     this.worker,
@@ -147,6 +149,7 @@ class Order {
     addToReport = json['add_to_report'];
     endWorkerPhoto = json['end_worker_photo'];
     workerNote = json['worker_note'];
+    city = json['city'] != null ? City.fromJson(json['city']) : null; // Added city parsing
     if (json['services'] != null) {
       services = <Service>[];
       json['services'].forEach((v) {
@@ -199,6 +202,9 @@ class Order {
     data['add_to_report'] = addToReport;
     data['end_worker_photo'] = endWorkerPhoto;
     data['worker_note'] = workerNote;
+    if (city != null) {
+      data['city'] = city!.toJson(); // Added city to JSON
+    }
     if (services != null) {
       data['services'] = services!.map((v) => v.toJson()).toList();
     }
@@ -217,6 +223,45 @@ class Order {
     if (products != null) {
       data['products'] = products!.map((v) => v.toJson()).toList();
     }
+    return data;
+  }
+}
+
+// Added City class
+class City {
+  int? id;
+  String? titleEn;
+  String? titleAr;
+  int? countryId;
+  String? createdAt;
+  String? updatedAt;
+
+  City({
+    this.id,
+    this.titleEn,
+    this.titleAr,
+    this.countryId,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  City.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    titleEn = json['title_en'];
+    titleAr = json['title_ar'];
+    countryId = json['country_id'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['title_en'] = titleEn;
+    data['title_ar'] = titleAr;
+    data['country_id'] = countryId;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
     return data;
   }
 }
@@ -672,6 +717,7 @@ class Tax {
     return data;
   }
 }
+
 class Product {
   int? id;
   int? orderId;
