@@ -111,7 +111,7 @@ class _MapScreenState extends State<MapScreen> {
               onPressed: () {
                 if (_selectedLocation != null) {
                   widget.onLocationSelected(_selectedLocation!);
-                  Navigator.pop(context);
+                  Navigator.pop(context, _selectedLocation!); // Return the selected location
                 }
               },
               style: ButtonStyle(

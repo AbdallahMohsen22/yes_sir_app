@@ -15,6 +15,7 @@ const cancel_order = '/clients/cancel-order/';
 const accept_product = '/clients/orders/accept-product/';
 const reject_product = '/clients/orders/reject-product/';
 const rate_worker = '/clients/rate-worker';
+const get_rates_clients = '/clients/rates';
 
 
 ///Workers
@@ -35,6 +36,7 @@ const approve_worker = 'approve-worker';
 const start_worker = 'start';
 const end_worker = 'end';
 const rate_client = '/workers/rate-client';
+const get_rates_workers = '/workers/rates';
 
 
 const ALLBANNERS = '/all/banners';

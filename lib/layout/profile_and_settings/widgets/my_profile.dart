@@ -123,6 +123,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           gravity: ToastGravity.BOTTOM,
           color: AppColors.green);
     }
+    // Force a rebuild to ensure the new coordinates are used
+    setState(() {});
   }
 
 

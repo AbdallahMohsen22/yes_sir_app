@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/about_us_cubit/about_us_cubit.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/contact_us.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/my_profile.dart';
+import 'package:yes_sir/layout/profile_and_settings/widgets/rates_client.dart';
+import 'package:yes_sir/layout/profile_and_settings/widgets/rates_worker.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/settings_screen.dart';
 import 'package:yes_sir/layout/root_view.dart';
 import 'package:yes_sir/layout/worker_orders/available_orders.dart';
@@ -136,23 +138,23 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                               ) : Container(),
                               worker ==true ?
                               _buildSettingItem(
-                                icon: FontAwesomeIcons.listCheck,
-                                label: AppLocalizations.of(context).translate("available_orders"),
+                                icon: FontAwesomeIcons.solidStar,
+                                label: AppLocalizations.of(context).translate("my_rates"),
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(builder: (context) => const AvailableOrders()),
+                                    MaterialPageRoute(builder: (context) => const RatesWorkerScreen()),
                                   );
                                 },
                               )
                                   :
                               _buildSettingItem(
-                                icon: Icons.shopping_basket_outlined,
-                                label: AppLocalizations.of(context).translate("my orders"),
+                                icon: FontAwesomeIcons.solidStar,
+                                label: AppLocalizations.of(context).translate("my_rates"),
                                 onTap: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(builder: (context) => const OrdersScreen()),
+                                    MaterialPageRoute(builder: (context) => const RatesClientScreen()),
                                   );
                                 },
                               ),
@@ -556,23 +558,23 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                 ) : Container(),
                 worker ==true ?
                 _buildSettingItem(
-                  icon: FontAwesomeIcons.listCheck,
-                  label: AppLocalizations.of(context).translate("available_orders"),
+                  icon: FontAwesomeIcons.solidStar,
+                  label: AppLocalizations.of(context).translate("my_rates"),
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const AvailableOrders()),
+                      MaterialPageRoute(builder: (context) => const RatesWorkerScreen()),
                     );
                   },
                 )
                     :
                 _buildSettingItem(
-                  icon: Icons.shopping_basket_outlined,
-                  label: AppLocalizations.of(context).translate("my orders"),
+                  icon: FontAwesomeIcons.solidStar,
+                  label: AppLocalizations.of(context).translate("my_rates"),
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const OrdersScreen()),
+                      MaterialPageRoute(builder: (context) => const RatesClientScreen()),
                     );
                   },
                 ),
@@ -814,26 +816,27 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                 ),
                 worker ==true ?
                 _buildSettingItem(
-                  icon: FontAwesomeIcons.listCheck,
-                  label: AppLocalizations.of(context).translate("available_orders"),
+                  icon: FontAwesomeIcons.solidStar,
+                  label: AppLocalizations.of(context).translate("my_rates"),
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const AvailableOrders()),
+                      MaterialPageRoute(builder: (context) => const RatesWorkerScreen()),
                     );
                   },
                 )
                     :
                 _buildSettingItem(
-                  icon: Icons.shopping_basket_outlined,
-                  label: AppLocalizations.of(context).translate("my orders"),
+                  icon: FontAwesomeIcons.solidStar,
+                  label: AppLocalizations.of(context).translate("my_rates"),
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const OrdersScreen()),
+                      MaterialPageRoute(builder: (context) => const RatesClientScreen()),
                     );
                   },
                 ),
+
                 // _buildSettingItem(
                 //   icon: Icons.location_on,
                 //   label: AppLocalizations.of(context).translate("my addresses"),
