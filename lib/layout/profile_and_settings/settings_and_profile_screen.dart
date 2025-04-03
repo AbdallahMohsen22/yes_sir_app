@@ -9,13 +9,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/cubits/about_us_cubit/about_us_cubit.dart';
+import 'package:yes_sir/cubits/rates_cubit_client/rates_cubit_client.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/contact_us.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/my_profile.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/rates_client.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/rates_worker.dart';
 import 'package:yes_sir/layout/profile_and_settings/widgets/settings_screen.dart';
 import 'package:yes_sir/layout/root_view.dart';
-import 'package:yes_sir/layout/worker_orders/available_orders.dart';
 import 'package:yes_sir/shared/shared/assets.dart';
 import '../../cubits/cart_cubit/cart_cubit.dart';
 import '../../cubits/profile_cubit/profile_cubit.dart';
@@ -26,7 +26,6 @@ import '../../shared/shared/components/components.dart';
 import '../../shared/shared/constants.dart';
 import '../Auth/login.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../orders/orders_screen.dart';
 
 class SettingsAndProfileScreen extends StatefulWidget {
   const SettingsAndProfileScreen({super.key});
@@ -402,7 +401,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
     required String? wallet,
   }) {
     return Padding(
-      padding:  EdgeInsets.symmetric(horizontal: 5.h,vertical: 5.h),
+      padding: EdgeInsets.symmetric(horizontal: 5.h, vertical: 5.h),
       child: Column(
         children: [
           Stack(
@@ -437,8 +436,8 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
                     if (image != null) {
-                      worker ==true ?
-                      context.read<ProfileCubit>().updateProfileWorker(
+                      worker == true
+                          ? context.read<ProfileCubit>().updateProfileWorker(
                         UserModel(
                           name: name,
                           email: email,
@@ -449,9 +448,9 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                           tradeId: tradeId.toString(),
                           idNumber: idNumber.toString(),
                         ),
-                        image.path,)
-                          :
-                      context.read<ProfileCubit>().updateProfileClient(
+                        image.path,
+                      )
+                          : context.read<ProfileCubit>().updateProfileClient(
                         UserModel(
                           name: name,
                           email: email,
@@ -460,7 +459,8 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                           latitude: lat,
                           longitude: lng,
                         ),
-                        image.path,);
+                        image.path,
+                      );
                     }
                   },
                   child: Container(
@@ -508,6 +508,25 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
               ),
             ),
           ),
+
+          // Add the rating summary here
+          BlocBuilder<RatesCubitClient, RatesStateClient>(
+            builder: (context, state) {
+              if (state is RatesLoaded) {
+                // Calculate average rating
+                final averageRating = state.rates.isNotEmpty
+                    ? state.rates.map((r) => r.rate).reduce((a, b) => a + b) / state.rates.length
+                    : 0.0;
+
+                return RatingSummaryWidget(
+                  averageRating: averageRating,
+                  totalRatings: state.rates.length,
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -530,7 +549,8 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                   ),
                 ),
               ),
-            ],)
+            ],
+          )
         ],
       ),
     );
@@ -1083,6 +1103,49 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
             const Icon(Icons.arrow_forward_ios, color: Colors.black, size: 20),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class RatingSummaryWidget extends StatelessWidget {
+  final double averageRating;
+  final int totalRatings;
+
+  const RatingSummaryWidget({
+    super.key,
+    required this.averageRating,
+    required this.totalRatings,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // Star rating display
+          Row(
+            children: List.generate(5, (index) {
+              return Icon(
+                index < averageRating.floor()
+                    ? Icons.star
+                    : (index < averageRating ? Icons.star_half : Icons.star_border),
+                color: Colors.amber,
+                size: 20,
+              );
+            }),
+          ),
+          const SizedBox(width: 8),
+          // Rating text
+          Text(
+            '${averageRating.toStringAsFixed(1)} (${totalRatings.toString()})',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }

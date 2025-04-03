@@ -25,6 +25,7 @@ class _OnBoarding2State extends State<OnBoarding2> {
     double width = MediaQuery.of(context).size.width;
 
     return Scaffold(
+        backgroundColor: kMainColor,
         body: Stack(
           children: [
             const Image(

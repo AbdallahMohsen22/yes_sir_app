@@ -25,14 +25,15 @@ class _OnBoardingState extends State<OnBoarding> {
     final width = size.width;
 
     return Scaffold(
+      backgroundColor: kMainColor,
         body: Stack(
           children: [
-            const Image(
-              image: AssetImage(AppAssets.splash),
+             Image(
+              image: const AssetImage(AppAssets.splash),
               color: kMainColor,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
+              fit: BoxFit.contain,
+              width: MediaQuery.of(context).size.width,
+              height: MediaQuery.of(context).size.height,
             ),
             Padding(
               padding: EdgeInsets.all(width * 0.05),

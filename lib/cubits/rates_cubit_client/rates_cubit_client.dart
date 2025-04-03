@@ -22,6 +22,7 @@ class RatesCubitClient extends Cubit<RatesStateClient> {
         currentPage: response.currentPage,
         lastPage: response.lastPage,
         nextPageUrl: response.nextPageUrl,
+        //total: response.total,
       ));
     } catch (e,stackTrace) {
       log(stackTrace.toString());

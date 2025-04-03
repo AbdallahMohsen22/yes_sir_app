@@ -19,6 +19,7 @@ import 'package:yes_sir/layout/worker_orders/available_one_order_details.dart';
 import 'package:yes_sir/provider/cart_provider.dart';
 import 'package:yes_sir/services/floating_action_provider.dart';
 import 'package:yes_sir/services/login_controller.dart';
+import 'package:yes_sir/services/rates_repository.dart';
 import 'package:yes_sir/shared/shared/Network/cache_helper.dart';
 import 'package:yes_sir/shared/shared/Network/firebase_notifications.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
@@ -47,6 +48,7 @@ import 'cubits/orders_cubit/orders_cubit.dart';
 import 'cubits/pay_online_cubit/pay_online_cubit.dart';
 import 'cubits/products_cubit/products_cubit.dart';
 import 'cubits/profile_cubit/profile_cubit.dart';
+import 'cubits/rates_cubit_client/rates_cubit_client.dart';
 import 'cubits/request_product_worker/request_product_cubit.dart';
 import 'cubits/search_cubit/search_cubit.dart';
 import 'cubits/theme_cubit/theme_cubit.dart';
@@ -145,7 +147,7 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => AcceptOrRejectProductCubit(Dio())),
             BlocProvider(create: (context) => RequestProductCubit(Dio())),
             BlocProvider(create: (context) => OrderCubit(Dio())),
-            BlocProvider(create: (context) => FavoritesCubit()),
+            BlocProvider(create: (context) => RatesCubitClient(repository: RatesRepository(dio: Dio()),)..fetchInitialRates()),
             BlocProvider(create: (context) => ChatCubit()),
             BlocProvider(create: (context) => NotisCubit()),
             BlocProvider(create: (context) => NotisCubitWorker()),

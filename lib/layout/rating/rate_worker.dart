@@ -29,11 +29,11 @@ class _RateWorkerDialogState extends State<RateWorkerDialog> {
     return BlocProvider(
       create: (context) => RateCubit(Dio()),
       child: AlertDialog(
-        title: const Text('Rate Worker'),
+        title:  Text(AppLocalizations.of(context).translate("rate_worker")),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('How would you rate this Worker?'),
+            Text(AppLocalizations.of(context).translate("How would you rate this worker?")),
             const SizedBox(height: 10),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -56,9 +56,9 @@ class _RateWorkerDialogState extends State<RateWorkerDialog> {
             const SizedBox(height: 10),
             TextField(
               controller: _commentController,
-              decoration: const InputDecoration(
-                labelText: 'Comment',
-                border: OutlineInputBorder(),
+              decoration:  InputDecoration(
+                labelText: AppLocalizations.of(context).translate("comment"),
+                border: const OutlineInputBorder(),
               ),
               maxLines: 3,
             ),
@@ -69,7 +69,7 @@ class _RateWorkerDialogState extends State<RateWorkerDialog> {
             onPressed: () {
               Navigator.of(context).pop();
             },
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context).translate("cancel")),
           ),
           BlocConsumer<RateCubit, RateState>(
             listener: (context, state) {
@@ -86,7 +86,7 @@ class _RateWorkerDialogState extends State<RateWorkerDialog> {
               } else if (state is RateWorkerFailure) {
 
                 Constants.showToast(
-                  msg: "Try again later",
+                  msg: AppLocalizations.of(context).translate("try_again_later"),
                   gravity: ToastGravity.BOTTOM,
                   color: AppColors.red,
                 );
@@ -102,7 +102,7 @@ class _RateWorkerDialogState extends State<RateWorkerDialog> {
                   if (_rating == 0) {
                     // Show validation message if rating is 0
                     Constants.showToast(
-                      msg: AppLocalizations.of(context).translate("please_select_a_rating_before_submitting"),
+                      msg: AppLocalizations.of(context).translate("Please select a rating before submitting."),
                       gravity: ToastGravity.BOTTOM,
                       color: AppColors.red,
                     );
@@ -117,7 +117,7 @@ class _RateWorkerDialogState extends State<RateWorkerDialog> {
                   }
                 },
 
-                child: const Text('Submit'),
+                child: Text(AppLocalizations.of(context).translate("submit")),
               );
             },
           ),

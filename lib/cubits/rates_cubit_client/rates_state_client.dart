@@ -21,6 +21,7 @@ class RatesLoaded extends RatesStateClient {
   final String? nextPageUrl;
   final bool isLoadingMore;
   final String? errorMessage;
+  final int? total;
 
   const RatesLoaded({
     required this.rates,
@@ -29,11 +30,13 @@ class RatesLoaded extends RatesStateClient {
     this.nextPageUrl,
     this.isLoadingMore = false,
     this.errorMessage,
+    this.total,
   });
 
   RatesLoaded copyWith({
     List<Rate>? rates,
     int? currentPage,
+    int? total,
     int? lastPage,
     String? nextPageUrl,
     bool? isLoadingMore,
@@ -46,6 +49,7 @@ class RatesLoaded extends RatesStateClient {
       nextPageUrl: nextPageUrl ?? this.nextPageUrl,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       errorMessage: errorMessage ?? this.errorMessage,
+      total: total ?? this.total
     );
   }
 
@@ -53,6 +57,7 @@ class RatesLoaded extends RatesStateClient {
   List<Object> get props => [
     rates,
     currentPage,
+    total ?? 0,
     lastPage,
     isLoadingMore,
     errorMessage ?? '',

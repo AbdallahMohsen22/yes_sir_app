@@ -3,7 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:yes_sir/cubits/rates_cubit_worker/rates_cubit_worker.dart';
+import 'package:yes_sir/layout/Auth/login.dart';
+import 'package:yes_sir/layout/Auth/register.dart';
 import 'package:yes_sir/models/rates_model.dart';
 import 'package:yes_sir/services/rates_repository.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
@@ -48,7 +51,12 @@ class _RatesWorkerScreenState extends State<RatesWorkerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    final screenSize = MediaQuery.of(context).size;
+    final screenHeight = screenSize.height;
+    final screenWidth = screenSize.width;
+
+    return token != null ?
+    BlocProvider(
       create: (context) => RatesCubitWorker(
         repository: RatesRepository(dio: dio),
       )..fetchInitialRates(),
@@ -58,13 +66,7 @@ class _RatesWorkerScreenState extends State<RatesWorkerScreen> {
           title: Text(AppLocalizations.of(context).translate("my_rates")),
         ),
         body: BlocConsumer<RatesCubitWorker, RatesStateWorker>(
-          listener: (context, state) {
-            if (state is RatesError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message)),
-              );
-            }
-          },
+          listener: (context, state) {},
           builder: (context, state) {
             if (state is RatesInitial || state is RatesLoading) {
               return const Center(child: CupertinoActivityIndicator());
@@ -95,25 +97,110 @@ class _RatesWorkerScreenState extends State<RatesWorkerScreen> {
                   },
                 ),
               );
-            } else if (state is RatesError) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(state.message),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        context.read<RatesCubitWorker>().fetchInitialRates();
-                      },
-                      child:  Text(AppLocalizations.of(context).translate('retry')),
-                    ),
-                  ],
+            } else if (token == null) {
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      defaultButton(
+                        height: screenHeight * 0.059,
+                        width: screenWidth * 0.5,
+                        function: () async {
+                          navigateTo(context, const ShopLoginScreen());
+                        },
+                        text: AppLocalizations.of(context)
+                            .translate("login"),
+                        isUpperCase: true,
+                      ),
+                      SizedBox(height: screenHeight * 0.015),
+                      SizedBox(
+                        width: screenWidth * 0.5,
+                        height: screenHeight * 0.055,
+                        child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border:
+                              Border.all(color: kMainColor),
+                              borderRadius: BorderRadius.circular(
+                                  CupertinoContextMenu
+                                      .kOpenBorderRadius),
+                            ),
+                            child: TextButton(
+                                onPressed: () {
+                                  navigateTo(context, const ShopRegisterScreen());
+                                },
+                                child: FittedBox(
+                                  fit: BoxFit.fill,
+                                  child: Text(
+                                    AppLocalizations.of(context).translate("create account"),
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          color: kMainColor,
+                                          fontSize: screenWidth * 0.04,
+                                          fontWeight: FontWeight.w900),
+                                    ),
+                                  ),
+                                ))
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }
             return const SizedBox.shrink();
           },
+        ),
+      ),
+    ):
+    Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            defaultButton(
+              height: screenHeight * 0.059,
+              width: screenWidth * 0.5,
+              function: () async {
+                navigateTo(context, const ShopLoginScreen());
+              },
+              text: AppLocalizations.of(context)
+                  .translate("login"),
+              isUpperCase: true,
+            ),
+            SizedBox(height: screenHeight * 0.015),
+            SizedBox(
+              width: screenWidth * 0.5,
+              height: screenHeight * 0.055,
+              child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border:
+                    Border.all(color: kMainColor),
+                    borderRadius: BorderRadius.circular(
+                        CupertinoContextMenu
+                            .kOpenBorderRadius),
+                  ),
+                  child: TextButton(
+                      onPressed: () {
+                        navigateTo(context, const ShopRegisterScreen());
+                      },
+                      child: FittedBox(
+                        fit: BoxFit.fill,
+                        child: Text(
+                          AppLocalizations.of(context).translate("create account"),
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color: kMainColor,
+                                fontSize: screenWidth * 0.04,
+                                fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                      ))
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -128,6 +215,7 @@ class RateListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
       margin: const EdgeInsets.all(8.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
