@@ -440,7 +440,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 child: defaultButton(
                                   height: 50,
                                   width: 180.w,
-                                  buttonColor: kMainColorWorker,
+                                  buttonColor: worker == true ? kMainColorWorker : kMainColor,
                                   function: () {
                                     showDialog(
                                       context: context,
@@ -499,7 +499,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       },
                       builder: (context, state) {
                         return defaultButton(
-                          buttonColor: Colors.green,
+                          buttonColor: worker == true ? kMainColorWorker : kMainColor,
                           function: () async {
                             await BlocProvider.of<FinishOrderCubit>(context).finishOrder(order.id!);
                           },
@@ -536,7 +536,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       },
                       builder: (context, state) {
                         return defaultButton(
-                          buttonColor: Colors.green,
+                          buttonColor: worker == true ? kMainColorWorker : kMainColor,
                           function: () async {
                             await BlocProvider.of<PayOnlineCubit>(context).payOnline(order.id!, context);
                           },
@@ -550,7 +550,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
                     ///track order
                     defaultButton(
-                        buttonColor: Colors.green,
+                        buttonColor: worker == true ? kMainColorWorker : kMainColor,
                         function: () {
                           navigateTo(context, TrackOrderView(orderModel: orderModel!));
                         },
@@ -582,7 +582,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       },
                       builder: (context, state) {
                         return defaultButton(
-                            buttonColor: Colors.red,
+                            buttonColor: worker == true ? kMainColorWorker : kMainColor,
                             function: () async{
                               await BlocProvider.of<CancelOrderCubit>(context).cancelOrder(order.id!);
                             },

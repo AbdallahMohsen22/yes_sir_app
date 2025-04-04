@@ -63,12 +63,12 @@ class _AvailableOrdersState extends State<AvailableOrders> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: worker==true ? kMainColorWorker : kMainColor,
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back_ios),
-        //   onPressed: () {
-        //     navigateTo(context, const RootView());
-        //   },
-        // ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
+        ),
         title: Text(
           AppLocalizations.of(context).translate("available_orders"),
           style: GoogleFonts.lato(

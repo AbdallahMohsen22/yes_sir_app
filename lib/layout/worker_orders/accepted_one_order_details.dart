@@ -322,11 +322,12 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                               ),
                               const SizedBox(height: 10),
 
+                              /// Rate Client Button
                               Center(
                                 child: defaultButton(
                                   height: 50,
                                   width: 150,
-                                  buttonColor: kMainColorWorker,
+                                  buttonColor: worker == true ? kMainColorWorker : kMainColor,
                                   function: () {
                                     showDialog(
                                       context: context,
@@ -455,7 +456,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                     const SizedBox(height: 20),
                     /// track order
                     defaultButton(
-                        buttonColor: Colors.green,
+                        buttonColor: worker == true ? kMainColorWorker : kMainColor,
                         function: () {
                           navigateTo(context, TrackOrderView(orderModel: orderModel!));
                         },
@@ -488,7 +489,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                       },
                       builder: (context, state) {
                         return defaultButton(
-                            buttonColor: Colors.green,
+                            buttonColor: worker == true ? kMainColorWorker : kMainColor,
                             function: () async{
                               await BlocProvider.of<ApproveOrderWorkerCubit>(context).startOrderWorker(order.id!);
                             },
@@ -520,7 +521,7 @@ class _AcceptedOneOrderDetailsState extends State<AcceptedOneOrderDetails> {
                       },
                       builder: (context, state) {
                         return defaultButton(
-                          buttonColor: Colors.green,
+                          buttonColor: worker == true ? kMainColorWorker : kMainColor,
                           function: () async {
                             await _showEndOrderDialog(context, order.id!,order.totalPrice!);
                           },

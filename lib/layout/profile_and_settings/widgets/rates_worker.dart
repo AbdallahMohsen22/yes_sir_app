@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:yes_sir/cubits/rates_cubit_worker/rates_cubit_worker.dart';
 import 'package:yes_sir/layout/Auth/login.dart';
@@ -71,31 +72,87 @@ class _RatesWorkerScreenState extends State<RatesWorkerScreen> {
             if (state is RatesInitial || state is RatesLoading) {
               return const Center(child: CupertinoActivityIndicator());
             } else if (state is RatesLoaded) {
-              if (state.rates.isEmpty) {
-                return  Center(child: Text(AppLocalizations.of(context).translate('no_rates_available')));
+              // Calculate average rating
+              double averageRating = 0;
+              if (state.rates.isNotEmpty) {
+                final totalRatings = state.rates.fold(0, (sum, rate) => sum + rate.rate);
+                averageRating = totalRatings / state.rates.length;
               }
 
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<RatesCubitWorker>().fetchInitialRates();
-                },
-                child: ListView.builder(
-                  controller: _scrollController,
-                  itemCount: state.rates.length + (state.isLoadingMore ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index >= state.rates.length) {
-                      return const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(8.0),
-                          child: CupertinoActivityIndicator(),
+              return Column(
+                children: [
+                  /// Average rating display (Total and length)
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Card(
+                      color: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  averageRating.toStringAsFixed(1),
+                                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                SizedBox(width: 8.w),
+                                Row(
+                                  children: List.generate(
+                                    5,
+                                        (index) => Icon(
+                                      index < averageRating.round()
+                                          ? Icons.star
+                                          : Icons.star_border,
+                                      color: Colors.amber,
+                                      size: 30,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8.h),
+                            Text(
+                              '${state.rates.length} ${AppLocalizations.of(context).translate("ratings")}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
                         ),
-                      );
-                    }
+                      ),
+                    ),
+                  ),
 
-                    final rate = state.rates[index];
-                    return RateListItem(rate: rate);
-                  },
-                ),
+                  /// Ratings list
+                  Expanded(
+                    child: state.rates.isEmpty
+                        ? Center(child: Text(AppLocalizations.of(context).translate('no_rates_available')))
+                        : RefreshIndicator(
+                      onRefresh: () async {
+                        context.read<RatesCubitWorker>().fetchInitialRates();
+                      },
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        itemCount: state.rates.length + (state.isLoadingMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index >= state.rates.length) {
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(8.0),
+                                child: CupertinoActivityIndicator(),
+                              ),
+                            );
+                          }
+
+                          final rate = state.rates[index];
+                          return RateListItem(rate: rate);
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               );
             } else if (token == null) {
               return Padding(

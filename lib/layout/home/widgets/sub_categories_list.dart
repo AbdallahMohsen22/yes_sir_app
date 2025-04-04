@@ -88,7 +88,7 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
                       width: width * 0.2,
                       margin: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: caterogyItem[index].color,
+                        //color: caterogyItem[index].color,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(

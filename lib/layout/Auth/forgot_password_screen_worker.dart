@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yes_sir/shared/shared/constants.dart';
 
 
 import '../../services/forgot_password_services.dart';
@@ -16,7 +17,7 @@ class ForgotPasswordScreenWorkers extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kMainColor,
+        backgroundColor: worker == true ? kMainColorWorker : kMainColor,
         centerTitle: true,
         title: Text(AppLocalizations.of(context).translate("reset password")),
         leading: IconButton(
@@ -41,7 +42,7 @@ class ForgotPasswordScreenWorkers extends StatelessWidget {
                   controller: emailController,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Email is required';
+                      return AppLocalizations.of(context).translate("email_is_required");
                     }
                     bool emailValid = RegExp(
                       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
@@ -63,6 +64,7 @@ class ForgotPasswordScreenWorkers extends StatelessWidget {
                 SizedBox(
                     width: double.infinity,
                     child: defaultButton(
+                      buttonColor: worker == true ? kMainColorWorker : kMainColor,
                       function: () {
                         final formState = _formKey.currentState;
                         if (formState != null && formState.validate()) {
@@ -119,7 +121,7 @@ class _ChangePasswordScreenWorkersState extends State<ChangePasswordScreenWorker
     emailController.text = widget.email;
     return Scaffold(
       appBar: AppBar(
-        centerTitle: true,
+        backgroundColor: worker == true ? kMainColorWorker : kMainColor,
         title: Text(
           AppLocalizations.of(context).translate("change password"),
         ),
@@ -223,6 +225,7 @@ class _ChangePasswordScreenWorkersState extends State<ChangePasswordScreenWorker
                 SizedBox(
                     width: double.infinity,
                     child: defaultButton(
+                      buttonColor: worker == true ? kMainColorWorker : kMainColor,
                       function: () async {
                         print(codeController.text);
                         if (_formKey.currentState!.validate()) {

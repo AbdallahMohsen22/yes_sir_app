@@ -53,62 +53,6 @@ class _HomePageState extends State<HomePage> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // Row(
-              //   children: [
-              //     Padding(
-              //       padding: EdgeInsets.fromLTRB(screenWidth * 0.02, 0, 0, 0),
-              //       child: FittedBox(
-              //         fit: BoxFit.fill,
-              //         child: Text(
-              //           AppLocalizations.of(context).translate('hello'),
-              //           style: GoogleFonts.lato(
-              //             textStyle: TextStyle(
-              //               fontSize: screenWidth * 0.045,
-              //             ),
-              //           ),
-              //         ),
-              //       ),
-              //     ),
-              //   ],
-              // ),
-              // ///Name - Notificatio
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     Row(
-              //       children: [
-              //         Padding(
-              //           padding:
-              //           EdgeInsets.fromLTRB(screenWidth * 0.02, 0, 0, 0),
-              //           child: FittedBox(
-              //             fit: BoxFit.fill,
-              //             child: Text(
-              //               name ?? 'Guest',
-              //               style: GoogleFonts.poppins(
-              //                 textStyle: TextStyle(
-              //                   fontSize: screenWidth * 0.06,
-              //                   fontWeight: FontWeight.w900,
-              //                 ),
-              //               ),
-              //             ),
-              //           ),
-              //         ),
-              //       ],
-              //     ),
-              //     GestureDetector(
-              //       onTap: () {
-              //         navigateTo(context, const NotificationsScreen());
-              //       },
-              //       child: const NotiIcon(),
-              //     ),
-              //   ],
-              // ),
-              //
-              // SizedBox(height: screenHeight * 0.012),
-              //
-
-              //
-              // SizedBox(height: screenHeight * 0.012),
 
               ///Banners
               SizedBox(

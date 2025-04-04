@@ -11,7 +11,7 @@ import '../../Shared/colors.dart';
 const kMainColor =  Color(0xFFF15714);
 const kSecondaryColor = Color(0xFFE9E19C);   // D0E4A4  // E9E19C
 
-const kMainColorWorker =  Color(0xFF027335);
+const kMainColorWorker =  Color(0xFFF48E53);
 const kSecondaryColorWorker = Color(0xFFFFE6AC);
 
 // Widget defaultFloatingButton(BuildContext context) {

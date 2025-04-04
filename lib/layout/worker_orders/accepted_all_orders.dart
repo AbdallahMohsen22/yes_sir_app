@@ -68,12 +68,12 @@ class _AcceptedAllOrdersState extends State<AcceptedAllOrders> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: worker==true ? kMainColorWorker : kMainColor,
-        // leading: IconButton(
-        //   icon: const Icon(Icons.arrow_back_ios),
-        //   onPressed: () {
-        //     navigateTo(context, const RootView());
-        //   },
-        // ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          onPressed: () {
+            navigateTo(context, const RootView());
+          },
+        ),
         title: Text(
           AppLocalizations.of(context).translate("accepted_orders"),
           style: GoogleFonts.lato(
@@ -215,7 +215,7 @@ class OrderItem extends StatelessWidget {
         );
       },
       child: Card(
-        color: kSecondaryColor.withOpacity(.5),
+        color: Colors.white,
         margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),

@@ -6,6 +6,9 @@ class AppAssets {
   static const onBoarding_1 = 'assets/images/onborading1.svg';
   static const home = "assets/images/home.svg";
   static const homeWorker = "assets/images/home_worker.png";
+  static const banner1 = "assets/images/banner1.jpg";
+  static const banner2 = "assets/images/banner2.jpg";
+  static const banner3 = "assets/images/banner3.jpg";
   static const worker = "assets/images/worker.svg";
   static const user = "assets/images/user.png";
   static const noSignal = "assets/images/no-signal.png";

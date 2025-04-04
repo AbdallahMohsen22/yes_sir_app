@@ -53,7 +53,7 @@ class TrackOrderView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kMainColor,
+        backgroundColor: worker == true ? kMainColorWorker : kMainColor,
         leading: IconButton(
             onPressed: () {
               Navigator.pop(context);

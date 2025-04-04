@@ -49,6 +49,7 @@ import 'cubits/pay_online_cubit/pay_online_cubit.dart';
 import 'cubits/products_cubit/products_cubit.dart';
 import 'cubits/profile_cubit/profile_cubit.dart';
 import 'cubits/rates_cubit_client/rates_cubit_client.dart';
+import 'cubits/rates_cubit_worker/rates_cubit_worker.dart';
 import 'cubits/request_product_worker/request_product_cubit.dart';
 import 'cubits/search_cubit/search_cubit.dart';
 import 'cubits/theme_cubit/theme_cubit.dart';
@@ -147,7 +148,6 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => AcceptOrRejectProductCubit(Dio())),
             BlocProvider(create: (context) => RequestProductCubit(Dio())),
             BlocProvider(create: (context) => OrderCubit(Dio())),
-            BlocProvider(create: (context) => RatesCubitClient(repository: RatesRepository(dio: Dio()),)..fetchInitialRates()),
             BlocProvider(create: (context) => ChatCubit()),
             BlocProvider(create: (context) => NotisCubit()),
             BlocProvider(create: (context) => NotisCubitWorker()),

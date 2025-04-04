@@ -336,7 +336,7 @@ class _AvailableOrderDetailScreenState extends State<AvailableOrderDetailScreen>
                       },
                       builder: (context, state) {
                         return defaultButton(
-                            buttonColor: Colors.green,
+                            buttonColor: worker == true ? kMainColorWorker : kMainColor,
                             function: () async{
                               await BlocProvider.of<ApproveOrderWorkerCubit>(context).approveOrderWorker(order.id!);
                             },
