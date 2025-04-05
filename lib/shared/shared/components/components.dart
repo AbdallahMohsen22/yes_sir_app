@@ -1,109 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-import '../../../layout/chat/chat_screen.dart';
-import '../../../services/floating_action_provider.dart';
 import '../../Shared/colors.dart';
 
-// const kMainColor = Color(0xFF027335);
-// const kSecondaryColor = Color(0xFFFFE6AC);
 const kMainColor =  Color(0xFFF15714);
 const kSecondaryColor = Color(0xFFE9E19C);   // D0E4A4  // E9E19C
 
 const kMainColorWorker =  Color(0xFFF48E53);
 const kSecondaryColorWorker = Color(0xFFFFE6AC);
-
-// Widget defaultFloatingButton(BuildContext context) {
-//   // final buttonPositionProvider = Provider.of<ButtonPositionProvider>(context);
-//   final screenSize = MediaQuery.of(context).size;
-//   return Stack(
-//     children: [
-//       Positioned(
-//         left: screenSize.width - 56,
-//         top: screenSize.height - 150,
-//         child: GestureDetector(
-//           // onPanUpdate: (details) {
-//           //   Offset newPosition = Offset(
-//           //     (buttonPositionProvider.buttonPosition.dx + details.delta.dx)
-//           //         .clamp(0, screenSize.width - 56), // Adjust for button size
-//           //     (buttonPositionProvider.buttonPosition.dy + details.delta.dy)
-//           //         .clamp(0, screenSize.height - 56),
-//           //   );
-//           //   buttonPositionProvider.updatePosition(newPosition);
-//           // },
-//           child: FloatingActionButton(
-//             heroTag: 'uniqueTag2', // Provide a unique tag here
-//             backgroundColor: kMainColor,
-//             onPressed: () {
-//               navigateTo(context, const ChatScreen());
-//             },
-//             child: const Icon(
-//               Icons.support_agent,
-//               color: Colors.white,
-//             ),
-//           ),
-//         ),
-//       ),
-//     ],
-//   );
-// }
-
-class MovableFloatingButton extends StatelessWidget {
-  const MovableFloatingButton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final buttonPositionProvider = Provider.of<ButtonPositionProvider>(context);
-    final screenSize = MediaQuery.of(context).size;
-    final padding = MediaQuery.of(context).padding; // Get system padding (e.g., status bar, navigation bar)
-    const buttonSize = 56.0; // Size of the FloatingActionButton
-
-    // Calculate the initial position (bottom-right corner, above the navigation bar)
-    final initialPosition = Offset(
-      screenSize.width - buttonSize - 16, // 16 is padding from the right edge
-      screenSize.height - padding.bottom - buttonSize - 16, // 16 is padding from the bottom edge
-    );
-
-    // Ensure the button position is initialized only once
-    if (buttonPositionProvider.buttonPosition == Offset.zero) {
-      buttonPositionProvider.updatePosition(initialPosition);
-    }
-
-    return Stack(
-      children: [
-        Positioned(
-          left: buttonPositionProvider.buttonPosition.dx,
-          top: buttonPositionProvider.buttonPosition.dy,
-          child: GestureDetector(
-            onPanUpdate: (details) {
-              // Calculate new position while ensuring it stays within screen bounds
-              Offset newPosition = Offset(
-                (buttonPositionProvider.buttonPosition.dx + details.delta.dx)
-                    .clamp(0, screenSize.width - buttonSize), // Constrain to screen width
-                (buttonPositionProvider.buttonPosition.dy + details.delta.dy)
-                    .clamp(0, screenSize.height - padding.bottom - buttonSize), // Constrain to screen height (above navigation bar)
-              );
-              buttonPositionProvider.updatePosition(newPosition);
-            },
-            child: FloatingActionButton(
-              heroTag: 'uniqueTag2', // Provide a unique tag here
-              backgroundColor: kMainColor,
-              onPressed: () {
-                navigateTo(context, const ChatScreen());
-              },
-              child: const Icon(
-                Icons.support_agent,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 
 Widget defaultButton(
         {double width = double.infinity,

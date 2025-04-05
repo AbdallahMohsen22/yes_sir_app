@@ -22,6 +22,7 @@ const get_rates_clients = '/clients/rates';
 const LOGIN_worker = '/workers/login';
 const SOCIALLOGIN_worker = '/workers/social/login';
 const REGISTER_worker = '/workers/register';
+const REGISTER_Company = '/workers/company-register';
 const UPDATE_PROFILE_worker = '/workers/profile/update';
 const PROFILE_worker = '/workers/profile';
 const LOGOUT_worker = '/workers/logout';

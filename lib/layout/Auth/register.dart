@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter/cupertino.dart';
@@ -8,8 +10,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/models/company_model.dart';
 import 'package:yes_sir/models/trade_model.dart';
 import 'package:yes_sir/services/trade_service.dart';
+import 'package:yes_sir/shared/shared/Network/end_points.dart';
+import 'package:yes_sir/widgets/ui_helper.dart';
 import '../../cubits/auth_cubit/auth_cubit.dart';
 import '../../cubits/cities/city_model.dart';
 import '../../cubits/cities/city_service.dart';
@@ -23,6 +28,8 @@ import '../../shared/shared/components/components.dart';
 import '../../shared/shared/shared_constants.dart';
 import '../maps/map_screen.dart';
 import 'login.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:http/http.dart' as http;
 
 class ShopRegisterScreen extends StatefulWidget {
   const ShopRegisterScreen({super.key});
@@ -35,6 +42,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   // Separate form keys for each tab
   final GlobalKey<FormState> _clientFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _workerFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _companyFormKey = GlobalKey<FormState>();
 
   TextEditingController clientNameController = TextEditingController();
   TextEditingController clientEmailController = TextEditingController();
@@ -47,6 +55,25 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   TextEditingController workerConfirmPasswordController = TextEditingController();
   TextEditingController workerPhoneController = TextEditingController();
   TextEditingController workerIdController = TextEditingController();
+
+  TextEditingController companyNameController = TextEditingController();
+  TextEditingController activityController = TextEditingController();
+  TextEditingController codeNumberController = TextEditingController();
+  TextEditingController companyEmailController = TextEditingController();
+  TextEditingController mobileNumberController = TextEditingController();
+  TextEditingController landlineNumberController = TextEditingController();
+  TextEditingController ownerController = TextEditingController();
+  TextEditingController responsibleNameController = TextEditingController();
+  TextEditingController companyPasswordController = TextEditingController();
+  TextEditingController companyConfirmPasswordController = TextEditingController();
+
+// For document handling
+  File? _document1;
+  File? _document2;
+  File? _document3;
+  String? _document1Url;
+  String? _document2Url;
+  String? _document3Url;
 
   bool? ischecked = false;
   String? deviceToken;
@@ -187,7 +214,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2, // Number of tabs
+      length: 3, // Number of tabs
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
@@ -239,6 +266,15 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                     text: AppLocalizations.of(context)
                         .translate("login as worker"),
                   ),
+                  Tab(
+                    icon:SvgPicture.asset(
+                      AppAssets.company,
+                      width: 50.w,
+                      height: 50.h,
+                    ),
+                    text: AppLocalizations.of(context)
+                        .translate("login_as_company"),
+                  ),
                 ],
                 indicatorColor: Colors.white,
                 labelColor: Colors.white,
@@ -261,7 +297,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                       children: [
                         Container(
                           width: double.infinity,
-                          height: 1000,
+                          //height: 1000,
                           decoration: const BoxDecoration(
                             borderRadius: BorderRadius.only(
                               topRight: Radius.circular(30),
@@ -667,6 +703,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                     ),
                   ),
                 ),
+
                 /// Register as Worker
                 SingleChildScrollView(
                   child: Form(
@@ -675,7 +712,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                       children: [
                         Container(
                           width: double.infinity,
-                          height: 1000,
+                          //height: 1000,
                           decoration: const BoxDecoration(
                             borderRadius: BorderRadius.only(
                               topRight: Radius.circular(30),
@@ -684,10 +721,10 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                             color: Colors.white,
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(25, 0, 25, 0),
+                            padding: const EdgeInsets.symmetric(horizontal: 25),
                             child: Column(
                               children: [
-                                const SizedBox(height: 20),
+                                //const SizedBox(height: 20),
                                 Row(
                                   children: [
                                     FittedBox(
@@ -880,7 +917,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   child: DropdownButtonFormField<Trade>(
                                     value: _selectedTrade,
                                     decoration: InputDecoration(
-                                      labelText: AppLocalizations.of(context).translate("select trade"),
+                                      labelText: AppLocalizations.of(context).translate("select_trade"),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
                                         borderSide: const BorderSide(color: Colors.grey), // Default outline border color
@@ -955,6 +992,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       if (value!.isEmpty || value.length < 8) {
                                         return 'password is too short';
                                       }
+                                      return null;
                                     },
                                     label:
                                     AppLocalizations.of(context).translate("password"),
@@ -977,6 +1015,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       if (value!.isEmpty) {
                                         return 'password is too short';
                                       }
+                                      return null;
                                     },
                                     label: AppLocalizations.of(context)
                                         .translate("confirm_password"),
@@ -1125,11 +1164,409 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                     ),
                   ),
                 ),
+
+                /// Register as Company
+                SingleChildScrollView(
+                  child: Form(
+                    key: _companyFormKey,
+                    child: Column(
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              topRight: Radius.circular(30),
+                              topLeft: Radius.circular(30),
+                            ),
+                            color: Colors.white,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 25),
+                            child: Column(
+                              children: [
+                                const SizedBox(height: 20),
+                                Row(
+                                  children: [
+                                    Text(
+                                      AppLocalizations.of(context)
+                                          .translate("register_company"),
+                                      style: GoogleFonts.poppins(
+                                        textStyle: const TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 30),
+
+                                // Company Name
+                                defaultFormField(
+                                  fillColor: Colors.white,
+                                  controller: companyNameController,
+                                  type: TextInputType.text,
+                                  validate: (value) => value!.isEmpty
+                                      ? 'Company name is required'
+                                      : null,
+                                  label: AppLocalizations.of(context)
+                                      .translate("company_name"),
+                                  prefix: Icons.business,
+                                ),
+                                const SizedBox(height: 15),
+
+                                // Activity Field
+                                defaultFormField(
+                                  fillColor: Colors.white,
+                                  controller: activityController,
+                                  type: TextInputType.text,
+                                  validate: (value) => value!.isEmpty
+                                      ? 'Activity name is required'
+                                      : null,
+                                  label: AppLocalizations.of(context)
+                                      .translate("activity_name"),
+                                  prefix: Icons.work_outline,
+                                ),
+                                const SizedBox(height: 15),
+
+                                // Code Number
+                                defaultFormField(
+                                  fillColor: Colors.white,
+                                  controller: codeNumberController,
+                                  type: TextInputType.text,
+                                  validate: (value) => value!.isEmpty
+                                      ? 'Company code is required'
+                                      : null,
+                                  label: AppLocalizations.of(context)
+                                      .translate("company_code"),
+                                  prefix: Icons.numbers,
+                                ),
+                                const SizedBox(height: 15),
+
+                                // Email
+                                defaultFormField(
+                                  fillColor: Colors.white,
+                                  controller: companyEmailController,
+                                  type: TextInputType.emailAddress,
+                                  validate: (value) {
+                                    if (value!.isEmpty) return 'Email is required';
+                                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                        .hasMatch(value)) {
+                                      return 'Enter a valid email company';
+                                    }
+                                    return null;
+                                  },
+                                  label: AppLocalizations.of(context)
+                                      .translate("email_company"),
+                                  prefix: Icons.email_outlined,
+                                ),
+                                const SizedBox(height: 15),
+
+                                // Mobile Number
+                                defaultFormField(
+                                  fillColor: Colors.white,
+                                  controller: mobileNumberController,
+                                  type: TextInputType.phone,
+                                  validate: (value) {
+                                    if (value!.isEmpty) return 'Mobile number is required';
+                                    return null;
+                                  },
+                                  label: AppLocalizations.of(context)
+                                      .translate("mobile_number_company"),
+                                  prefix: Icons.phone_android,
+                                ),
+                                const SizedBox(height: 15),
+
+                                // Landline Number
+                                defaultFormField(
+                                  fillColor: Colors.white,
+                                  controller: landlineNumberController,
+                                  type: TextInputType.phone,
+                                  validate: (value) {
+                                    if (value!.isEmpty) return 'Landline is required';
+                                    if (!RegExp(r'^[0-9]{7,15}$').hasMatch(value)) {
+                                      return 'Enter a valid landline number';
+                                    }
+                                    return null;
+                                  },
+                                  label: AppLocalizations.of(context)
+                                      .translate("landline_number_company"),
+                                  prefix: Icons.phone,
+                                ),
+                                const SizedBox(height: 15),
+
+                                // Owner Name
+                                defaultFormField(
+                                  fillColor: Colors.white,
+                                  controller: ownerController,
+                                  type: TextInputType.text,
+                                  validate: (value) => value!.isEmpty
+                                      ? 'Owner name is required'
+                                      : null,
+                                  label: AppLocalizations.of(context)
+                                      .translate("owner_name"),
+                                  prefix: Icons.person_outline,
+                                ),
+                                const SizedBox(height: 15),
+
+                                // Responsible Person
+                                defaultFormField(
+                                  fillColor: Colors.white,
+                                  controller: responsibleNameController,
+                                  type: TextInputType.text,
+                                  validate: (value) => value!.isEmpty
+                                      ? 'Responsible person is required'
+                                      : null,
+                                  label: AppLocalizations.of(context)
+                                      .translate("responsible_person"),
+                                  prefix: Icons.person_pin,
+                                ),
+                                const SizedBox(height: 15),
+
+                                // Document Uploads
+                                _buildDocumentUploadField(
+                                  label: AppLocalizations.of(context)
+                                      .translate("commercial_license_1"),
+                                  docNumber: 1,
+                                  currentFile: _document1,
+                                ),
+                                _buildDocumentUploadField(
+                                  label: AppLocalizations.of(context)
+                                      .translate("commercial_license_2"),
+                                  docNumber: 2,
+                                  currentFile: _document2,
+                                ),
+                                _buildDocumentUploadField(
+                                  label: AppLocalizations.of(context)
+                                      .translate("commercial_license_3"),
+                                  docNumber: 3,
+                                  currentFile: _document3,
+                                ),
+
+                                const SizedBox(height: 20),
+
+                                // Terms Checkbox
+                                Row(
+                                  children: [
+                                    Checkbox(
+                                      value: ischecked,
+                                      activeColor: kMainColor,
+                                      onChanged: (value) => setState(() => ischecked = value),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        AppLocalizations.of(context)
+                                            .translate("accept_terms_and_conditions"),
+                                        style: TextStyle(color: Colors.grey[700]),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 20),
+
+                                // Register Button
+                                defaultButton(
+                                  function: _registerCompany,
+                                  text: AppLocalizations.of(context)
+                                      .translate("register_company"),
+                                ),
+                                const SizedBox(height: 20),
+
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           );
         },
       ),
+    );
+  }
+
+  Future<void> _registerCompany() async {
+    if (!_companyFormKey.currentState!.validate()) return;
+    if (ischecked != true) {
+      Constants.showToast(
+        msg: AppLocalizations.of(context)
+            .translate("accept_terms_and_conditions"),
+        gravity: ToastGravity.BOTTOM,
+        color: AppColors.red,
+      );
+      return;
+    }
+
+    // if (_latitude == null || _longitude == null) {
+    //   Constants.showToast(
+    //     msg: AppLocalizations.of(context).translate("select_location_first"),
+    //     gravity: ToastGravity.BOTTOM,
+    //     color: AppColors.red,
+    //   );
+    //   return;
+    // }
+
+    // if (_document1 == null || _document2 == null || _document3 == null) {
+    //   Constants.showToast(
+    //     msg: AppLocalizations.of(context)
+    //         .translate("upload_all_required_documents"),
+    //     gravity: ToastGravity.BOTTOM,
+    //     color: AppColors.red,
+    //   );
+    //   return;
+    // }
+
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CupertinoActivityIndicator(),
+      ),
+    );
+
+    try {
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      final deviceToken = prefs.getString("device_token");
+
+      final company = CompanyModel(
+        name: companyNameController.text,
+        activity: activityController.text,
+        code_number: codeNumberController.text,
+        email: companyEmailController.text,
+        mobile_number: mobileNumberController.text,
+        landline_number: landlineNumberController.text,
+        document_1: _document1,
+        document_2: _document2,
+        document_3: _document3,
+        owner: ownerController.text,
+        responsible_name: responsibleNameController.text,
+        deviceToken: deviceToken,
+      );
+
+
+      await BlocProvider.of<AuthCubit>(context).registerCompany(company);
+      context.closeKeyboard();
+
+      // Close loading dialog if still mounted
+      if (mounted) Navigator.of(context).pop();
+
+    } catch (e) {
+      // Close loading dialog if still mounted
+      if (mounted) Navigator.of(context).pop();
+
+      Constants.showToast(
+        msg: 'Registration failed: ${e.toString()}',
+        gravity: ToastGravity.BOTTOM,
+        color: AppColors.red,
+      );
+      log("Errrro${e.toString()}");
+    }
+  }          // Helper method to upload documents
+  Future<String> _uploadDocument(File file) async {
+    // Implement your actual document upload logic here
+    // This is just a placeholder
+    final filename = file.path.split('/').last;
+    return 'https://wheat-caribou-433552.hostingersite.com/api/v1/workers/company-register$filename';
+  }
+
+  // Add this method to handle document picking
+  Future<void> _pickDocument(int docNumber) async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'],
+    );
+
+    if (result != null) {
+      final file = File(result.files.single.path!);
+      setState(() {
+        switch (docNumber) {
+          case 1:
+            _document1 = file;
+            break;
+          case 2:
+            _document2 = file;
+            break;
+          case 3:
+            _document3 = file;
+            break;
+        }
+      });
+
+      // Here you would typically upload the file to your server
+      // and get the URL which you would store in _document1Url, etc.
+    }
+  }
+
+// Add this widget for document upload fields
+  Widget _buildDocumentUploadField({
+    required String label,
+    required int docNumber,
+    File? currentFile,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.grey[700],
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: () => _pickDocument(docNumber),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.attach_file, color: kMainColor),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    currentFile?.path.split('/').last ?? 'Select file',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (currentFile != null)
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.red),
+                    onPressed: () {
+                      setState(() {
+                        switch (docNumber) {
+                          case 1:
+                            _document1 = null;
+                            _document1Url = null;
+                            break;
+                          case 2:
+                            _document2 = null;
+                            _document2Url = null;
+                            break;
+                          case 3:
+                            _document3 = null;
+                            _document3Url = null;
+                            break;
+                        }
+                      });
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
     );
   }
 }

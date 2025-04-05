@@ -510,15 +510,31 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  name ?? "Name",
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      name ?? "Name",
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 2),
+                    (companyName != null && companyName!.isNotEmpty) ? Text(
+                      "($companyName)",
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ) :Container(),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 Text(

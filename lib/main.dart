@@ -19,26 +19,21 @@ import 'package:yes_sir/layout/worker_orders/available_one_order_details.dart';
 import 'package:yes_sir/provider/cart_provider.dart';
 import 'package:yes_sir/services/floating_action_provider.dart';
 import 'package:yes_sir/services/login_controller.dart';
-import 'package:yes_sir/services/rates_repository.dart';
 import 'package:yes_sir/shared/shared/Network/cache_helper.dart';
 import 'package:yes_sir/shared/shared/Network/firebase_notifications.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 import 'package:yes_sir/shared/shared/theme_data.dart';
 import 'cubits/accept_reject_product_client/accept_or_reject_product.dart';
-import 'cubits/address_cubit/address_cubit.dart';
 import 'cubits/all_products_cubit/all_products_cubit.dart';
 import 'cubits/approve_order_worker/approve_order_worker_cubit.dart';
 import 'cubits/auth_cubit/auth_cubit.dart';
 import 'cubits/banners_cubit/banners_cubit.dart';
 import 'cubits/cancel_order_cubit/cancel_order_cubit.dart';
 import 'cubits/cart_cubit/cart_cubit.dart';
-import 'cubits/chat_cubit/chat_cubit.dart';
-import 'cubits/favorites_cubit/favorites_cubit.dart';
 import 'cubits/finish_order_cuibt/finish_order_cuibt.dart';
 import 'cubits/get_categories_cubit/get_categories_cubit.dart';
 import 'cubits/get_one_product_cubit/get_one_product_cubit.dart';
-import 'cubits/get_popular_deals_cubit/get_popular_deals_cubit.dart';
 import 'cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
 import 'cubits/get_sub_products_cubit/get_sub_products_cubit.dart';
 import 'cubits/lang_cubit/lang_cubit.dart';
@@ -48,8 +43,6 @@ import 'cubits/orders_cubit/orders_cubit.dart';
 import 'cubits/pay_online_cubit/pay_online_cubit.dart';
 import 'cubits/products_cubit/products_cubit.dart';
 import 'cubits/profile_cubit/profile_cubit.dart';
-import 'cubits/rates_cubit_client/rates_cubit_client.dart';
-import 'cubits/rates_cubit_worker/rates_cubit_worker.dart';
 import 'cubits/request_product_worker/request_product_cubit.dart';
 import 'cubits/search_cubit/search_cubit.dart';
 import 'cubits/theme_cubit/theme_cubit.dart';
@@ -90,6 +83,7 @@ void main() async {
   worker=sharedPreferences!.getBool("worker");
   client=sharedPreferences!.getBool("client");
   currency=sharedPreferences!.getString("currency");
+  companyName=sharedPreferences!.getString("company_name");
   if(kDebugMode){
     log("token===>>$token");
     log("deviceToken===>>$deviceToken");
@@ -99,6 +93,7 @@ void main() async {
     log("Client===>>$client");
     log("currency===>>$currency");
     log("language===>>$language");
+    log("companyName===>>$companyName");
   }
 
   final firebaseNotifications = FirebaseNotifications();
@@ -129,7 +124,6 @@ class MyApp extends StatelessWidget {
           providers: [
             BlocProvider(create: (context) => GetCategoriesCubit()),
             BlocProvider(create: (context) => AuthCubit()),
-            BlocProvider(create: (context) => GetPopularDealsCubit()),
             BlocProvider(create: (context) => ProductsCubit()),
             BlocProvider(create: (context) => GetSubCategoriesCubit()),
             BlocProvider(create: (context) => GetSubProductsCubit()),
@@ -138,7 +132,6 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => GetOneProductCubit()),
             BlocProvider(create: (context) => CartCubit()..loadCartFromStorage()),
             BlocProvider(create: (context) => ProfileCubit()),
-            BlocProvider(create: (context) => AddressCubit()),
             BlocProvider(create: (context) => BannersCubit()),
             BlocProvider(create: (context) => OrdersCubit()),
             BlocProvider(create: (context) => FinishOrderCubit(Dio())),
@@ -148,7 +141,6 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (context) => AcceptOrRejectProductCubit(Dio())),
             BlocProvider(create: (context) => RequestProductCubit(Dio())),
             BlocProvider(create: (context) => OrderCubit(Dio())),
-            BlocProvider(create: (context) => ChatCubit()),
             BlocProvider(create: (context) => NotisCubit()),
             BlocProvider(create: (context) => NotisCubitWorker()),
             BlocProvider(create: (context) => ThemeCubit()..changeTheme(ThemeStat.Initial)),

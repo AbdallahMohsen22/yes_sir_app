@@ -5,6 +5,7 @@ SharedPreferences? sharedPreferences;
 String? token;
 String? language;
 String? currency;
+String? companyName;
 bool? worker;
 bool? client;
 int? city_id;

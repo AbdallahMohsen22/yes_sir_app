@@ -4,9 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yes_sir/models/company_model.dart';
 import 'package:yes_sir/models/user_model.dart';
-
-import '../../models/virefy_phone_model.dart';
 import '../../shared/shared/Network/end_points.dart';
 import '../../shared/shared/constants.dart';
 part 'auth_state.dart';
@@ -20,10 +19,12 @@ class AuthCubit extends Cubit<AuthState> {
   String? phone;
   String? id_number;
   String? _currency;
+  String? company_name;
   double? long;
   double? lat;
   int? cityId;
   int? countryId;
+
   Future<void> registerUser(UserModel user) async {
     emit(AuthLoading());
 
@@ -160,48 +161,69 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  // Future<void> verifyPhoneNumper(VeriryPhoneModel phoneModel, BuildContext context) async {
-  //   emit(AuthLoading());
-  //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   final url = Uri.parse("$BASE_URL/clients/verify");
-  //   final response = await http.post(
-  //     url,
-  //     headers: {
-  //       "Accept": "application/json",
-  //       "Content-Type": "application/json",
-  //       "lang": "ar",
-  //     },
-  //     body: jsonEncode(phoneModel.toJson()),
-  //   );
-  //
-  //   if (response.statusCode == 200) {
-  //     final responseBody = jsonDecode(response.body);
-  //     if (responseBody['status'] == true) {
-  //       _token = responseBody["data"]["token"];
-  //       name = responseBody['data']['name'];
-  //       email = responseBody['data']['email'];
-  //       phone = responseBody['data']['phone'];
-  //
-  //       await prefs.setString("name", name!);
-  //       await prefs.setString("email", email!);
-  //       await prefs.setString("phone", phone!);
-  //       await prefs.setBool("IsSignInDone", true);
-  //
-  //       await prefs.setString("token", _token!);
-  //       token = prefs.getString("token");
-  //       log("token===>>$token");
-  //
-  //       emit(PhoneVerificationSuccess());
-  //       log("Phone verification successful");
-  //     } else {
-  //       emit(AuthFailure(responseBody['msg'] ?? "Phone verification failed"));
-  //       log("Phone verification failed: ${responseBody['msg']}");
-  //     }
-  //   } else {
-  //     emit(AuthFailure("Failed to verify phone number. Status code: ${response.statusCode}"));
-  //     log("Failed to verify phone number. Status code: ${response.statusCode}");
-  //   }
-  // }
+  Future<void> registerCompany(CompanyModel company) async {
+    emit(AuthLoading());
+
+    final url = Uri.parse("$BASE_URL$REGISTER_Company");
+    var request = http.MultipartRequest('POST', url);
+
+    // Add text fields
+    request.fields['name'] = company.name ?? '';
+    request.fields['activity'] = company.activity ?? '';
+    request.fields['code_number'] = company.code_number ?? '';
+    request.fields['email'] = company.email ?? '';
+    request.fields['mobile_number'] = company.mobile_number ?? '';
+    request.fields['landline_number'] = company.landline_number ?? '';
+    request.fields['owner'] = company.owner ?? '';
+    request.fields['responsible_name'] = company.responsible_name ?? '';
+    request.fields['device_token'] = company.deviceToken ?? '';
+
+    // Add files if they exist
+    if (company.document_1 != null) {
+      request.files.add(await http.MultipartFile.fromPath(
+        'document_1',
+        company.document_1!.path,
+      ));
+    }
+    if (company.document_2 != null) {
+      request.files.add(await http.MultipartFile.fromPath(
+        'document_2',
+        company.document_2!.path,
+      ));
+    }
+    if (company.document_3 != null) {
+      request.files.add(await http.MultipartFile.fromPath(
+        'document_3',
+        company.document_3!.path,
+      ));
+    }
+
+    try {
+      final response = await request.send();
+      final responseBody = await response.stream.bytesToString();
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(responseBody);
+        if (jsonResponse['code'] == 201) {
+          emit(RegAuthSuccess('Company registered successfully'));
+        } else {
+          emit(AuthFailure(jsonResponse['message'] ?? 'Registration failed'));
+        }
+      } else if (response.statusCode == 422) {
+        final jsonResponse = jsonDecode(responseBody);
+        String errorMessage = jsonResponse['message'] ?? 'Validation error';
+        if (jsonResponse['errors'] != null) {
+          errorMessage += '\nErrors: ${jsonResponse['errors'].toString()}';
+        }
+        emit(AuthFailure(errorMessage));
+      } else {
+        emit(AuthFailure('Failed to register company. Status code: ${response.statusCode}'));
+      }
+    } catch (e) {
+      emit(AuthFailure('Error occurred: $e'));
+    }
+  }
+
 
   Future<void> loginUser(UserModel user, BuildContext context) async {
     emit(AuthLoading());
@@ -301,6 +323,7 @@ class AuthCubit extends Cubit<AuthState> {
           long = responseBody["data"]["worker"]["longitude"];
           lat = responseBody["data"]["worker"]["latitude"];
           _currency = responseBody["data"]["currency"];
+          responseBody["data"]["worker"]["company"] == null ?  null :company_name = responseBody["data"]["worker"]["company"]["name"];
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -315,6 +338,7 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setBool("worker", true);
           await prefs.setBool("client", false);
           await prefs.setString("currency", _currency ?? "");
+          await prefs.setString("company_name", company_name ?? "");
 
           worker=prefs.getBool("worker");
           client=prefs.getBool("client");
@@ -324,6 +348,7 @@ class AuthCubit extends Cubit<AuthState> {
           longitude = prefs.getDouble("long");
           latitude = prefs.getDouble("lat");
           currency = prefs.getString("currency");
+          companyName = prefs.getString("company_name");
           log("Token Saved: $token");
           emit(AuthSuccess("Login successful"));
         } else {

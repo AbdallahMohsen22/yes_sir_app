@@ -381,40 +381,40 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                               ],
                                             ),
                                           ),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                children: [
-                                                  Checkbox(
-                                                      value: ischecked,
-                                                      activeColor: kMainColor,
-                                                      onChanged: (newbool) async {
-                                                        ischecked = newbool;
-                                                        SharedPreferences prefs = await SharedPreferences.getInstance();
-                                                        prefs.setBool("isKeptSignIn",
-                                                            ischecked ?? false);
-                                                        setState(() {});
-                                                      }),
-                                                  FittedBox(
-                                                    fit: BoxFit.fitWidth,
-                                                    child: Text(
-                                                      AppLocalizations.of(context).translate("keep sign in"),
-                                                      style: GoogleFonts.lato(
-                                                        textStyle: TextStyle(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w700,
-                                                          fontSize:
-                                                              screenWidth * 0.04,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
+                                          // Row(
+                                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          //   children: [
+                                          //     Row(
+                                          //       mainAxisAlignment: MainAxisAlignment.start,
+                                          //       children: [
+                                          //         Checkbox(
+                                          //             value: ischecked,
+                                          //             activeColor: kMainColor,
+                                          //             onChanged: (newbool) async {
+                                          //               ischecked = newbool;
+                                          //               SharedPreferences prefs = await SharedPreferences.getInstance();
+                                          //               prefs.setBool("isKeptSignIn",
+                                          //                   ischecked ?? false);
+                                          //               setState(() {});
+                                          //             }),
+                                          //         FittedBox(
+                                          //           fit: BoxFit.fitWidth,
+                                          //           child: Text(
+                                          //             AppLocalizations.of(context).translate("keep sign in"),
+                                          //             style: GoogleFonts.lato(
+                                          //               textStyle: TextStyle(
+                                          //                 color: Colors.black,
+                                          //                 fontWeight: FontWeight.w700,
+                                          //                 fontSize:
+                                          //                     screenWidth * 0.04,
+                                          //               ),
+                                          //             ),
+                                          //           ),
+                                          //         ),
+                                          //       ],
+                                          //     ),
+                                          //   ],
+                                          // ),
                                         ]),
                                   ),
                                 )
@@ -689,40 +689,40 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                               ],
                                             ),
                                           ),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
-                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                children: [
-                                                  Checkbox(
-                                                      value: ischecked,
-                                                      activeColor: kMainColor,
-                                                      onChanged: (newbool) async {
-                                                        ischecked = newbool;
-                                                        SharedPreferences prefs = await SharedPreferences.getInstance();
-                                                        prefs.setBool("isKeptSignIn",
-                                                            ischecked ?? false);
-                                                        setState(() {});
-                                                      }),
-                                                  FittedBox(
-                                                    fit: BoxFit.fitWidth,
-                                                    child: Text(
-                                                      AppLocalizations.of(context).translate("keep sign in"),
-                                                      style: GoogleFonts.lato(
-                                                        textStyle: TextStyle(
-                                                          color: Colors.black,
-                                                          fontWeight: FontWeight.w700,
-                                                          fontSize:
-                                                              screenWidth * 0.04,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
+                                          // Row(
+                                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          //   children: [
+                                          //     Row(
+                                          //       mainAxisAlignment: MainAxisAlignment.start,
+                                          //       children: [
+                                          //         Checkbox(
+                                          //             value: ischecked,
+                                          //             activeColor: kMainColor,
+                                          //             onChanged: (newbool) async {
+                                          //               ischecked = newbool;
+                                          //               SharedPreferences prefs = await SharedPreferences.getInstance();
+                                          //               prefs.setBool("isKeptSignIn",
+                                          //                   ischecked ?? false);
+                                          //               setState(() {});
+                                          //             }),
+                                          //         FittedBox(
+                                          //           fit: BoxFit.fitWidth,
+                                          //           child: Text(
+                                          //             AppLocalizations.of(context).translate("keep sign in"),
+                                          //             style: GoogleFonts.lato(
+                                          //               textStyle: TextStyle(
+                                          //                 color: Colors.black,
+                                          //                 fontWeight: FontWeight.w700,
+                                          //                 fontSize:
+                                          //                     screenWidth * 0.04,
+                                          //               ),
+                                          //             ),
+                                          //           ),
+                                          //         ),
+                                          //       ],
+                                          //     ),
+                                          //   ],
+                                          // ),
                                         ]),
                                   ),
                                 )

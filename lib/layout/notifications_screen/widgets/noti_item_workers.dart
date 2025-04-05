@@ -80,6 +80,11 @@ class _NotiItemWorkersState extends State<NotiItemWorkers> {
           );
         } else if (state is GetNotisSuccessWorkers) {
           final allNotis = state.allnotis.data!;
+          if (allNotis.isEmpty) {
+            return Center(
+              child: Text(AppLocalizations.of(context).translate("no_notifications")),
+            );
+          }
           return ListView.builder(
             itemCount: allNotis.length,
             itemBuilder: (context, index) {

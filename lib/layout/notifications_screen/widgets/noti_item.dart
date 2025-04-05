@@ -11,9 +11,6 @@ import '../../../shared/shared/components/components.dart';
 import '../../../shared/shared/constants.dart';
 import '../../Auth/login.dart';
 import '../../Auth/register.dart';
-import '../../home/widgets/sub_categories_grid.dart';
-import '../../orders/order_detail_screen.dart';
-import '../../product_screen/product_screen.dart';
 
 class NotiItemClient extends StatefulWidget {
   const NotiItemClient({
@@ -140,6 +137,11 @@ class _NotiItemClientState extends State<NotiItemClient> {
           );
         } else if (state is GetNotisSuccess) {
           final allNotis = state.allnotis.data!;
+          if (allNotis.isEmpty) {
+            return Center(
+              child: Text(AppLocalizations.of(context).translate("no_notifications")),
+            );
+          }
           return ListView.builder(
             itemCount: allNotis.length,
             itemBuilder: (context, index) {

@@ -1,10 +1,8 @@
 import 'dart:developer';
-
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 import 'dart:convert';
-
 import '../models/profile_model.dart';
 import '../models/user_model.dart';
 import '../shared/shared/Network/end_points.dart';
@@ -107,6 +105,7 @@ Future<ProfileModel> fetchProfileWorker() async {
 
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
+    log("Profile Worker ==>>$jsonResponse" );
     return ProfileModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load profile");
