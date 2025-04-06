@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:flutter_svg/svg.dart';
@@ -13,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yes_sir/models/company_model.dart';
 import 'package:yes_sir/models/trade_model.dart';
 import 'package:yes_sir/services/trade_service.dart';
-import 'package:yes_sir/shared/shared/Network/end_points.dart';
 import 'package:yes_sir/widgets/ui_helper.dart';
 import '../../cubits/auth_cubit/auth_cubit.dart';
 import '../../cubits/cities/city_model.dart';
@@ -29,7 +27,6 @@ import '../../shared/shared/shared_constants.dart';
 import '../maps/map_screen.dart';
 import 'login.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:http/http.dart' as http;
 
 class ShopRegisterScreen extends StatefulWidget {
   const ShopRegisterScreen({super.key});
@@ -261,6 +258,14 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                     icon: SvgPicture.asset(AppAssets.worker, width: 30.w, height: 30.h),
                     text: AppLocalizations.of(context).translate("login as worker"),
                   ),
+                  // Tab(
+                  //   icon: _isCompanyRegistration
+                  //     ? SvgPicture.asset(AppAssets.company, width: 50.w, height: 30.h)
+                  //     : SvgPicture.asset(AppAssets.worker, width: 30.w, height: 30.h),
+                  //   text: _isCompanyRegistration
+                  //       ? AppLocalizations.of(context).translate("login_as_company")
+                  //       : AppLocalizations.of(context).translate("login as worker"),
+                  // ),
                 ],
                 indicatorColor: Colors.white,
                 labelColor: Colors.white,
@@ -329,6 +334,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       if (value!.isEmpty) {
                                         return 'please enter your name';
                                       }
+                                      return null;
                                     },
                                     label: AppLocalizations.of(context)
                                         .translate("full name"),
@@ -494,6 +500,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       if (value!.isEmpty || value.length < 8) {
                                         return 'password is too short';
                                       }
+                                      return null;
                                     },
                                     label:
                                     AppLocalizations.of(context).translate("password"),
@@ -516,6 +523,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       if (value!.isEmpty) {
                                         return 'password is too short';
                                       }
+                                      return null;
                                     },
                                     label: AppLocalizations.of(context)
                                         .translate("confirm_password"),
@@ -539,8 +547,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     Expanded(
                                       child: ElevatedButton.icon(
                                         style: ButtonStyle(
-                                          backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
-                                          padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                          backgroundColor: WidgetStateProperty.all<Color>(kMainColor),
+                                          padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
                                             const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                                           ),
                                         ),
@@ -1302,8 +1310,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     const SizedBox(height: 10),
                                     ElevatedButton.icon(
                                       style: ButtonStyle(
-                                        backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
-                                        padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                        backgroundColor: WidgetStateProperty.all<Color>(kMainColor),
+                                        padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
                                           const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                                         ),
                                       ),
@@ -1528,12 +1536,6 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
       );
       log("Errrro${e.toString()}");
     }
-  }          // Helper method to upload documents
-  Future<String> _uploadDocument(File file) async {
-    // Implement your actual document upload logic here
-    // This is just a placeholder
-    final filename = file.path.split('/').last;
-    return 'https://wheat-caribou-433552.hostingersite.com/api/v1/workers/company-register$filename';
   }
 
   // Add this method to handle document picking
