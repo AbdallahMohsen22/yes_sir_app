@@ -270,7 +270,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                     icon:SvgPicture.asset(
                       AppAssets.company,
                       width: 50.w,
-                      height: 50.h,
+                      height: 30.h,
                     ),
                     text: AppLocalizations.of(context)
                         .translate("login_as_company"),
