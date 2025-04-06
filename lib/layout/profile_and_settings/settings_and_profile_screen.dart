@@ -750,50 +750,50 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                 ),
 
                 // Add rating display here
-                if (client == true) ...[
-                  SizedBox(height: 10.h),
-                  Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            averageRating.toStringAsFixed(1),
-                            style: GoogleFonts.poppins(
-                              textStyle: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 5.w),
-                          Row(
-                            children: List.generate(
-                              5,
-                                  (index) => Icon(
-                                index < averageRating.round()
-                                    ? Icons.star
-                                    : Icons.star_border,
-                                color: Colors.amber,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        '($totalRatings ${AppLocalizations.of(context).translate("ratings")})',
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                // if (client == true) ...[
+                //   SizedBox(height: 10.h),
+                //   Column(
+                //     children: [
+                //       Row(
+                //         mainAxisAlignment: MainAxisAlignment.center,
+                //         children: [
+                //           Text(
+                //             averageRating.toStringAsFixed(1),
+                //             style: GoogleFonts.poppins(
+                //               textStyle: const TextStyle(
+                //                 color: Colors.black,
+                //                 fontSize: 16,
+                //                 fontWeight: FontWeight.bold,
+                //               ),
+                //             ),
+                //           ),
+                //           SizedBox(width: 5.w),
+                //           Row(
+                //             children: List.generate(
+                //               5,
+                //                   (index) => Icon(
+                //                 index < averageRating.round()
+                //                     ? Icons.star
+                //                     : Icons.star_border,
+                //                 color: Colors.amber,
+                //                 size: 20,
+                //               ),
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //       Text(
+                //         '($totalRatings ${AppLocalizations.of(context).translate("ratings")})',
+                //         style: GoogleFonts.poppins(
+                //           textStyle: const TextStyle(
+                //             color: Colors.grey,
+                //             fontSize: 12,
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ],
 
                 const SizedBox(height: 10),
                 Row(

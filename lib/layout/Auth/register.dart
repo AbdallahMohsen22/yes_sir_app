@@ -76,6 +76,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   String? _document3Url;
 
   bool? ischecked = false;
+  bool _isCompanyRegistration = false;
   String? deviceToken;
 
   // Add latitude and longitude variables
@@ -214,7 +215,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3, // Number of tabs
+      length: 2, // Number of tabs
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthLoading) {
@@ -249,31 +250,16 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
               bottom: TabBar(
                 tabs: [
                   Tab(
-                    icon:Image.asset(
+                    icon: Image.asset(
                       AppAssets.user,
                       width: 30.w,
                       height: 30.h,
                     ),
-                    text: AppLocalizations.of(context)
-                        .translate("login as client"),
+                    text: AppLocalizations.of(context).translate("login as client"),
                   ),
                   Tab(
-                    icon:SvgPicture.asset(
-                      AppAssets.worker,
-                      width: 30.w,
-                      height: 30.h,
-                    ),
-                    text: AppLocalizations.of(context)
-                        .translate("login as worker"),
-                  ),
-                  Tab(
-                    icon:SvgPicture.asset(
-                      AppAssets.company,
-                      width: 50.w,
-                      height: 30.h,
-                    ),
-                    text: AppLocalizations.of(context)
-                        .translate("login_as_company"),
+                    icon: SvgPicture.asset(AppAssets.worker, width: 30.w, height: 30.h),
+                    text: AppLocalizations.of(context).translate("login as worker"),
                   ),
                 ],
                 indicatorColor: Colors.white,
@@ -704,681 +690,756 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                   ),
                 ),
 
-                /// Register as Worker
+
+                /// Combined Worker/Company Registration
                 SingleChildScrollView(
-                  child: Form(
-                    key: _workerFormKey,
-                    child: Column(
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          //height: 1000,
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.only(
-                              topRight: Radius.circular(30),
-                              topLeft: Radius.circular(30),
+                  child: Column(
+                    children: [// Replace the Switch with a Checkbox version
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            /// Worker option
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _isCompanyRegistration = false;
+                                });
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Checkbox(
+                                    value: !_isCompanyRegistration,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _isCompanyRegistration = !value!;
+                                      });
+                                    },
+                                    activeColor: Colors.white,
+                                    checkColor: kMainColor,
+                                  ),
+                                  Text(
+                                    AppLocalizations.of(context).translate("one_worker"),
+                                    style: TextStyle(
+                                      color: !_isCompanyRegistration ? Colors.white : Colors.grey,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            color: Colors.white,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 25),
-                            child: Column(
-                              children: [
-                                //const SizedBox(height: 20),
-                                Row(
-                                  children: [
-                                    FittedBox(
-                                      fit: BoxFit.fill,
-                                      child: Text(
-                                        AppLocalizations.of(context)
-                                            .translate("create account"),
-                                        style: GoogleFonts.poppins(
-                                          textStyle: const TextStyle(
-                                            color: Colors.black,
-                                            fontSize: 24,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 30),
 
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    controller: workerNameController,
-                                    type: TextInputType.name,
-                                    validate: (String? value) {
-                                      if (value!.isEmpty) {
-                                        return 'please enter your name';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context)
-                                        .translate("full name"),
-                                    prefix: Icons.person,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    controller: workerEmailController,
-                                    type: TextInputType.emailAddress,
-                                    validate: (String? value) {
-                                      if (value!.isEmpty) {
-                                        return 'Please enter your email address';
-                                      }
-                                      final emailRegExp = RegExp(
-                                          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-                                      if (!emailRegExp.hasMatch(value)) {
-                                        return 'Please enter a valid email address';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context).translate("email"),
-                                    prefix: Icons.email_outlined,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    controller: workerPhoneController,
-                                    type: TextInputType.phone,
-                                    validate: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter your phone number';
-                                      }
-                                      if (!RegExp(r'^0[0-9]{10}$').hasMatch(value)) {
-                                        return 'Please enter a valid phone number';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context).translate("phone"),
-                                    prefix: Icons.phone,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                /// Country Dropdown
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white,
-                                  ),
-                                  child: DropdownButtonFormField<CountryData>(
-                                    value: _selectedCountryWorker,
-                                    decoration: InputDecoration(
+                            const SizedBox(width: 20), // Add some spacing
 
-                                      labelText: AppLocalizations.of(context).translate("select country"),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                                      ),
-                                      //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
-                                    ),
-                                    items: _countries.map((CountryData country) {
-                                      return DropdownMenuItem<CountryData>(
-                                        value: country,
-                                        child: Text(country.title_ar ?? ''),
-                                      );
-                                    }).toList(),
-                                    onChanged: (CountryData? newValue) {
+                            /// Company option
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _isCompanyRegistration = true;
+                                });
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Checkbox(
+                                    value: _isCompanyRegistration,
+                                    onChanged: (value) {
                                       setState(() {
-                                        _selectedCountryWorker = newValue;
-                                        _selectedCityWorker = null; // Reset selected city when country changes
-                                        if (newValue != null) {
-                                          _fetchCitiesWorker(newValue.id!);
-                                        }
+                                        _isCompanyRegistration = value!;
                                       });
                                     },
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return 'Please select a country';
-                                      }
-                                      return null;
-                                    },
+                                    activeColor: Colors.white,
+                                    checkColor: kMainColor,
                                   ),
-                                ),
-                                const SizedBox(height: 15),
-
-                                /// City Dropdown
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white,
-                                  ),
-                                  child: DropdownButtonFormField<CityData>(
-                                    value: _selectedCityWorker,
-                                    decoration: InputDecoration(
-                                      labelText: AppLocalizations.of(context).translate("select city"),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                                      ),
-                                      //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
-                                    ),
-                                    items: _citiesWorker.map((CityData city) {
-                                      return DropdownMenuItem<CityData>(
-                                        value: city,
-                                        child: Text(city.title_ar ?? ''),
-                                      );
-                                    }).toList(),
-                                    onChanged: (CityData? newValue) {
-                                      setState(() {
-                                        _selectedCityWorker = newValue;
-                                      });
-                                    },
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return 'Please select a city';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                /// Trade Dropdown
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white,
-                                  ),
-                                  child: DropdownButtonFormField<Trade>(
-                                    value: _selectedTrade,
-                                    decoration: InputDecoration(
-                                      labelText: AppLocalizations.of(context).translate("select_trade"),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                                      ),
-                                    ),
-                                    items: _trades.map((Trade trade) {
-                                      return DropdownMenuItem<Trade>(
-                                        value: trade,
-                                        child: Text(trade.titleAr ?? ''),
-                                      );
-                                    }).toList(),
-                                    onChanged: (Trade? newValue) {
-                                      setState(() {
-                                        _selectedTrade = newValue;
-                                      });
-                                      log("_selectedTrade==>>${_selectedTrade?.id}");
-                                      //widget.onTradeSelected(newValue?.id); // Pass the selected trade ID to the parent
-                                    },
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return 'Please select a trade';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-
-                                /// Id number
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    controller: workerIdController,
-                                    type: TextInputType.number,
-                                    validate: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter your id number';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context).translate("id_number"),
-                                    prefix: FontAwesomeIcons.idCard,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-
-                                /// workerPassword
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    isPassword: true,
-                                    controller: workerPasswordController,
-                                    type: TextInputType.visiblePassword,
-                                    suffix: Icons.visibility_off,
-                                    validate: (String? value) {
-                                      if (value!.isEmpty || value.length < 8) {
-                                        return 'password is too short';
-                                      }
-                                      return null;
-                                    },
-                                    label:
-                                    AppLocalizations.of(context).translate("password"),
-                                    prefix: Icons.lock_outline,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    isPassword: true,
-                                    controller: workerConfirmPasswordController,
-                                    type: TextInputType.visiblePassword,
-                                    suffix: Icons.visibility_off,
-                                    validate: (String? value) {
-                                      if (value!.isEmpty) {
-                                        return 'password is too short';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context)
-                                        .translate("confirm_password"),
-                                    prefix: Icons.lock_outline,
-                                  ),
-                                ),
-
-                                const SizedBox(height: 10),
-                                ElevatedButton.icon(
-                                  style: ButtonStyle(
-                                    backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
-                                    padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
-                                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                  Text(
+                                    AppLocalizations.of(context).translate("login_as_company"),
+                                    style: TextStyle(
+                                      color: _isCompanyRegistration ? Colors.white : Colors.grey,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  onPressed: _getCurrentLocation,
-                                  label: Text(
-                                    AppLocalizations.of(context)
-                                        .translate("get current location"),
-                                  ),
-                                  icon: const Icon(Icons.location_on),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Show either worker or company form based on toggle
+                      _isCompanyRegistration
+                          ? Form(
+                        key: _companyFormKey,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(30),
+                                  topLeft: Radius.circular(30),
                                 ),
-                                const SizedBox(height: 15),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
+                                color: Colors.white,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 25),
+                                child: Column(
                                   children: [
-                                    Checkbox(
-                                      value: ischecked,
-                                      activeColor: kMainColor,
-                                      onChanged: (newbool) {
-                                        setState(() {
-                                          ischecked = newbool;
-                                        });
-                                      },
-                                    ),
-                                    FittedBox(
-                                      fit: BoxFit.fitWidth,
-                                      child: Text(
-                                        AppLocalizations.of(context)
-                                            .translate("accept terms"),
-                                        style: GoogleFonts.lato(
-                                          textStyle: const TextStyle(
-                                            color: Color(0xFF7D8FAB),
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-
-                                const SizedBox(height: 20),
-                                defaultButton(
-                                  function: () async {
-                                    if (_workerFormKey.currentState!.validate()) {
-                                      if (workerPasswordController.text !=
-                                          workerConfirmPasswordController.text) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate("passwords_do_not_match"),
-                                            ),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        return;
-                                      }
-
-                                      if (ischecked != true) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate("accept_terms_and_conditions"),
-                                            ),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        return;
-                                      }
-                                      SharedPreferences stringPrefs = await SharedPreferences.getInstance();
-                                      deviceToken = stringPrefs.getString("device_token");
-
-                                      UserModel user = UserModel(
-                                        name: workerNameController.text,
-                                        phone: workerPhoneController.text,
-                                        password: workerPasswordController.text,
-                                        email: workerEmailController.text,
-                                        deviceToken: deviceToken,
-                                        cityId: _selectedCityWorker!.id.toString(),
-                                        tradeId: _selectedTrade!.id.toString(),
-                                        latitude: _latitude,
-                                        longitude: _longitude,
-                                        idNumber: workerIdController.text,
-                                      );
-
-                                      await BlocProvider.of<AuthCubit>(context)
-                                          .registerWorker(user);
-                                    }
-                                  },
-                                  text: AppLocalizations.of(context).translate("register"),
-                                ),
-
-                                const SizedBox(height: 10),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    FittedBox(
-                                      fit: BoxFit.fill,
-                                      child: Text(
-                                        AppLocalizations.of(context)
-                                            .translate("already have acc"),
-                                        style: const TextStyle(
-                                          color: Color(0xFF7D8FAB),
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                    ),
-
-                                    TextButton(
-                                      onPressed: () {
-                                        navigateTo(context, const ShopLoginScreen());
-                                      },
-                                      child: FittedBox(
-                                        fit: BoxFit.fill,
-                                        child: Text(
-                                          AppLocalizations.of(context).translate("sign in"),
+                                    const SizedBox(height: 20),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          AppLocalizations.of(context)
+                                              .translate("register_company"),
                                           style: GoogleFonts.poppins(
                                             textStyle: const TextStyle(
-                                              color: kMainColor,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w900,
+                                              color: Colors.black,
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.bold,
                                             ),
                                           ),
                                         ),
-                                      ),
+                                      ],
                                     ),
+                                    const SizedBox(height: 30),
+
+                                    // Company Name
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: companyNameController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Company name is required'
+                                          : null,
+                                      label: AppLocalizations.of(context)
+                                          .translate("company_name"),
+                                      prefix: Icons.business,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Activity Field
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: activityController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Activity name is required'
+                                          : null,
+                                      label: AppLocalizations.of(context)
+                                          .translate("activity_name"),
+                                      prefix: Icons.work_outline,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Code Number
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: codeNumberController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Company code is required'
+                                          : null,
+                                      label: AppLocalizations.of(context)
+                                          .translate("company_code"),
+                                      prefix: Icons.numbers,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Email
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: companyEmailController,
+                                      type: TextInputType.emailAddress,
+                                      validate: (value) {
+                                        if (value!.isEmpty) return 'Email is required';
+                                        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                            .hasMatch(value)) {
+                                          return 'Enter a valid email company';
+                                        }
+                                        return null;
+                                      },
+                                      label: AppLocalizations.of(context)
+                                          .translate("email_company"),
+                                      prefix: Icons.email_outlined,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Mobile Number
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: mobileNumberController,
+                                      type: TextInputType.phone,
+                                      validate: (value) {
+                                        if (value!.isEmpty) return 'Mobile number is required';
+                                        return null;
+                                      },
+                                      label: AppLocalizations.of(context)
+                                          .translate("mobile_number_company"),
+                                      prefix: Icons.phone_android,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Landline Number
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: landlineNumberController,
+                                      type: TextInputType.phone,
+                                      validate: (value) {
+                                        if (value!.isEmpty) return 'Landline is required';
+                                        if (!RegExp(r'^[0-9]{7,15}$').hasMatch(value)) {
+                                          return 'Enter a valid landline number';
+                                        }
+                                        return null;
+                                      },
+                                      label: AppLocalizations.of(context)
+                                          .translate("landline_number_company"),
+                                      prefix: Icons.phone,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Owner Name
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: ownerController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Owner name is required'
+                                          : null,
+                                      label: AppLocalizations.of(context)
+                                          .translate("owner_name"),
+                                      prefix: Icons.person_outline,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Responsible Person
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: responsibleNameController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Responsible person is required'
+                                          : null,
+                                      label: AppLocalizations.of(context)
+                                          .translate("responsible_person"),
+                                      prefix: Icons.person_pin,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Document Uploads
+                                    _buildDocumentUploadField(
+                                      label: AppLocalizations.of(context)
+                                          .translate("commercial_license_1"),
+                                      docNumber: 1,
+                                      currentFile: _document1,
+                                    ),
+                                    _buildDocumentUploadField(
+                                      label: AppLocalizations.of(context)
+                                          .translate("commercial_license_2"),
+                                      docNumber: 2,
+                                      currentFile: _document2,
+                                    ),
+                                    _buildDocumentUploadField(
+                                      label: AppLocalizations.of(context)
+                                          .translate("commercial_license_3"),
+                                      docNumber: 3,
+                                      currentFile: _document3,
+                                    ),
+
+                                    const SizedBox(height: 20),
+
+                                    // Terms Checkbox
+                                    Row(
+                                      children: [
+                                        Checkbox(
+                                          value: ischecked,
+                                          activeColor: kMainColor,
+                                          onChanged: (value) => setState(() => ischecked = value),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("accept_terms_and_conditions"),
+                                            style: TextStyle(color: Colors.grey[700]),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 20),
+
+                                    // Register Button
+                                    defaultButton(
+                                      function: _registerCompany,
+                                      text: AppLocalizations.of(context)
+                                          .translate("register_company"),
+                                    ),
+                                    const SizedBox(height: 20),
+
                                   ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                /// Register as Company
-                SingleChildScrollView(
-                  child: Form(
-                    key: _companyFormKey,
-                    child: Column(
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.only(
-                              topRight: Radius.circular(30),
-                              topLeft: Radius.circular(30),
-                            ),
-                            color: Colors.white,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 25),
-                            child: Column(
-                              children: [
-                                const SizedBox(height: 20),
-                                Row(
+                      )
+                          : Form(
+                        key: _workerFormKey,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              //height: 1000,
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(30),
+                                  topLeft: Radius.circular(30),
+                                ),
+                                color: Colors.white,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 25),
+                                child: Column(
                                   children: [
-                                    Text(
-                                      AppLocalizations.of(context)
-                                          .translate("register_company"),
-                                      style: GoogleFonts.poppins(
-                                        textStyle: const TextStyle(
-                                          color: Colors.black,
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.bold,
+                                    //const SizedBox(height: 20),
+                                    Row(
+                                      children: [
+                                        FittedBox(
+                                          fit: BoxFit.fill,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("create_account_worker"),
+                                            style: GoogleFonts.poppins(
+                                              textStyle: const TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 30),
+
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        controller: workerNameController,
+                                        type: TextInputType.name,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty) {
+                                            return 'please enter your name';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context)
+                                            .translate("full name"),
+                                        prefix: Icons.person,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        controller: workerEmailController,
+                                        type: TextInputType.emailAddress,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty) {
+                                            return 'Please enter your email address';
+                                          }
+                                          final emailRegExp = RegExp(
+                                              r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+                                          if (!emailRegExp.hasMatch(value)) {
+                                            return 'Please enter a valid email address';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context).translate("email"),
+                                        prefix: Icons.email_outlined,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        controller: workerPhoneController,
+                                        type: TextInputType.phone,
+                                        validate: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter your phone number';
+                                          }
+                                          if (!RegExp(r'^0[0-9]{10}$').hasMatch(value)) {
+                                            return 'Please enter a valid phone number';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context).translate("phone"),
+                                        prefix: Icons.phone,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    /// Country Dropdown
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                      ),
+                                      child: DropdownButtonFormField<CountryData>(
+                                        value: _selectedCountryWorker,
+                                        decoration: InputDecoration(
+
+                                          labelText: AppLocalizations.of(context).translate("select country"),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                            borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                          ),
+                                          //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                        ),
+                                        items: _countries.map((CountryData country) {
+                                          return DropdownMenuItem<CountryData>(
+                                            value: country,
+                                            child: Text(country.title_ar ?? ''),
+                                          );
+                                        }).toList(),
+                                        onChanged: (CountryData? newValue) {
+                                          setState(() {
+                                            _selectedCountryWorker = newValue;
+                                            _selectedCityWorker = null; // Reset selected city when country changes
+                                            if (newValue != null) {
+                                              _fetchCitiesWorker(newValue.id!);
+                                            }
+                                          });
+                                        },
+                                        validator: (value) {
+                                          if (value == null) {
+                                            return 'Please select a country';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    /// City Dropdown
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                      ),
+                                      child: DropdownButtonFormField<CityData>(
+                                        value: _selectedCityWorker,
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(context).translate("select city"),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                            borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                          ),
+                                          //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                        ),
+                                        items: _citiesWorker.map((CityData city) {
+                                          return DropdownMenuItem<CityData>(
+                                            value: city,
+                                            child: Text(city.title_ar ?? ''),
+                                          );
+                                        }).toList(),
+                                        onChanged: (CityData? newValue) {
+                                          setState(() {
+                                            _selectedCityWorker = newValue;
+                                          });
+                                        },
+                                        validator: (value) {
+                                          if (value == null) {
+                                            return 'Please select a city';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    /// Trade Dropdown
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                      ),
+                                      child: DropdownButtonFormField<Trade>(
+                                        value: _selectedTrade,
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(context).translate("select_trade"),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                            borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                          ),
+                                        ),
+                                        items: _trades.map((Trade trade) {
+                                          return DropdownMenuItem<Trade>(
+                                            value: trade,
+                                            child: Text(trade.titleAr ?? ''),
+                                          );
+                                        }).toList(),
+                                        onChanged: (Trade? newValue) {
+                                          setState(() {
+                                            _selectedTrade = newValue;
+                                          });
+                                          log("_selectedTrade==>>${_selectedTrade?.id}");
+                                          //widget.onTradeSelected(newValue?.id); // Pass the selected trade ID to the parent
+                                        },
+                                        validator: (value) {
+                                          if (value == null) {
+                                            return 'Please select a trade';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    /// Id number
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        controller: workerIdController,
+                                        type: TextInputType.number,
+                                        validate: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter your id number';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context).translate("id_number"),
+                                        prefix: FontAwesomeIcons.idCard,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    /// workerPassword
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        isPassword: true,
+                                        controller: workerPasswordController,
+                                        type: TextInputType.visiblePassword,
+                                        suffix: Icons.visibility_off,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty || value.length < 8) {
+                                            return 'password is too short';
+                                          }
+                                          return null;
+                                        },
+                                        label:
+                                        AppLocalizations.of(context).translate("password"),
+                                        prefix: Icons.lock_outline,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        isPassword: true,
+                                        controller: workerConfirmPasswordController,
+                                        type: TextInputType.visiblePassword,
+                                        suffix: Icons.visibility_off,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty) {
+                                            return 'password is too short';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context)
+                                            .translate("confirm_password"),
+                                        prefix: Icons.lock_outline,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 10),
+                                    ElevatedButton.icon(
+                                      style: ButtonStyle(
+                                        backgroundColor: MaterialStateProperty.all<Color>(kMainColor),
+                                        padding: MaterialStateProperty.all<EdgeInsetsGeometry>(
+                                          const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 30),
-
-                                // Company Name
-                                defaultFormField(
-                                  fillColor: Colors.white,
-                                  controller: companyNameController,
-                                  type: TextInputType.text,
-                                  validate: (value) => value!.isEmpty
-                                      ? 'Company name is required'
-                                      : null,
-                                  label: AppLocalizations.of(context)
-                                      .translate("company_name"),
-                                  prefix: Icons.business,
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Activity Field
-                                defaultFormField(
-                                  fillColor: Colors.white,
-                                  controller: activityController,
-                                  type: TextInputType.text,
-                                  validate: (value) => value!.isEmpty
-                                      ? 'Activity name is required'
-                                      : null,
-                                  label: AppLocalizations.of(context)
-                                      .translate("activity_name"),
-                                  prefix: Icons.work_outline,
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Code Number
-                                defaultFormField(
-                                  fillColor: Colors.white,
-                                  controller: codeNumberController,
-                                  type: TextInputType.text,
-                                  validate: (value) => value!.isEmpty
-                                      ? 'Company code is required'
-                                      : null,
-                                  label: AppLocalizations.of(context)
-                                      .translate("company_code"),
-                                  prefix: Icons.numbers,
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Email
-                                defaultFormField(
-                                  fillColor: Colors.white,
-                                  controller: companyEmailController,
-                                  type: TextInputType.emailAddress,
-                                  validate: (value) {
-                                    if (value!.isEmpty) return 'Email is required';
-                                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                                        .hasMatch(value)) {
-                                      return 'Enter a valid email company';
-                                    }
-                                    return null;
-                                  },
-                                  label: AppLocalizations.of(context)
-                                      .translate("email_company"),
-                                  prefix: Icons.email_outlined,
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Mobile Number
-                                defaultFormField(
-                                  fillColor: Colors.white,
-                                  controller: mobileNumberController,
-                                  type: TextInputType.phone,
-                                  validate: (value) {
-                                    if (value!.isEmpty) return 'Mobile number is required';
-                                    return null;
-                                  },
-                                  label: AppLocalizations.of(context)
-                                      .translate("mobile_number_company"),
-                                  prefix: Icons.phone_android,
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Landline Number
-                                defaultFormField(
-                                  fillColor: Colors.white,
-                                  controller: landlineNumberController,
-                                  type: TextInputType.phone,
-                                  validate: (value) {
-                                    if (value!.isEmpty) return 'Landline is required';
-                                    if (!RegExp(r'^[0-9]{7,15}$').hasMatch(value)) {
-                                      return 'Enter a valid landline number';
-                                    }
-                                    return null;
-                                  },
-                                  label: AppLocalizations.of(context)
-                                      .translate("landline_number_company"),
-                                  prefix: Icons.phone,
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Owner Name
-                                defaultFormField(
-                                  fillColor: Colors.white,
-                                  controller: ownerController,
-                                  type: TextInputType.text,
-                                  validate: (value) => value!.isEmpty
-                                      ? 'Owner name is required'
-                                      : null,
-                                  label: AppLocalizations.of(context)
-                                      .translate("owner_name"),
-                                  prefix: Icons.person_outline,
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Responsible Person
-                                defaultFormField(
-                                  fillColor: Colors.white,
-                                  controller: responsibleNameController,
-                                  type: TextInputType.text,
-                                  validate: (value) => value!.isEmpty
-                                      ? 'Responsible person is required'
-                                      : null,
-                                  label: AppLocalizations.of(context)
-                                      .translate("responsible_person"),
-                                  prefix: Icons.person_pin,
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Document Uploads
-                                _buildDocumentUploadField(
-                                  label: AppLocalizations.of(context)
-                                      .translate("commercial_license_1"),
-                                  docNumber: 1,
-                                  currentFile: _document1,
-                                ),
-                                _buildDocumentUploadField(
-                                  label: AppLocalizations.of(context)
-                                      .translate("commercial_license_2"),
-                                  docNumber: 2,
-                                  currentFile: _document2,
-                                ),
-                                _buildDocumentUploadField(
-                                  label: AppLocalizations.of(context)
-                                      .translate("commercial_license_3"),
-                                  docNumber: 3,
-                                  currentFile: _document3,
-                                ),
-
-                                const SizedBox(height: 20),
-
-                                // Terms Checkbox
-                                Row(
-                                  children: [
-                                    Checkbox(
-                                      value: ischecked,
-                                      activeColor: kMainColor,
-                                      onChanged: (value) => setState(() => ischecked = value),
-                                    ),
-                                    Expanded(
-                                      child: Text(
+                                      onPressed: _getCurrentLocation,
+                                      label: Text(
                                         AppLocalizations.of(context)
-                                            .translate("accept_terms_and_conditions"),
-                                        style: TextStyle(color: Colors.grey[700]),
+                                            .translate("get current location"),
                                       ),
+                                      icon: const Icon(Icons.location_on),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Checkbox(
+                                          value: ischecked,
+                                          activeColor: kMainColor,
+                                          onChanged: (newbool) {
+                                            setState(() {
+                                              ischecked = newbool;
+                                            });
+                                          },
+                                        ),
+                                        FittedBox(
+                                          fit: BoxFit.fitWidth,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("accept terms"),
+                                            style: GoogleFonts.lato(
+                                              textStyle: const TextStyle(
+                                                color: Color(0xFF7D8FAB),
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    const SizedBox(height: 20),
+                                    defaultButton(
+                                      function: () async {
+                                        if (_workerFormKey.currentState!.validate()) {
+                                          if (workerPasswordController.text !=
+                                              workerConfirmPasswordController.text) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  AppLocalizations.of(context)
+                                                      .translate("passwords_do_not_match"),
+                                                ),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                            return;
+                                          }
+
+                                          if (ischecked != true) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  AppLocalizations.of(context)
+                                                      .translate("accept_terms_and_conditions"),
+                                                ),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                            return;
+                                          }
+                                          SharedPreferences stringPrefs = await SharedPreferences.getInstance();
+                                          deviceToken = stringPrefs.getString("device_token");
+
+                                          UserModel user = UserModel(
+                                            name: workerNameController.text,
+                                            phone: workerPhoneController.text,
+                                            password: workerPasswordController.text,
+                                            email: workerEmailController.text,
+                                            deviceToken: deviceToken,
+                                            cityId: _selectedCityWorker!.id.toString(),
+                                            tradeId: _selectedTrade!.id.toString(),
+                                            latitude: _latitude,
+                                            longitude: _longitude,
+                                            idNumber: workerIdController.text,
+                                          );
+
+                                          await BlocProvider.of<AuthCubit>(context)
+                                              .registerWorker(user);
+                                        }
+                                      },
+                                      text: AppLocalizations.of(context).translate("register"),
+                                    ),
+
+                                    const SizedBox(height: 10),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        FittedBox(
+                                          fit: BoxFit.fill,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("already have acc"),
+                                            style: const TextStyle(
+                                              color: Color(0xFF7D8FAB),
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ),
+
+                                        TextButton(
+                                          onPressed: () {
+                                            navigateTo(context, const ShopLoginScreen());
+                                          },
+                                          child: FittedBox(
+                                            fit: BoxFit.fill,
+                                            child: Text(
+                                              AppLocalizations.of(context).translate("sign in"),
+                                              style: GoogleFonts.poppins(
+                                                textStyle: const TextStyle(
+                                                  color: kMainColor,
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w900,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 20),
-
-                                // Register Button
-                                defaultButton(
-                                  function: _registerCompany,
-                                  text: AppLocalizations.of(context)
-                                      .translate("register_company"),
-                                ),
-                                const SizedBox(height: 20),
-
-                              ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],
