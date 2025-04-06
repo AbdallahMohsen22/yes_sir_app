@@ -167,6 +167,10 @@ class AuthCubit extends Cubit<AuthState> {
     final url = Uri.parse("$BASE_URL$REGISTER_Company");
     var request = http.MultipartRequest('POST', url);
 
+    // Add headers
+    request.headers['Accept'] = 'application/json';
+    request.headers['Content-Type'] = 'multipart/form-data';
+
     // Add text fields
     request.fields['name'] = company.name ?? '';
     request.fields['activity'] = company.activity ?? '';
@@ -217,6 +221,7 @@ class AuthCubit extends Cubit<AuthState> {
         }
         emit(AuthFailure(errorMessage));
       } else {
+        log("${response.statusCode}");
         emit(AuthFailure('Failed to register company. Status code: ${response.statusCode}'));
       }
     } catch (e) {
