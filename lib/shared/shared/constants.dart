@@ -6,6 +6,7 @@ String? token;
 String? language;
 String? currency;
 String? companyName;
+String? is_company;
 bool? worker;
 bool? client;
 int? city_id;

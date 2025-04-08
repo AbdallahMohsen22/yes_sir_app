@@ -20,6 +20,7 @@ class AuthCubit extends Cubit<AuthState> {
   String? id_number;
   String? _currency;
   String? company_name;
+  String? isCompany;
   double? long;
   double? lat;
   int? cityId;
@@ -91,6 +92,90 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  Future<void> registerCompanyUser(CompanyModel company) async {
+    emit(AuthLoading());
+
+    final url = Uri.parse("$BASE_URL$REGISTER_Company_client");
+    var request = http.MultipartRequest('POST', url);
+
+    // Add headers
+    request.headers['Accept'] = 'application/json';
+    request.headers['Content-Type'] = 'multipart/form-data';
+
+    // Add text fields
+    request.fields['is_company'] = company.isCompany ?? "0";
+    request.fields['name'] = company.name ?? '';
+    request.fields['email'] = company.email ?? '';
+    request.fields['phone'] = company.mobile_number ?? '';
+    request.fields['password'] = company.password ?? '';
+    request.fields['city_id'] = company.cityId ?? '';
+    request.fields['latitude'] = company.latitude ?? '';
+    request.fields['longitude'] = company.longitude ?? '';
+
+    request.fields['activity'] = company.activity ?? '';
+    request.fields['code_number'] = company.code_number ?? '';
+    request.fields['landline_number'] = company.landline_number ?? '';
+    request.fields['owner'] = company.owner ?? '';
+    request.fields['responsible_name'] = company.responsible_name ?? '';
+    request.fields['device_token'] = company.deviceToken ?? '';
+
+    // Add files if they exist
+    if (company.document_1 != null) {
+      request.files.add(await http.MultipartFile.fromPath(
+        'document_1',
+        company.document_1!.path,
+      ));
+    }
+    if (company.document_2 != null) {
+      request.files.add(await http.MultipartFile.fromPath(
+        'document_2',
+        company.document_2!.path,
+      ));
+    }
+    if (company.document_3 != null) {
+      request.files.add(await http.MultipartFile.fromPath(
+        'document_3',
+        company.document_3!.path,
+      ));
+    }
+
+    try {
+      final response = await request.send();
+      final responseBody = await response.stream.bytesToString();
+
+      if (response.statusCode == 201) {
+        final jsonResponse = jsonDecode(responseBody);
+        log("Response Body: $jsonResponse");
+        if (jsonResponse['message'] == "Client registered successfully") {
+
+          emit(RegAuthSuccess('Client registered successfully'));
+          log("User registered successfully");
+
+        } else {
+          // Handle unexpected success response
+          emit(AuthFailure("Unexpected response: ${jsonResponse['message']}"));
+          log("Unexpected response: ${jsonResponse['message']}");
+
+        }
+      } else if (response.statusCode == 422) {
+        final jsonResponse = jsonDecode(responseBody);
+        String errorMessage = jsonResponse['message'] ?? 'Validation error';
+        if (jsonResponse['errors'] != null) {
+          errorMessage += '\nErrors: ${jsonResponse['errors'].toString()}';
+        }
+        emit(AuthFailure(errorMessage));
+      } else {
+        final jsonResponse = jsonDecode(responseBody);
+        log("${responseBody}");
+        emit(AuthFailure('Failed to register company. Status code: ${response.statusCode}'));
+      }
+    } catch (e) {
+      emit(AuthFailure('Error occurred: $e'));
+    }
+  }
+
+
+
   Future<void> registerWorker(UserModel user) async {
     emit(AuthLoading()); // Emit loading state
 
@@ -161,10 +246,10 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> registerCompany(CompanyModel company) async {
+  Future<void> registerCompanyWorker(CompanyModel company) async {
     emit(AuthLoading());
 
-    final url = Uri.parse("$BASE_URL$REGISTER_Company");
+    final url = Uri.parse("$BASE_URL$REGISTER_Company_workers");
     var request = http.MultipartRequest('POST', url);
 
     // Add headers
@@ -244,7 +329,7 @@ class AuthCubit extends Cubit<AuthState> {
         body: jsonEncode(user.toJson()),
       );
 
-      log("Response: ${response.body}");
+      // log("Response: ${response.body}");
       if (response.statusCode == 200) {
         final responseBody = jsonDecode(response.body);
         log("Response Body: $responseBody");
@@ -259,6 +344,7 @@ class AuthCubit extends Cubit<AuthState> {
           long = responseBody["data"]["client"]["longitude"];
           lat = responseBody["data"]["client"]["latitude"];
           _currency = responseBody["data"]["currency"];
+          isCompany = responseBody["data"]["client"]["is_company"].toString();
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
@@ -273,6 +359,7 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setBool("worker", false);
           await prefs.setBool("client", true);
           await prefs.setString("currency", _currency ?? "");
+          await prefs.setString("is_company", isCompany ?? "");
 
           worker=prefs.getBool("worker");
           client=prefs.getBool("client");
@@ -282,7 +369,10 @@ class AuthCubit extends Cubit<AuthState> {
           longitude = prefs.getDouble("long");
           latitude = prefs.getDouble("lat");
           currency = prefs.getString("currency");
+          is_company = prefs.getString("is_company");
+
           log("Token Saved: $token");
+          log("is_company: $is_company");
           emit(AuthSuccess("Login successful"));
         } else {
           log("Invalid response: ${responseBody["msg"] ?? "No data"}");
@@ -312,7 +402,7 @@ class AuthCubit extends Cubit<AuthState> {
         body: jsonEncode(user.toJson()),
       );
 
-      log("Response: ${response.body}");
+      // log("Response: ${response.body}");
       if (response.statusCode == 200) {
         final responseBody = jsonDecode(response.body);
         log("Response Body: $responseBody");
@@ -386,7 +476,7 @@ class AuthCubit extends Cubit<AuthState> {
         body: jsonEncode(user.toJson()),
       );
 
-      log("Response: ${response.body}");
+      // log("Response: ${response.body}");
       if (response.statusCode == 200) {
         final responseBody = jsonDecode(response.body);
         log("Response Body: $responseBody");

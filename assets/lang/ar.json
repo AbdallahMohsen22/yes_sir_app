@@ -191,6 +191,8 @@
     "are_you_need_to_logout": "هل تريد تسجيل الخروج؟",
     "select country": "اختر الدولة",
     "select city": "اختر المدينة",
+    "add_location_first": "اختر موقعك اولا",
+    "select_file": "اختر ملف",
     "city": "المدينة",
     "ratings": "تقييم",
     "order_payed": "طريقة الدفع",

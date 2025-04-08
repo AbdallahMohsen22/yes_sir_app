@@ -509,7 +509,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                           );
 
                           log("tradeId: $tradeId || services: $services");
-                          log("latitude: $_latitude || longitude: $_longitude");
+                          log("latitude: ${_latitude ?? latitude!.toString()} || longitude: ${_longitude ?? _longitude!.toString()}");
                           log("_selectedCity: ${_selectedCity!.id}");
                         }
                       },

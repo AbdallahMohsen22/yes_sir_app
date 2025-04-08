@@ -192,6 +192,8 @@
     "are_you_need_to_logout": "Are you need to logout?",
     "select country": "Select Country",
     "select city": "Select City",
+    "select_file": "Select File",
+    "add_location_first": "Add your location first",
     "city": "City",
     "ratings": "ratings",
     "order_payed": "Order Payed",

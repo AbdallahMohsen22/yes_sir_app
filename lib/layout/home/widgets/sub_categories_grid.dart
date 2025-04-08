@@ -150,25 +150,25 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
       builder: (context, state) {
         if (state is GetSubCategoriesLoading) {
           return Scaffold(
-            appBar: AppBar(
-              backgroundColor: kMainColor,
-              title: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
-                  child: Container(
-                    width: 150,
-                    height: 25,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
+            // appBar: AppBar(
+            //   backgroundColor: kMainColor,
+            //   title: FittedBox(
+            //     fit: BoxFit.scaleDown,
+            //     child: Shimmer.fromColors(
+            //       baseColor: Colors.grey[300]!,
+            //       highlightColor: Colors.grey[100]!,
+            //       child: Container(
+            //         width: 150,
+            //         height: 25,
+            //         color: Colors.white,
+            //       ),
+            //     ),
+            //   ),
+            //   leading: IconButton(
+            //     icon: const Icon(Icons.arrow_back_ios_new),
+            //     onPressed: () => Navigator.pop(context),
+            //   ),
+            // ),
             body: SingleChildScrollView(
               child: Column(
                 children: [

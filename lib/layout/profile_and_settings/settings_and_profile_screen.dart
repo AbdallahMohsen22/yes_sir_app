@@ -970,6 +970,8 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                               await prefs.remove('country_id');
                                               await prefs.remove('worker');
                                               await prefs.remove('client');
+                                              await prefs.remove('company_name');
+                                              await prefs.remove('is_company');
                                               context.read<CartCubit>().clearCart();
 
                                               navigateAndFinish(context, const ShopLoginScreen());

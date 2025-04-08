@@ -65,11 +65,15 @@ dependencies:
   qr_flutter: ^4.1.0
   card_swiper: ^3.0.1
   file_picker: ^10.0.0
+#  freerasp: ^7.0.0
+
+
 
 dev_dependencies:
   flutter_lints: ^3.0.0
   flutter_test:
     sdk: flutter
+
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -80,10 +80,11 @@ void main() async {
   language =sharedPreferences!.getString("langCode");
   city_id = sharedPreferences!.getInt("city_id");
   country_id = sharedPreferences!.getInt("country_id");
-  worker=sharedPreferences!.getBool("worker");
-  client=sharedPreferences!.getBool("client");
-  currency=sharedPreferences!.getString("currency");
-  companyName=sharedPreferences!.getString("company_name");
+  worker = sharedPreferences!.getBool("worker");
+  client = sharedPreferences!.getBool("client");
+  currency = sharedPreferences!.getString("currency");
+  companyName = sharedPreferences!.getString("company_name");
+  is_company = sharedPreferences!.getString("is_company");
   if(kDebugMode){
     log("token===>>$token");
     log("deviceToken===>>$deviceToken");
@@ -94,6 +95,7 @@ void main() async {
     log("currency===>>$currency");
     log("language===>>$language");
     log("companyName===>>$companyName");
+    log("is_company===>>$is_company");
   }
 
   final firebaseNotifications = FirebaseNotifications();

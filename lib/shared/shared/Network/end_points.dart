@@ -2,6 +2,7 @@
 const LOGIN = '/clients/login';
 const SOCIALLOGIN = '/clients/social/login';
 const REGISTER = '/clients/register';
+const REGISTER_Company_client = '/clients/register';
 const UPDATE_PROFILE_CLIENT = '/clients/profile/update';
 const DELETE_PROFILE = '/delete/profile';
 const PROFILE_client = '/clients/profile';
@@ -22,7 +23,7 @@ const get_rates_clients = '/clients/rates';
 const LOGIN_worker = '/workers/login';
 const SOCIALLOGIN_worker = '/workers/social/login';
 const REGISTER_worker = '/workers/register';
-const REGISTER_Company = '/workers/company-register';
+const REGISTER_Company_workers = '/workers/company-register';
 const UPDATE_PROFILE_worker = '/workers/profile/update';
 const PROFILE_worker = '/workers/profile';
 const LOGOUT_worker = '/workers/logout';

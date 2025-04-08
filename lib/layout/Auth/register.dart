@@ -39,13 +39,31 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   // Separate form keys for each tab
   final GlobalKey<FormState> _clientFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _workerFormKey = GlobalKey<FormState>();
-  final GlobalKey<FormState> _companyFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _companyClientFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _companyWorkerFormKey = GlobalKey<FormState>();
 
+  /// client
   TextEditingController clientNameController = TextEditingController();
   TextEditingController clientEmailController = TextEditingController();
   TextEditingController clientPasswordController = TextEditingController();
   TextEditingController clientConfirmPasswordController = TextEditingController();
   TextEditingController clientPhoneController = TextEditingController();
+
+  /// client company
+  TextEditingController clientCompanyNameController = TextEditingController();
+  TextEditingController clientCompanyEmailController = TextEditingController();
+  TextEditingController clientCompanyPasswordController = TextEditingController();
+  TextEditingController clientCompanyConfirmPasswordController = TextEditingController();
+  TextEditingController clientCompanyMobileNumberController = TextEditingController();
+
+  TextEditingController clientCompanyActivityController = TextEditingController();
+  TextEditingController clientCompanyCodeNumberController = TextEditingController();
+  TextEditingController clientCompanyLandlineNumberController = TextEditingController();
+  TextEditingController clientCompanyOwnerController = TextEditingController();
+  TextEditingController clientCompanyResponsibleNameController = TextEditingController();
+
+
+  /// worker
   TextEditingController workerNameController = TextEditingController();
   TextEditingController workerEmailController = TextEditingController();
   TextEditingController workerPasswordController = TextEditingController();
@@ -53,6 +71,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   TextEditingController workerPhoneController = TextEditingController();
   TextEditingController workerIdController = TextEditingController();
 
+  /// worker company
   TextEditingController companyNameController = TextEditingController();
   TextEditingController activityController = TextEditingController();
   TextEditingController codeNumberController = TextEditingController();
@@ -65,12 +84,18 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
   TextEditingController companyConfirmPasswordController = TextEditingController();
 
 // For document handling
-  File? _document1;
-  File? _document2;
-  File? _document3;
-  String? _document1Url;
-  String? _document2Url;
-  String? _document3Url;
+  File? _clientDocument1;
+  File? _clientDocument2;
+  File? _clientDocument3;
+  File? _workerDocument1;
+  File? _workerDocument2;
+  File? _workerDocument3;
+  String? _clientDocument1Url;
+  String? _clientDocument2Url;
+  String? _clientDocument3Url;
+  String? _workerDocument1Url;
+  String? _workerDocument2Url;
+  String? _workerDocument3Url;
 
   bool? ischecked = false;
   bool _isCompanyRegistration = false;
@@ -159,6 +184,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
         color: AppColors.green,
       );
     }
+    context.closeKeyboard();
   }
 
   final CountryService _countryService = CountryService();
@@ -172,8 +198,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
     });
   }
 
-  CountryData? _selectedCountryClient,_selectedCountryWorker;
-  CityData? _selectedCityClient,_selectedCityWorker;
+  CountryData? _selectedCountryClient,_selectedCountryWorker,_selectedCountryClientCompany;
+  CityData? _selectedCityClient,_selectedCityWorker,_selectedCityClientCompany;
   List<CityData> _citiesClient = [];
   List<CityData> _citiesWorker = [];
   List<Trade> _trades = [];
@@ -280,421 +306,922 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
             backgroundColor: kMainColor,
             body: TabBarView(
               children: [
-                /// Register as Client
+
+                /// Combined Client/Company Registration
                 SingleChildScrollView(
-                  child: Form(
-                    key: _clientFormKey,
-                    child: Column(
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          //height: 1000,
-                          decoration: const BoxDecoration(
-                            borderRadius: BorderRadius.only(
-                              topRight: Radius.circular(30),
-                              topLeft: Radius.circular(30),
-                            ),
-                            color: Colors.white,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(25, 0, 25, 0),
-                            child: Column(
-                              children: [
-                                const SizedBox(height: 20),
-                                Row(
-                                  children: [
-                                    FittedBox(
-                                      fit: BoxFit.fill,
-                                      child: Text(
-                                        AppLocalizations.of(context)
-                                            .translate("create account"),
-                                        style: GoogleFonts.poppins(
-                                          textStyle: const TextStyle(
-                                            color: Colors.black,
-                                            fontSize: 24,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 30),
-
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    controller: clientNameController,
-                                    type: TextInputType.name,
-                                    validate: (String? value) {
-                                      if (value!.isEmpty) {
-                                        return 'please enter your name';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context)
-                                        .translate("full name"),
-                                    prefix: Icons.person,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    controller: clientEmailController,
-                                    type: TextInputType.emailAddress,
-                                    validate: (String? value) {
-                                      if (value!.isEmpty) {
-                                        return 'Please enter your email address';
-                                      }
-                                      final emailRegExp = RegExp(
-                                          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
-                                      if (!emailRegExp.hasMatch(value)) {
-                                        return 'Please enter a valid email address';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context).translate("email"),
-                                    prefix: Icons.email_outlined,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    controller: clientPhoneController,
-                                    type: TextInputType.phone,
-                                    validate: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter your phone number';
-                                      }
-                                      if (!RegExp(r'^0[0-9]{10}$').hasMatch(value)) {
-                                        return 'Please enter a valid phone number';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context).translate("phone"),
-                                    prefix: Icons.phone,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-
-                                // Country Dropdown
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white,
-                                  ),
-                                  child: DropdownButtonFormField<CountryData>(
-                                    value: _selectedCountryClient,
-                                    decoration: InputDecoration(
-                                      labelText: AppLocalizations.of(context).translate("select country"),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                                      ),
-                                      //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
-                                    ),
-                                    items: _countries.map((CountryData country) {
-                                      return DropdownMenuItem<CountryData>(
-                                        value: country,
-                                        child: Text(country.title_ar ?? ''),
-                                      );
-                                    }).toList(),
-                                    onChanged: (CountryData? newValue) {
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            /// Worker option
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _isCompanyRegistration = false;
+                                });
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Checkbox(
+                                    value: !_isCompanyRegistration,
+                                    onChanged: (value) {
                                       setState(() {
-                                        _selectedCountryClient = newValue;
-                                        _selectedCityClient = null; // Reset selected city when country changes
-                                        if (newValue != null) {
-                                          _fetchCitiesClient(newValue.id!);
-                                        }
+                                        _isCompanyRegistration = !value!;
                                       });
                                     },
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return 'Please select a country';
-                                      }
-                                      return null;
-                                    },
+                                    activeColor: Colors.white,
+                                    checkColor: kMainColor,
                                   ),
-                                ),
-                                const SizedBox(height: 15),
-                                // City Dropdown
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white,
-                                  ),
-                                  child: DropdownButtonFormField<CityData>(
-                                    value: _selectedCityClient,
-                                    decoration: InputDecoration(
-                                      labelText: AppLocalizations.of(context).translate("select city"),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Default outline border color
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                        borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
-                                      ),
-                                      //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                  Text(
+                                    AppLocalizations.of(context).translate("one_worker"),
+                                    style: TextStyle(
+                                      color: !_isCompanyRegistration ? Colors.white : Colors.grey,
+                                      fontWeight: FontWeight.bold,
                                     ),
-                                    items: _citiesClient.map((CityData city) {
-                                      return DropdownMenuItem<CityData>(
-                                        value: city,
-                                        child: Text(city.title_ar ?? ''),
-                                      );
-                                    }).toList(),
-                                    onChanged: (CityData? newValue) {
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(width: 20), // Add some spacing
+
+                            /// Company option
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _isCompanyRegistration = true;
+                                });
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Checkbox(
+                                    value: _isCompanyRegistration,
+                                    onChanged: (value) {
                                       setState(() {
-                                        _selectedCityClient = newValue;
+                                        _isCompanyRegistration = value!;
                                       });
                                     },
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return 'Please select a city';
-                                      }
-                                      return null;
-                                    },
+                                    activeColor: Colors.white,
+                                    checkColor: kMainColor,
                                   ),
-                                ),
-
-                                const SizedBox(height: 15),
-
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
+                                  Text(
+                                    AppLocalizations.of(context).translate("login_as_company"),
+                                    style: TextStyle(
+                                      color: _isCompanyRegistration ? Colors.white : Colors.grey,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    isPassword: true,
-                                    controller: clientPasswordController,
-                                    type: TextInputType.visiblePassword,
-                                    suffix: Icons.visibility_off,
-                                    validate: (String? value) {
-                                      if (value!.isEmpty || value.length < 8) {
-                                        return 'password is too short';
-                                      }
-                                      return null;
-                                    },
-                                    label:
-                                    AppLocalizations.of(context).translate("password"),
-                                    prefix: Icons.lock_outline,
-                                  ),
-                                ),
-                                const SizedBox(height: 15),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: const Color(0xFFE8EFF3),
-                                  ),
-                                  child: defaultFormField(
-                                    fillColor: Colors.white,
-                                    isPassword: true,
-                                    controller: clientConfirmPasswordController,
-                                    type: TextInputType.visiblePassword,
-                                    suffix: Icons.visibility_off,
-                                    validate: (String? value) {
-                                      if (value!.isEmpty) {
-                                        return 'password is too short';
-                                      }
-                                      return null;
-                                    },
-                                    label: AppLocalizations.of(context)
-                                        .translate("confirm_password"),
-                                    prefix: Icons.lock_outline,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                // Add a button to fetch location
-                                Row(
-                                  children: [
-                                    // Expanded(
-                                    //   child: TextFormField(
-                                    //     readOnly: true,
-                                    //     decoration: InputDecoration(
-                                    //       labelText: 'Selected Address',
-                                    //       border: OutlineInputBorder(),
-                                    //     ),
-                                    //     controller: TextEditingController(text: _address),
-                                    //   ),
-                                    // ),
-                                    Expanded(
-                                      child: ElevatedButton.icon(
-                                        style: ButtonStyle(
-                                          backgroundColor: WidgetStateProperty.all<Color>(kMainColor),
-                                          padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
-                                            const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                          ),
-                                        ),
-                                        onPressed: _getCurrentLocation,
-                                        label: Text(
-                                          AppLocalizations.of(context)
-                                              .translate("get current location"),
-                                        ),
-                                        icon: const Icon(Icons.location_on),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 15),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    Checkbox(
-                                      value: ischecked,
-                                      activeColor: kMainColor,
-                                      onChanged: (newbool) {
-                                        setState(() {
-                                          ischecked = newbool;
-                                        });
-                                      },
-                                    ),
-
-                                    FittedBox(
-                                      fit: BoxFit.fitWidth,
-                                      child: Text(
-                                        AppLocalizations.of(context)
-                                            .translate("accept terms"),
-                                        style: GoogleFonts.lato(
-                                          textStyle: const TextStyle(
-                                            color: Color(0xFF7D8FAB),
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 20),
-                                defaultButton(
-                                  function: () async {
-                                    if (_clientFormKey.currentState!.validate()) {
-                                      if (clientPasswordController.text !=
-                                          clientConfirmPasswordController.text) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate("passwords_do_not_match"),
-                                            ),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        return;
-                                      }
-
-                                      if (ischecked != true) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate("accept_terms_and_conditions"),
-                                            ),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        return;
-                                      }
-
-                                      if (_latitude == null || _longitude == null) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate("add_location"),
-                                            ),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                        return;
-                                      }
-                                      SharedPreferences stringPrefs = await SharedPreferences.getInstance();
-                                      deviceToken = stringPrefs.getString("device_token");
-                                      UserModel user = UserModel(
-                                        name: clientNameController.text,
-                                        phone: clientPhoneController.text,
-                                        password: clientPasswordController.text,
-                                        email: clientEmailController.text,
-                                        deviceToken: deviceToken,
-                                        cityId: _selectedCityClient?.id.toString(),
-                                        latitude: _latitude,
-                                        longitude: _longitude,
-                                      );
-
-                                      await BlocProvider.of<AuthCubit>(context)
-                                          .registerUser(user);
-                                    }
-                                  },
-                                  text: AppLocalizations.of(context).translate("register"),
-                                ),
-
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    FittedBox(
-                                      fit: BoxFit.fill,
-                                      child: Text(
-                                        AppLocalizations.of(context)
-                                            .translate("already have acc"),
-                                        style: const TextStyle(
-                                          color: Color(0xFF7D8FAB),
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                    ),
-
-                                    TextButton(
-                                      onPressed: () {
-                                        navigateTo(context, const ShopLoginScreen());
-                                      },
-                                      child: FittedBox(
-                                        fit: BoxFit.fill,
-                                        child: Text(
-                                          AppLocalizations.of(context).translate("sign in"),
-                                          style: GoogleFonts.poppins(
-                                            textStyle: const TextStyle(
-                                              color: kMainColor,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w900,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      _isCompanyRegistration
+                      ?Form(
+                        key: _companyClientFormKey,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              //height: 1000,
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(30),
+                                  topLeft: Radius.circular(30),
+                                ),
+                                color: Colors.white,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 25),
+                                child: Column(
+                                  children: [
+                                    const SizedBox(height: 20),
+                                    Row(
+                                      children: [
+                                        FittedBox(
+                                          fit: BoxFit.fill,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("register_company"),
+                                            style: GoogleFonts.poppins(
+                                              textStyle: const TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 30),
+
+                                    // Company Name
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: clientCompanyNameController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Company name is required'
+                                          : null,
+                                      label: AppLocalizations.of(context).translate("company_name"),
+                                      prefix: Icons.business,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Activity Field
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: clientCompanyActivityController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Activity name is required'
+                                          : null,
+                                      label: AppLocalizations.of(context).translate("activity_name"),
+                                      prefix: Icons.work_outline,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Code Number
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: clientCompanyCodeNumberController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Company code is required'
+                                          : null,
+                                      label: AppLocalizations.of(context).translate("company_code"),
+                                      prefix: Icons.numbers,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Email
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: clientCompanyEmailController,
+                                      type: TextInputType.emailAddress,
+                                      validate: (value) {
+                                        if (value!.isEmpty) return 'Email is required';
+                                        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                            .hasMatch(value)) {
+                                          return 'Enter a valid email company';
+                                        }
+                                        return null;
+                                      },
+                                      label: AppLocalizations.of(context).translate("email_company"),
+                                      prefix: Icons.email_outlined,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Mobile Number
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: clientCompanyMobileNumberController,
+                                      type: TextInputType.phone,
+                                      validate: (value) {
+                                        if (value!.isEmpty) return 'Mobile number is required';
+                                        return null;
+                                      },
+                                      label: AppLocalizations.of(context).translate("mobile_number_company"),
+                                      prefix: Icons.phone_android,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Landline Number
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: clientCompanyLandlineNumberController,
+                                      type: TextInputType.phone,
+                                      validate: (value) {
+                                        if (value!.isEmpty) return 'Landline is required';
+                                        if (!RegExp(r'^[0-9]{7,15}$').hasMatch(value)) {
+                                          return 'Enter a valid landline number';
+                                        }
+                                        return null;
+                                      },
+                                      label: AppLocalizations.of(context).translate("landline_number_company"),
+                                      prefix: Icons.phone,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Owner Name
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: clientCompanyOwnerController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Owner name is required'
+                                          : null,
+                                      label: AppLocalizations.of(context).translate("owner_name"),
+                                      prefix: Icons.person_outline,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Responsible Person
+                                    defaultFormField(
+                                      fillColor: Colors.white,
+                                      controller: clientCompanyResponsibleNameController,
+                                      type: TextInputType.text,
+                                      validate: (value) => value!.isEmpty
+                                          ? 'Responsible person is required'
+                                          : null,
+                                      label: AppLocalizations.of(context).translate("responsible_person"),
+                                      prefix: Icons.person_pin,
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Document Uploads
+                                    _buildClientDocumentUploadField(
+                                      label: AppLocalizations.of(context).translate("commercial_license_1"),
+                                      docNumber: 1,
+                                      currentFile: _clientDocument1,
+                                    ),
+                                    _buildClientDocumentUploadField(
+                                      label: AppLocalizations.of(context).translate("commercial_license_2"),
+                                      docNumber: 2,
+                                      currentFile: _clientDocument2,
+                                    ),
+                                    _buildClientDocumentUploadField(
+                                      label: AppLocalizations.of(context).translate("commercial_license_3"),
+                                      docNumber: 3,
+                                      currentFile: _clientDocument3,
+                                    ),
+
+                                    const SizedBox(height: 15),
+
+                                    // Country Dropdown
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                      ),
+                                      child: DropdownButtonFormField<CountryData>(
+                                        value: _selectedCountryClientCompany,
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(context).translate("select country"),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                            borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                          ),
+                                          //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                        ),
+                                        items: _countries.map((CountryData country) {
+                                          return DropdownMenuItem<CountryData>(
+                                            value: country,
+                                            child: Text(country.title_ar ?? ''),
+                                          );
+                                        }).toList(),
+                                        onChanged: (CountryData? newValue) {
+                                          setState(() {
+                                            _selectedCountryClientCompany = newValue;
+                                            _selectedCityClientCompany = null; // Reset selected city when country changes
+                                            if (newValue != null) {
+                                              _fetchCitiesClient(newValue.id!);
+                                            }
+                                          });
+                                        },
+                                        validator: (value) {
+                                          if (value == null) {
+                                            return 'Please select a country';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // City Dropdown
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                      ),
+                                      child: DropdownButtonFormField<CityData>(
+                                        value: _selectedCityClientCompany,
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(context).translate("select city"),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                            borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                          ),
+                                          //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                        ),
+                                        items: _citiesClient.map((CityData city) {
+                                          return DropdownMenuItem<CityData>(
+                                            value: city,
+                                            child: Text(city.title_ar ?? ''),
+                                          );
+                                        }).toList(),
+                                        onChanged: (CityData? newValue) {
+                                          setState(() {
+                                            _selectedCityClientCompany = newValue;
+                                          });
+                                        },
+                                        validator: (value) {
+                                          if (value == null) {
+                                            return 'Please select a city';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        isPassword: true,
+                                        controller: clientCompanyPasswordController,
+                                        type: TextInputType.visiblePassword,
+                                        suffix: Icons.visibility_off,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty || value.length < 8) {
+                                            return 'password is too short';
+                                          }
+                                          return null;
+                                        },
+                                        label:
+                                        AppLocalizations.of(context).translate("password"),
+                                        prefix: Icons.lock_outline,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        isPassword: true,
+                                        controller: clientCompanyConfirmPasswordController,
+                                        type: TextInputType.visiblePassword,
+                                        suffix: Icons.visibility_off,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty) {
+                                            return 'password is too short';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context)
+                                            .translate("confirm_password"),
+                                        prefix: Icons.lock_outline,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+
+                                    // Add a button to fetch location
+                                    Row(
+                                      children: [
+                                        // Expanded(
+                                        //   child: TextFormField(
+                                        //     readOnly: true,
+                                        //     decoration: InputDecoration(
+                                        //       labelText: 'Selected Address',
+                                        //       border: OutlineInputBorder(),
+                                        //     ),
+                                        //     controller: TextEditingController(text: _address),
+                                        //   ),
+                                        // ),
+                                        Expanded(
+                                          child: ElevatedButton.icon(
+                                            style: ButtonStyle(
+                                              backgroundColor: WidgetStateProperty.all<Color>(kMainColor),
+                                              padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
+                                                const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                              ),
+                                            ),
+                                            onPressed: _getCurrentLocation,
+                                            label: Text(
+                                              AppLocalizations.of(context)
+                                                  .translate("get current location"),
+                                            ),
+                                            icon: const Icon(Icons.location_on),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Checkbox(
+                                          value: ischecked,
+                                          activeColor: kMainColor,
+                                          onChanged: (newbool) {
+                                            setState(() {
+                                              ischecked = newbool;
+                                            });
+                                          },
+                                        ),
+
+                                        FittedBox(
+                                          fit: BoxFit.fitWidth,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("accept terms"),
+                                            style: GoogleFonts.lato(
+                                              textStyle: const TextStyle(
+                                                color: Color(0xFF7D8FAB),
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 20),
+
+                                    // Register Button
+                                    defaultButton(
+                                      function: _registerCompanyClient,
+                                      text: AppLocalizations.of(context)
+                                          .translate("register_company"),
+                                    ),
+
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        FittedBox(
+                                          fit: BoxFit.fill,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("already have acc"),
+                                            style: const TextStyle(
+                                              color: Color(0xFF7D8FAB),
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ),
+
+                                        TextButton(
+                                          onPressed: () {
+                                            navigateTo(context, const ShopLoginScreen());
+                                          },
+                                          child: FittedBox(
+                                            fit: BoxFit.fill,
+                                            child: Text(
+                                              AppLocalizations.of(context).translate("sign in"),
+                                              style: GoogleFonts.poppins(
+                                                textStyle: const TextStyle(
+                                                  color: kMainColor,
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w900,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                      :Form(
+                        key: _clientFormKey,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              //height: 1000,
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(30),
+                                  topLeft: Radius.circular(30),
+                                ),
+                                color: Colors.white,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(25, 0, 25, 0),
+                                child: Column(
+                                  children: [
+                                    const SizedBox(height: 20),
+                                    Row(
+                                      children: [
+                                        FittedBox(
+                                          fit: BoxFit.fill,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("create account"),
+                                            style: GoogleFonts.poppins(
+                                              textStyle: const TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 30),
+
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        controller: clientNameController,
+                                        type: TextInputType.name,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty) {
+                                            return 'please enter your name';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context)
+                                            .translate("full name"),
+                                        prefix: Icons.person,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        controller: clientEmailController,
+                                        type: TextInputType.emailAddress,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty) {
+                                            return 'Please enter your email address';
+                                          }
+                                          final emailRegExp = RegExp(
+                                              r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+                                          if (!emailRegExp.hasMatch(value)) {
+                                            return 'Please enter a valid email address';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context).translate("email"),
+                                        prefix: Icons.email_outlined,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        controller: clientPhoneController,
+                                        type: TextInputType.phone,
+                                        validate: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter your phone number';
+                                          }
+                                          if (!RegExp(r'^0[0-9]{10}$').hasMatch(value)) {
+                                            return 'Please enter a valid phone number';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context).translate("phone"),
+                                        prefix: Icons.phone,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+
+                                    // Country Dropdown
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                      ),
+                                      child: DropdownButtonFormField<CountryData>(
+                                        value: _selectedCountryClient,
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(context).translate("select country"),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                            borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                          ),
+                                          //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                        ),
+                                        items: _countries.map((CountryData country) {
+                                          return DropdownMenuItem<CountryData>(
+                                            value: country,
+                                            child: Text(country.title_ar ?? ''),
+                                          );
+                                        }).toList(),
+                                        onChanged: (CountryData? newValue) {
+                                          setState(() {
+                                            _selectedCountryClient = newValue;
+                                            _selectedCityClient = null; // Reset selected city when country changes
+                                            if (newValue != null) {
+                                              _fetchCitiesClient(newValue.id!);
+                                            }
+                                          });
+                                        },
+                                        validator: (value) {
+                                          if (value == null) {
+                                            return 'Please select a country';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    // City Dropdown
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                      ),
+                                      child: DropdownButtonFormField<CityData>(
+                                        value: _selectedCityClient,
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(context).translate("select city"),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Default outline border color
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.grey), // Non-focused border color
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(20),
+                                            borderSide: const BorderSide(color: Colors.blue, width: 2), // Focused border color
+                                          ),
+                                          //contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // Adjust padding as needed
+                                        ),
+                                        items: _citiesClient.map((CityData city) {
+                                          return DropdownMenuItem<CityData>(
+                                            value: city,
+                                            child: Text(city.title_ar ?? ''),
+                                          );
+                                        }).toList(),
+                                        onChanged: (CityData? newValue) {
+                                          setState(() {
+                                            _selectedCityClient = newValue;
+                                          });
+                                        },
+                                        validator: (value) {
+                                          if (value == null) {
+                                            return 'Please select a city';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 15),
+
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        isPassword: true,
+                                        controller: clientPasswordController,
+                                        type: TextInputType.visiblePassword,
+                                        suffix: Icons.visibility_off,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty || value.length < 8) {
+                                            return 'password is too short';
+                                          }
+                                          return null;
+                                        },
+                                        label:
+                                        AppLocalizations.of(context).translate("password"),
+                                        prefix: Icons.lock_outline,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: const Color(0xFFE8EFF3),
+                                      ),
+                                      child: defaultFormField(
+                                        fillColor: Colors.white,
+                                        isPassword: true,
+                                        controller: clientConfirmPasswordController,
+                                        type: TextInputType.visiblePassword,
+                                        suffix: Icons.visibility_off,
+                                        validate: (String? value) {
+                                          if (value!.isEmpty) {
+                                            return 'password is too short';
+                                          }
+                                          return null;
+                                        },
+                                        label: AppLocalizations.of(context)
+                                            .translate("confirm_password"),
+                                        prefix: Icons.lock_outline,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    // Add a button to fetch location
+                                    Row(
+                                      children: [
+                                        // Expanded(
+                                        //   child: TextFormField(
+                                        //     readOnly: true,
+                                        //     decoration: InputDecoration(
+                                        //       labelText: 'Selected Address',
+                                        //       border: OutlineInputBorder(),
+                                        //     ),
+                                        //     controller: TextEditingController(text: _address),
+                                        //   ),
+                                        // ),
+                                        Expanded(
+                                          child: ElevatedButton.icon(
+                                            style: ButtonStyle(
+                                              backgroundColor: WidgetStateProperty.all<Color>(kMainColor),
+                                              padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
+                                                const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                              ),
+                                            ),
+                                            onPressed: _getCurrentLocation,
+                                            label: Text(
+                                              AppLocalizations.of(context)
+                                                  .translate("get current location"),
+                                            ),
+                                            icon: const Icon(Icons.location_on),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 15),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Checkbox(
+                                          value: ischecked,
+                                          activeColor: kMainColor,
+                                          onChanged: (newbool) {
+                                            setState(() {
+                                              ischecked = newbool;
+                                            });
+                                          },
+                                        ),
+
+                                        FittedBox(
+                                          fit: BoxFit.fitWidth,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("accept terms"),
+                                            style: GoogleFonts.lato(
+                                              textStyle: const TextStyle(
+                                                color: Color(0xFF7D8FAB),
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 20),
+                                    defaultButton(
+                                      function: () async {
+                                        if (_clientFormKey.currentState!.validate()) {
+                                          if (clientPasswordController.text !=
+                                              clientConfirmPasswordController.text) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  AppLocalizations.of(context)
+                                                      .translate("passwords_do_not_match"),
+                                                ),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                            return;
+                                          }
+
+                                          if (ischecked != true) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  AppLocalizations.of(context)
+                                                      .translate("accept_terms_and_conditions"),
+                                                ),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                            return;
+                                          }
+
+                                          if (_latitude == null || _longitude == null) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  AppLocalizations.of(context)
+                                                      .translate("add_location_first"),
+                                                ),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                            return;
+                                          }
+                                          SharedPreferences stringPrefs = await SharedPreferences.getInstance();
+                                          deviceToken = stringPrefs.getString("device_token");
+                                          UserModel user = UserModel(
+                                            name: clientNameController.text,
+                                            phone: clientPhoneController.text,
+                                            password: clientPasswordController.text,
+                                            email: clientEmailController.text,
+                                            deviceToken: deviceToken,
+                                            cityId: _selectedCityClient?.id.toString(),
+                                            latitude: _latitude,
+                                            longitude: _longitude,
+                                          );
+
+                                          await BlocProvider.of<AuthCubit>(context)
+                                              .registerUser(user);
+                                        }
+                                      },
+                                      text: AppLocalizations.of(context).translate("register"),
+                                    ),
+
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        FittedBox(
+                                          fit: BoxFit.fill,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("already have acc"),
+                                            style: const TextStyle(
+                                              color: Color(0xFF7D8FAB),
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ),
+
+                                        TextButton(
+                                          onPressed: () {
+                                            navigateTo(context, const ShopLoginScreen());
+                                          },
+                                          child: FittedBox(
+                                            fit: BoxFit.fill,
+                                            child: Text(
+                                              AppLocalizations.of(context).translate("sign in"),
+                                              style: GoogleFonts.poppins(
+                                                textStyle: const TextStyle(
+                                                  color: kMainColor,
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w900,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
@@ -778,7 +1305,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                       // Show either worker or company form based on toggle
                       _isCompanyRegistration
                           ? Form(
-                        key: _companyFormKey,
+                        key: _companyWorkerFormKey,
                         child: Column(
                           children: [
                             Container(
@@ -797,14 +1324,17 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                     const SizedBox(height: 20),
                                     Row(
                                       children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate("register_company"),
-                                          style: GoogleFonts.poppins(
-                                            textStyle: const TextStyle(
-                                              color: Colors.black,
-                                              fontSize: 24,
-                                              fontWeight: FontWeight.bold,
+                                        FittedBox(
+                                          fit: BoxFit.fill,
+                                          child: Text(
+                                            AppLocalizations.of(context)
+                                                .translate("register_company"),
+                                            style: GoogleFonts.poppins(
+                                              textStyle: const TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -820,8 +1350,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       validate: (value) => value!.isEmpty
                                           ? 'Company name is required'
                                           : null,
-                                      label: AppLocalizations.of(context)
-                                          .translate("company_name"),
+                                      label: AppLocalizations.of(context).translate("company_name"),
                                       prefix: Icons.business,
                                     ),
                                     const SizedBox(height: 15),
@@ -834,8 +1363,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       validate: (value) => value!.isEmpty
                                           ? 'Activity name is required'
                                           : null,
-                                      label: AppLocalizations.of(context)
-                                          .translate("activity_name"),
+                                      label: AppLocalizations.of(context).translate("activity_name"),
                                       prefix: Icons.work_outline,
                                     ),
                                     const SizedBox(height: 15),
@@ -848,8 +1376,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       validate: (value) => value!.isEmpty
                                           ? 'Company code is required'
                                           : null,
-                                      label: AppLocalizations.of(context)
-                                          .translate("company_code"),
+                                      label: AppLocalizations.of(context).translate("company_code"),
                                       prefix: Icons.numbers,
                                     ),
                                     const SizedBox(height: 15),
@@ -867,8 +1394,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         }
                                         return null;
                                       },
-                                      label: AppLocalizations.of(context)
-                                          .translate("email_company"),
+                                      label: AppLocalizations.of(context).translate("email_company"),
                                       prefix: Icons.email_outlined,
                                     ),
                                     const SizedBox(height: 15),
@@ -882,8 +1408,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         if (value!.isEmpty) return 'Mobile number is required';
                                         return null;
                                       },
-                                      label: AppLocalizations.of(context)
-                                          .translate("mobile_number_company"),
+                                      label: AppLocalizations.of(context).translate("mobile_number_company"),
                                       prefix: Icons.phone_android,
                                     ),
                                     const SizedBox(height: 15),
@@ -900,8 +1425,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         }
                                         return null;
                                       },
-                                      label: AppLocalizations.of(context)
-                                          .translate("landline_number_company"),
+                                      label: AppLocalizations.of(context).translate("landline_number_company"),
                                       prefix: Icons.phone,
                                     ),
                                     const SizedBox(height: 15),
@@ -914,8 +1438,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       validate: (value) => value!.isEmpty
                                           ? 'Owner name is required'
                                           : null,
-                                      label: AppLocalizations.of(context)
-                                          .translate("owner_name"),
+                                      label: AppLocalizations.of(context).translate("owner_name"),
                                       prefix: Icons.person_outline,
                                     ),
                                     const SizedBox(height: 15),
@@ -928,30 +1451,26 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       validate: (value) => value!.isEmpty
                                           ? 'Responsible person is required'
                                           : null,
-                                      label: AppLocalizations.of(context)
-                                          .translate("responsible_person"),
+                                      label: AppLocalizations.of(context).translate("responsible_person"),
                                       prefix: Icons.person_pin,
                                     ),
                                     const SizedBox(height: 15),
 
                                     // Document Uploads
-                                    _buildDocumentUploadField(
-                                      label: AppLocalizations.of(context)
-                                          .translate("commercial_license_1"),
+                                    _buildWorkerDocumentUploadField(
+                                      label: AppLocalizations.of(context).translate("commercial_license_1"),
                                       docNumber: 1,
-                                      currentFile: _document1,
+                                      currentFile: _workerDocument1,
                                     ),
-                                    _buildDocumentUploadField(
-                                      label: AppLocalizations.of(context)
-                                          .translate("commercial_license_2"),
+                                    _buildWorkerDocumentUploadField(
+                                      label: AppLocalizations.of(context).translate("commercial_license_2"),
                                       docNumber: 2,
-                                      currentFile: _document2,
+                                      currentFile: _workerDocument2,
                                     ),
-                                    _buildDocumentUploadField(
-                                      label: AppLocalizations.of(context)
-                                          .translate("commercial_license_3"),
+                                    _buildWorkerDocumentUploadField(
+                                      label: AppLocalizations.of(context).translate("commercial_license_3"),
                                       docNumber: 3,
-                                      currentFile: _document3,
+                                      currentFile: _workerDocument3,
                                     ),
 
                                     const SizedBox(height: 20),
@@ -977,7 +1496,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
 
                                     // Register Button
                                     defaultButton(
-                                      function: _registerCompany,
+                                      function: _registerCompanyWorker,
                                       text: AppLocalizations.of(context)
                                           .translate("register_company"),
                                     ),
@@ -1381,6 +1900,19 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                             );
                                             return;
                                           }
+                                          if (_latitude == null || _longitude == null) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  AppLocalizations.of(context)
+                                                      .translate("add_location_first"),
+                                                ),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                            return;
+                                          }
+
                                           SharedPreferences stringPrefs = await SharedPreferences.getInstance();
                                           deviceToken = stringPrefs.getString("device_token");
 
@@ -1458,8 +1990,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
     );
   }
 
-  Future<void> _registerCompany() async {
-    if (!_companyFormKey.currentState!.validate()) return;
+  Future<void> _registerCompanyWorker() async {
+    if (!_companyWorkerFormKey.currentState!.validate()) return;
     if (ischecked != true) {
       Constants.showToast(
         msg: AppLocalizations.of(context)
@@ -1510,16 +2042,16 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
         email: companyEmailController.text,
         mobile_number: mobileNumberController.text,
         landline_number: landlineNumberController.text,
-        document_1: _document1,
-        document_2: _document2,
-        document_3: _document3,
+        document_1: _workerDocument1,
+        document_2: _workerDocument2,
+        document_3: _workerDocument3,
         owner: ownerController.text,
         responsible_name: responsibleNameController.text,
         deviceToken: deviceToken,
       );
 
 
-      await BlocProvider.of<AuthCubit>(context).registerCompany(company);
+      await BlocProvider.of<AuthCubit>(context).registerCompanyWorker(company);
       context.closeKeyboard();
 
       // Close loading dialog if still mounted
@@ -1538,8 +2070,110 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
     }
   }
 
-  // Add this method to handle document picking
-  Future<void> _pickDocument(int docNumber) async {
+  Future<void> _registerCompanyClient() async {
+    if (!_companyClientFormKey.currentState!.validate()) return;
+    if (clientCompanyPasswordController.text !=
+        clientCompanyConfirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .translate("passwords_do_not_match"),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    if (ischecked != true) {
+      Constants.showToast(
+        msg: AppLocalizations.of(context)
+            .translate("accept_terms_and_conditions"),
+        gravity: ToastGravity.BOTTOM,
+        color: AppColors.red,
+      );
+      return;
+    }
+
+    if (_latitude == null || _longitude == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)
+                .translate("add_location_first"),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // if (_document1 == null || _document2 == null || _document3 == null) {
+    //   Constants.showToast(
+    //     msg: AppLocalizations.of(context)
+    //         .translate("upload_all_required_documents"),
+    //     gravity: ToastGravity.BOTTOM,
+    //     color: AppColors.red,
+    //   );
+    //   return;
+    // }
+
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CupertinoActivityIndicator(),
+      ),
+    );
+
+    try {
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      final deviceToken = prefs.getString("device_token");
+
+      final company = CompanyModel(
+        isCompany: "1",
+        name: clientCompanyNameController.text,
+        email: clientCompanyEmailController.text,
+        mobile_number: clientCompanyMobileNumberController.text,
+        password: clientCompanyPasswordController.text,
+        activity: clientCompanyActivityController.text,
+        code_number: clientCompanyCodeNumberController.text,
+        cityId: _selectedCityClientCompany?.id.toString(),
+        latitude: _latitude,
+        longitude: _longitude,
+        landline_number: clientCompanyLandlineNumberController.text,
+        document_1: _clientDocument1,
+        document_2: _clientDocument2,
+        document_3: _clientDocument3,
+        owner: clientCompanyOwnerController.text,
+        responsible_name: clientCompanyResponsibleNameController.text,
+        deviceToken: deviceToken,
+      );
+
+
+      await BlocProvider.of<AuthCubit>(context).registerCompanyUser(company);
+      context.closeKeyboard();
+
+      // Close loading dialog if still mounted
+      if (mounted) Navigator.of(context).pop();
+
+    } catch (e) {
+      // Close loading dialog if still mounted
+      if (mounted) Navigator.of(context).pop();
+
+      Constants.showToast(
+        msg: 'Registration failed: ${e.toString()}',
+        gravity: ToastGravity.BOTTOM,
+        color: AppColors.red,
+      );
+      log("Errrro${e.toString()}");
+    }
+  }
+
+  //  this method to handle document picking
+  Future<void> _pickClientDocument(int docNumber) async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'],
@@ -1550,13 +2184,13 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
       setState(() {
         switch (docNumber) {
           case 1:
-            _document1 = file;
+            _clientDocument1 = file;
             break;
           case 2:
-            _document2 = file;
+            _clientDocument2 = file;
             break;
           case 3:
-            _document3 = file;
+            _clientDocument3 = file;
             break;
         }
       });
@@ -1566,8 +2200,36 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
     }
   }
 
-// Add this widget for document upload fields
-  Widget _buildDocumentUploadField({
+  //  this method to handle document picking
+  Future<void> _pickWorkerDocument(int docNumber) async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'],
+    );
+
+    if (result != null) {
+      final file = File(result.files.single.path!);
+      setState(() {
+        switch (docNumber) {
+          case 1:
+            _clientDocument1 = file;
+            break;
+          case 2:
+            _clientDocument2 = file;
+            break;
+          case 3:
+            _clientDocument3 = file;
+            break;
+        }
+      });
+
+      // Here you would typically upload the file to your server
+      // and get the URL which you would store in _document1Url, etc.
+    }
+  }
+
+  //  this widget for document upload fields
+  Widget _buildClientDocumentUploadField({
     required String label,
     required int docNumber,
     File? currentFile,
@@ -1585,7 +2247,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
         ),
         const SizedBox(height: 8),
         InkWell(
-          onTap: () => _pickDocument(docNumber),
+          onTap: () => _pickClientDocument(docNumber),
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -1598,7 +2260,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    currentFile?.path.split('/').last ?? 'Select file',
+                    currentFile?.path.split('/').last ?? AppLocalizations.of(context).translate("select_file"),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1609,16 +2271,83 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                       setState(() {
                         switch (docNumber) {
                           case 1:
-                            _document1 = null;
-                            _document1Url = null;
+                            _clientDocument1 = null;
+                            _clientDocument1Url = null;
                             break;
                           case 2:
-                            _document2 = null;
-                            _document2Url = null;
+                            _clientDocument2 = null;
+                            _clientDocument2Url = null;
                             break;
                           case 3:
-                            _document3 = null;
-                            _document3Url = null;
+                            _clientDocument3 = null;
+                            _clientDocument3Url = null;
+                            break;
+                        }
+                      });
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  //  this widget for document upload fields
+  Widget _buildWorkerDocumentUploadField({
+    required String label,
+    required int docNumber,
+    File? currentFile,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.grey[700],
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: () => _pickWorkerDocument(docNumber),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.attach_file, color: kMainColor),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    currentFile?.path.split('/').last ?? AppLocalizations.of(context).translate("select_file"),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (currentFile != null)
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.red),
+                    onPressed: () {
+                      setState(() {
+                        switch (docNumber) {
+                          case 1:
+                            _clientDocument1 = null;
+                            _clientDocument1Url = null;
+                            break;
+                          case 2:
+                            _clientDocument2 = null;
+                            _clientDocument2Url = null;
+                            break;
+                          case 3:
+                            _clientDocument3 = null;
+                            _clientDocument3Url = null;
                             break;
                         }
                       });
