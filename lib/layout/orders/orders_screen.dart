@@ -14,6 +14,8 @@ import '../Auth/register.dart';
 import '../root_view.dart';
 import 'order_detail_screen.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -263,7 +265,7 @@ class OrderItem extends StatelessWidget {
                   )
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Text(
                 "${AppLocalizations.of(context).translate("order_createdAt")}: ${order.createdAt!}",
                 style: GoogleFonts.poppins(
@@ -271,7 +273,7 @@ class OrderItem extends StatelessWidget {
                   color: Colors.grey[700],
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

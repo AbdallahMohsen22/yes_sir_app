@@ -733,7 +733,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Image.asset(AppAssets.noSignal, height: 100),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 const Text(
                   "Please try again later❗",
                   style: TextStyle(

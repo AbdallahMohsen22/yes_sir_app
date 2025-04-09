@@ -1,11 +1,9 @@
 // ignore_for_file: unused_local_variable
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:yes_sir/layout/categories/widgets/categories_grid.dart';
-
-
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
 import '../root_view.dart';
@@ -51,7 +49,7 @@ class CategoriesPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           children: [
-            const SizedBox(height: 10),
+            SizedBox(height: 10.h),
             SizedBox(height: height * 0.80, child: const CategoriesGrid())
           ],
         ),

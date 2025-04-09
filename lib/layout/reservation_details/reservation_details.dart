@@ -236,7 +236,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                           //   AppLocalizations.of(context).translate("trade") + " $tradeId",
                           //   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                           // ),
-                          //const SizedBox(height: 8),
+                          //SizedBox(height: 8.h),
                           for (var item in groupedServices[tradeId]!)
                             ServiceItem(
                               serviceName: language== "en" ? item.data?.titleEn ?? "": item.data?.titleAr ?? "",
@@ -289,7 +289,7 @@ class _ReservationDetailsState extends State<ReservationDetails> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: 8.w),
                         IconButton(
                             onPressed: _getCurrentLocation,
                             icon: const Icon(Icons.location_on,size: 30,color: Colors.blue,),

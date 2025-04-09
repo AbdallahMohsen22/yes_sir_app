@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 
 
@@ -37,7 +38,7 @@ class ForgotPasswordScreenWorkers extends StatelessWidget {
                   AppLocalizations.of(context).translate("reset pass info"),
                   style: const TextStyle(fontSize: 16),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 TextFormField(
                   controller: emailController,
                   validator: (value) {
@@ -60,7 +61,7 @@ class ForgotPasswordScreenWorkers extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 SizedBox(
                     width: double.infinity,
                     child: defaultButton(
@@ -142,7 +143,7 @@ class _ChangePasswordScreenWorkersState extends State<ChangePasswordScreenWorker
                   AppLocalizations.of(context).translate("enter new pass"),
                   style: const TextStyle(fontSize: 16),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 TextFormField(
                   controller: emailController,
                   obscureText: false,
@@ -162,7 +163,7 @@ class _ChangePasswordScreenWorkersState extends State<ChangePasswordScreenWorker
                     return null;
                   },
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 TextFormField(
                   controller: codeController,
                   decoration: InputDecoration(
@@ -179,7 +180,7 @@ class _ChangePasswordScreenWorkersState extends State<ChangePasswordScreenWorker
                     return null;
                   },
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 TextFormField(
                   controller: newPasswordController,
                   obscureText: true,
@@ -200,7 +201,7 @@ class _ChangePasswordScreenWorkersState extends State<ChangePasswordScreenWorker
                     return null;
                   },
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 TextFormField(
                   controller: currentPasswordController,
                   obscureText: true,
@@ -221,7 +222,7 @@ class _ChangePasswordScreenWorkersState extends State<ChangePasswordScreenWorker
                     return null;
                   },
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 SizedBox(
                     width: double.infinity,
                     child: defaultButton(

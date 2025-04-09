@@ -24,6 +24,7 @@ import 'package:yes_sir/shared/shared/Network/firebase_notifications.dart';
 import 'package:yes_sir/shared/shared/app_localization.dart';
 import 'package:yes_sir/shared/shared/constants.dart';
 import 'package:yes_sir/shared/shared/theme_data.dart';
+import 'package:yes_sir/yes_sir_app.dart';
 import 'cubits/accept_reject_product_client/accept_or_reject_product.dart';
 import 'cubits/all_products_cubit/all_products_cubit.dart';
 import 'cubits/approve_order_worker/approve_order_worker_cubit.dart';
@@ -103,91 +104,10 @@ void main() async {
   // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(BlocProvider(
-      create: (_) => LangCubit(), child: Phoenix(child: const MyApp())));
+      create: (_) => LangCubit(), child: Phoenix(child: const YesSirApp())));
 }
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(428, 926),
-      child: MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => CartProvider()),
-          ChangeNotifierProvider(create: (_) => QuantityProvider()),
-          ChangeNotifierProvider(create: (context) => ButtonPositionProvider()),
-          ChangeNotifierProvider(create: (context) => LoginController()),
-        ],
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (context) => GetCategoriesCubit()),
-            BlocProvider(create: (context) => AuthCubit()),
-            BlocProvider(create: (context) => ProductsCubit()),
-            BlocProvider(create: (context) => GetSubCategoriesCubit()),
-            BlocProvider(create: (context) => GetSubProductsCubit()),
-            BlocProvider(create: (context) => AllProductsCubit()),
-            BlocProvider(create: (context) => SearchCubit()),
-            BlocProvider(create: (context) => GetOneProductCubit()),
-            BlocProvider(create: (context) => CartCubit()..loadCartFromStorage()),
-            BlocProvider(create: (context) => ProfileCubit()),
-            BlocProvider(create: (context) => BannersCubit()),
-            BlocProvider(create: (context) => OrdersCubit()),
-            BlocProvider(create: (context) => FinishOrderCubit(Dio())),
-            BlocProvider(create: (context) => PayOnlineCubit(Dio())),
-            BlocProvider(create: (context) => CancelOrderCubit(Dio())),
-            BlocProvider(create: (context) => ApproveOrderWorkerCubit(Dio())),
-            BlocProvider(create: (context) => AcceptOrRejectProductCubit(Dio())),
-            BlocProvider(create: (context) => RequestProductCubit(Dio())),
-            BlocProvider(create: (context) => OrderCubit(Dio())),
-            BlocProvider(create: (context) => NotisCubit()),
-            BlocProvider(create: (context) => NotisCubitWorker()),
-            BlocProvider(create: (context) => ThemeCubit()..changeTheme(ThemeStat.Initial)),
-          ],
-          child: BlocBuilder<ThemeCubit, ThemeState>(builder: (context, state) {
-            final theme =
-            state is AppDarkTheme ? DarkTheme.theme : LightTheme.theme;
-
-            return BlocBuilder<LangCubit, Locale>(
-              builder: (context, locale) {
-                return MaterialApp(
-                  navigatorKey: Go.navigatorKey,
-                  routes: {
-                    "root_view": (context) => const RootView(),
-                    "sub_categories_page": (context) => const SubCategoriesGrid(),
-                    "product_details_page": (context) => const ProductScreen(),
-                    "order_details_page": (context) => const OrderDetailScreen(),
-                    "available_order_details_page": (context) => const AvailableOrderDetailScreen(),
-                    "accepted_order_details_page": (context) => const AcceptedOneOrderDetails(),
-                  },
-                  debugShowCheckedModeBanner: false,
-                  theme: theme,
-                  //home: token != null ? const SplashScreen() :const AuthContainer(),
-                  home:  const SplashScreen(),
-                  builder: EasyLoading.init(),
-                  localizationsDelegates: const [
-                    AppLocalizations.delegate,
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                  ],
-                  supportedLocales: const [
-                    Locale('ar', ''),
-                    Locale('en', ''),
-                  ],
-                  locale: locale,
-                );
-              },
-            );
-          }),
-        ),
-      ),
-    );
-  }
-}
 
 // @pragma('vm:entry-point')
 // Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {

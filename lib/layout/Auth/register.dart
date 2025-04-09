@@ -347,7 +347,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                               ),
                             ),
 
-                            const SizedBox(width: 20), // Add some spacing
+                            SizedBox(width: 20.w),
 
                             /// Company option
                             InkWell(
@@ -401,7 +401,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 25),
                                 child: Column(
                                   children: [
-                                    const SizedBox(height: 20),
+                                    SizedBox(height: 20.h),
                                     Row(
                                       children: [
                                         FittedBox(
@@ -420,7 +420,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 30),
+                                    SizedBox(height: 30.h),
 
                                     // Company Name
                                     defaultFormField(
@@ -433,7 +433,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       label: AppLocalizations.of(context).translate("company_name"),
                                       prefix: Icons.business,
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Activity Field
                                     defaultFormField(
@@ -446,7 +446,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       label: AppLocalizations.of(context).translate("activity_name"),
                                       prefix: Icons.work_outline,
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Code Number
                                     defaultFormField(
@@ -459,7 +459,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       label: AppLocalizations.of(context).translate("company_code"),
                                       prefix: Icons.numbers,
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Email
                                     defaultFormField(
@@ -477,7 +477,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       label: AppLocalizations.of(context).translate("email_company"),
                                       prefix: Icons.email_outlined,
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Mobile Number
                                     defaultFormField(
@@ -491,7 +491,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       label: AppLocalizations.of(context).translate("mobile_number_company"),
                                       prefix: Icons.phone_android,
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Landline Number
                                     defaultFormField(
@@ -508,7 +508,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       label: AppLocalizations.of(context).translate("landline_number_company"),
                                       prefix: Icons.phone,
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Owner Name
                                     defaultFormField(
@@ -521,7 +521,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       label: AppLocalizations.of(context).translate("owner_name"),
                                       prefix: Icons.person_outline,
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Responsible Person
                                     defaultFormField(
@@ -534,7 +534,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       label: AppLocalizations.of(context).translate("responsible_person"),
                                       prefix: Icons.person_pin,
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Document Uploads
                                     _buildClientDocumentUploadField(
@@ -553,7 +553,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       currentFile: _clientDocument3,
                                     ),
 
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Country Dropdown
                                     Container(
@@ -602,7 +602,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         },
                                       ),
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // City Dropdown
                                     Container(
@@ -647,7 +647,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         },
                                       ),
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     Container(
                                       decoration: BoxDecoration(
@@ -671,7 +671,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         prefix: Icons.lock_outline,
                                       ),
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
                                     Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
@@ -694,7 +694,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         prefix: Icons.lock_outline,
                                       ),
                                     ),
-                                    const SizedBox(height: 10),
+                                    SizedBox(height: 10.h),
 
                                     // Add a button to fetch location
                                     Row(
@@ -727,7 +727,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       children: [
@@ -756,7 +756,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 20),
+                                    SizedBox(height: 20.h),
 
                                     // Register Button
                                     defaultButton(
@@ -825,7 +825,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 padding: const EdgeInsets.fromLTRB(25, 0, 25, 0),
                                 child: Column(
                                   children: [
-                                    const SizedBox(height: 20),
+                                    SizedBox(height: 20.h),
                                     Row(
                                       children: [
                                         FittedBox(
@@ -844,7 +844,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 30),
+                                    SizedBox(height: 30.h),
 
                                     Container(
                                       decoration: BoxDecoration(
@@ -866,7 +866,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         prefix: Icons.person,
                                       ),
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
                                     Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
@@ -891,7 +891,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         prefix: Icons.email_outlined,
                                       ),
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
                                     Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
@@ -914,7 +914,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         prefix: Icons.phone,
                                       ),
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     // Country Dropdown
                                     Container(
@@ -963,7 +963,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         },
                                       ),
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
                                     // City Dropdown
                                     Container(
                                       decoration: BoxDecoration(
@@ -1008,7 +1008,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                       ),
                                     ),
 
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
 
                                     Container(
                                       decoration: BoxDecoration(
@@ -1032,7 +1032,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         prefix: Icons.lock_outline,
                                       ),
                                     ),
-                                    const SizedBox(height: 15),
+                                    SizedBox(height: 15.h),
                                     Container(
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
@@ -1055,7 +1055,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                         prefix: Icons.lock_outline,
                                       ),
                                     ),
-                                    const SizedBox(height: 10),
+                                    SizedBox(height: 10.h),
                                     // Add a button to fetch location
                                     Row(
                                       children: [
@@ -1266,7 +1266,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                               ),
                             ),
 
-                            const SizedBox(width: 20), // Add some spacing
+                            SizedBox(width: 20.w),
 
                             /// Company option
                             InkWell(
@@ -2257,7 +2257,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
             child: Row(
               children: [
                 const Icon(Icons.attach_file, color: kMainColor),
-                const SizedBox(width: 10),
+                SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
                     currentFile?.path.split('/').last ?? AppLocalizations.of(context).translate("select_file"),
@@ -2324,7 +2324,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
             child: Row(
               children: [
                 const Icon(Icons.attach_file, color: kMainColor),
-                const SizedBox(width: 10),
+                SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
                     currentFile?.path.split('/').last ?? AppLocalizations.of(context).translate("select_file"),

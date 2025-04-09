@@ -27,6 +27,7 @@ import '../../Auth/login.dart';
 import '../../Auth/register.dart';
 import '../../maps/map_screen.dart';
 import 'package:yes_sir/models/profile_model.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MyProfileScreen extends StatefulWidget {
   const MyProfileScreen({super.key});
@@ -394,7 +395,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   return null;
                                 },
                               ),
-                              const SizedBox(height: 20.0),
+                              SizedBox(height: 20.h),
                               _buildTextField(
                                 controller: phoneController,
                                 labelText: AppLocalizations.of(context).translate("phone"),
@@ -409,7 +410,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   return null;
                                 },
                               ),
-                              const SizedBox(height: 20.0),
+                              SizedBox(height: 20.h),
                               _buildTextField(
                                 controller: emailController,
                                 labelText: AppLocalizations.of(context).translate("email"),
@@ -425,19 +426,19 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   return null;
                                 },
                               ),
-                              const SizedBox(height: 20.0),
+                              SizedBox(height: 20.h),
                               _buildTextField(
                                 controller: passwordController,
                                 labelText: AppLocalizations.of(context).translate("password"),
                                 prefixIcon: Icons.lock_outlined,
                               ),
-                              const SizedBox(height: 20.0),
+                              SizedBox(height: 20.h),
                               _buildTextField(
                                 controller: confirmPasswordController,
                                 labelText: AppLocalizations.of(context).translate("confirm_password"),
                                 prefixIcon: Icons.lock_outlined,
                               ),
-                              const SizedBox(height: 20.0),
+                              SizedBox(height: 20.h),
 
                               if(worker==true)...[
 
@@ -453,7 +454,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                     return null;
                                   },
                                 ),
-                                const SizedBox(height: 20.0),
+                                SizedBox(height: 20.h),
 
                                 /// Trade Dropdown
                                 Container(
@@ -499,7 +500,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                     },
                                   ),
                                 ),
-                                const SizedBox(height: 20.0),
+                                SizedBox(height: 20.h),
                               ],
 
                               /// Country Dropdown
@@ -549,7 +550,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               //     },
                               //   ),
                               // ),
-                              // const SizedBox(height: 20.0),
+                              // SizedBox(height: 20.h),
 
                               /// City Dropdown
                               Container(

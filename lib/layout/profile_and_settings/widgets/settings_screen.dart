@@ -423,7 +423,7 @@ class LanguageSwitcher extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      SizedBox(width: 16.w),
                       Expanded(
                         child: TextButton(
                           onPressed: () async {

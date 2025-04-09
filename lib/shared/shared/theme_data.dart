@@ -5,6 +5,10 @@ class LightTheme {
   static ThemeData get theme => ThemeData(
         brightness: Brightness.light,
         scaffoldBackgroundColor: const Color(0xffffffff),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.white,
+          elevation: 0,
+    ),
       );
 }
 

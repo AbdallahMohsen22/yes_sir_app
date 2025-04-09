@@ -234,7 +234,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ],
                     ),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20.h),
 
                     /// Note Section
                     _buildSection(
@@ -251,7 +251,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20.h),
 
                     /// Services Section
                     _buildSection(
@@ -296,7 +296,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ],
                     ),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20.h),
 
                     /// Products Section
                     order.products != null &&  order.products!.isNotEmpty?
@@ -356,7 +356,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         },
                                       ),
 
-                                      const SizedBox(width: 8),
+                                      SizedBox(width: 8.w),
 
                                       // Reject Button
                                       BlocConsumer<AcceptOrRejectProductCubit, AcceptOrRejectProductState>(
@@ -392,7 +392,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ],
                     ) : Container(),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20.h),
 
                     /// Worker Information Section
                     order.status != "pending" ? _buildSection(

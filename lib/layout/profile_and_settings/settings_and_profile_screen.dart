@@ -292,7 +292,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                                         ),
                                                       ),
                                                     ),
-                                                    const SizedBox(width: 16),
+                                                    SizedBox(width: 16.w),
                                                     Expanded(
                                                       child: TextButton(
                                                         onPressed: () async {
@@ -373,7 +373,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 10),
+                              SizedBox(height: 10.h),
 
                             ],
                           ),
@@ -509,7 +509,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -523,7 +523,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 2),
+                    SizedBox(width: 2.w),
                     (companyName != null && companyName!.isNotEmpty) ? Text(
                       "($companyName)",
                       style: GoogleFonts.poppins(
@@ -536,7 +536,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     ) :Container(),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Text(
                   email ?? 'example@email.com',
                   style: GoogleFonts.poppins(
@@ -593,7 +593,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                   ),
                 ],
 
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -727,7 +727,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Text(
                   name ?? "Name",
                   style: GoogleFonts.poppins(
@@ -738,7 +738,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Text(
                   email ?? 'example@email.com',
                   style: GoogleFonts.poppins(
@@ -1002,7 +1002,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 16),
+                                      SizedBox(width: 16.w),
                                       Expanded(
                                         child: TextButton(
                                           onPressed: () async {
@@ -1117,7 +1117,7 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
         child: Row(
           children: [
             Icon(icon, color: Colors.black),
-            const SizedBox(width: 16),
+            SizedBox(width: 16.w),
             Text(
               label,
               style: GoogleFonts.poppins(
