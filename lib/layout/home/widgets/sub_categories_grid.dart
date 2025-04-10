@@ -454,19 +454,22 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                   ),
                   SizedBox(height: screenHeight * 0.02),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).translate('services'),
-                        style: GoogleFonts.lato(
-                          textStyle: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: screenWidth * 0.045,
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          AppLocalizations.of(context).translate('services'),
+                          style: GoogleFonts.lato(
+                            textStyle: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: screenWidth * 0.045,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
                   Column(
@@ -699,10 +702,10 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                     ],
                   ),
 
-                  if (services!.isEmpty)
-                    Center(
-                      child: Text(AppLocalizations.of(context).translate("no_services_available_now")),
-                    ),
+                  // if (services!.isEmpty)
+                  //   Center(
+                  //     child: Text(AppLocalizations.of(context).translate("no_services_available_now")),
+                  //   ),
                 ],
               ),
             ),
